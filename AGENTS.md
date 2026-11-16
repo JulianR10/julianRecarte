@@ -73,7 +73,7 @@ La API entre el HTML y el JS.
 | `[data-magnetic]` | magnetic.ts | Botón magnético (lo aplica `Button` por defecto) |
 | `[data-process-step]` | animations.ts | Escala de las imágenes de Proceso |
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
-| `[data-about-hero]` / `[data-about-portrait]` / `[data-about-wash]` | about-parallax.ts | Hero de /sobre-mi: el retrato (hoy no hay) baja, se achica y se atenúa; el wash deriva |
+| `[data-about-hero]` / `[data-about-portrait]` / `[data-about-wash]` | about-parallax.ts | Hero de /sobre-mi: la foto de fondo (pixel art, `fondoSobreMi.webp`) baja, se achica y se atenúa; el wash deriva |
 | `[data-about-reveal]` / `[data-about-stack]` / `[data-count-to]` | about-intro.ts | Aparición del retrato, velocidad del marquee y contadores |
 | `[data-lang-chip]` | CSS (`:has()`) | Bandera de la tarjeta "Idiomas" de /sobre-mi: entra desde la derecha con el hover (el toque en táctil) |
 

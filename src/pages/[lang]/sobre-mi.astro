@@ -5,6 +5,8 @@ import Footer from "@components/Footer.astro";
 import SectionHeader from "@components/SectionHeader.astro";
 import WhatsAppIcon from "@components/WhatsAppIcon.astro";
 import Button from "@components/Button.astro";
+import { Image } from "astro:assets";
+import fondoSobreMi from "@assets/images/fondoSobreMi.webp";
 import { waLink, mailtoLink } from "@data/contact";
 
 import es from "@i18n/es.json";
@@ -91,6 +93,14 @@ const schema = [
     data-about-hero
     class="relative isolate px-6 pt-[calc(var(--navbar-h)+3rem)] pb-16 md:pt-[calc(var(--navbar-h)+5rem)] md:pb-24 lg:pt-[var(--navbar-h)] lg:min-h-[min(100svh,860px)] lg:flex lg:items-center overflow-clip"
   >
+    <!-- Foto de fondo, decorativa: 56px estirados = pixel art a propósito (y pesa ~1 KB). Va antes del wash para que el wash la tiña.
+         Centrada a mitad de camino entre el centro y el borde derecho del contenedor (left: 75%).
+         data-about-portrait (about-parallax.ts) va en esta capa y no en la <img>: GSAP pisaría su -translate-x-1/2. -->
+    <div aria-hidden="true" class="about-photo pointer-events-none absolute inset-0 -z-10">
+      <div data-about-portrait class="relative h-full max-w-7xl mx-auto">
+        <Image src={fondoSobreMi} alt="" width={56} loading="eager" decoding="async" class="absolute left-3/4 -translate-x-1/2 h-full w-auto max-w-none [image-rendering:pixelated]" />
+      </div>
+    </div>
     <div data-about-wash aria-hidden="true" class="about-wash pointer-events-none absolute inset-x-0 top-0 -bottom-8 -z-10"></div>
 
     <div class="w-full max-w-7xl mx-auto">
@@ -337,6 +347,24 @@ const schema = [
     background:
       radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--clr-accent-orange) 10%, transparent), transparent 58%),
       radial-gradient(circle at 10% 72%, color-mix(in srgb, var(--clr-accent-pastel) 8%, transparent), transparent 52%);
+  }
+
+  /* Foto del hero: fondo tenue, pixel art y monocromo cálido; lados y base se desvanecen para que no se note el corte. */
+  .about-photo {
+    opacity: 0.22;
+  }
+  /* Máscara y filtro en la imagen (no en el contenedor, que ocupa todo el ancho del hero).
+     Monocromo con un toque de sepia: el wash de encima termina de teñirla con la paleta.
+     El lado izquierdo se desvanece corto, para que se vea la laptop. */
+  .about-photo :global(img) {
+    filter: grayscale(1) sepia(0.35);
+    mask-image:
+      linear-gradient(to right, transparent, #000 22%, #000 75%, transparent),
+      linear-gradient(to bottom, #000 65%, transparent);
+    mask-composite: intersect;
+  }
+  :global(.dark) .about-photo {
+    opacity: 0.14;
   }
 
   /* Banda del stack: ticker continuo con bordes desvanecidos. */
