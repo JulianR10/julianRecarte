@@ -27,6 +27,9 @@ interface Props {
 const { lang, project, t } = Astro.props;
 const accent = project.accent;
 const mobileMockup = project.mockupMobile ?? project.mockup;
+// GIF 1×1 transparente: el <source> del breakpoint donde el slot está oculto
+// apunta acá, así cada dispositivo descarga un solo mockup (no los dos).
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 ---
 
 <div class="relative" style={`--project-accent: ${accent}`}>
@@ -72,7 +75,8 @@ const mobileMockup = project.mockupMobile ?? project.mockup;
 
         {mobileMockup && (
           <div class="w-[320px] sm:w-[540px] mx-auto lg:hidden">
-            <div data-reveal>
+            <picture data-reveal class="block">
+              <source media="(min-width: 1024px)" srcset={BLANK} />
               <Image
                 src={mobileMockup}
                 alt={`${t.title} — mockups`}
@@ -81,7 +85,7 @@ const mobileMockup = project.mockupMobile ?? project.mockup;
                 loading="eager"
                 decoding="async"
               />
-            </div>
+            </picture>
             {t.adminPanel && <AdminPanel t={t.adminPanel} />}
           </div>
         )}
@@ -133,15 +137,18 @@ const mobileMockup = project.mockupMobile ?? project.mockup;
       {project.mockup && (
         <div data-reveal class="hidden lg:flex items-center justify-center py-8">
           <div class="w-full max-w-[660px] flex flex-col gap-6">
-            <Image
-              src={project.mockup}
-              alt={`${t.title} — mockups`}
-              widths={[660, 1000]}
-              sizes="(min-width: 1024px) 660px"
-              loading="eager"
-              decoding="async"
-              class="w-full h-auto"
-            />
+            <picture>
+              <source media="(max-width: 1023.98px)" srcset={BLANK} />
+              <Image
+                src={project.mockup}
+                alt={`${t.title} — mockups`}
+                widths={[660, 1000]}
+                sizes="660px"
+                loading="eager"
+                decoding="async"
+                class="w-full h-auto"
+              />
+            </picture>
             {t.adminPanel && <AdminPanel t={t.adminPanel} />}
           </div>
         </div>

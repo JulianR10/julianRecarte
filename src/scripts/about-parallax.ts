@@ -1,4 +1,3 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
 /**
@@ -6,7 +5,7 @@ import { defineAnimation } from "@scripts/gsap-factory";
  * hero del home, más suave porque acá no es sticky) y el wash deriva en sentido opuesto.
  * `defineAnimation` no arranca con movimiento reducido → el hero queda estático.
  */
-export const aboutParallax = defineAnimation((gsap: typeof gsap) => {
+export const aboutParallax = defineAnimation((gsap) => {
   const hero = document.querySelector<HTMLElement>("[data-about-hero]");
   const disc = hero?.querySelector<HTMLElement>("[data-about-portrait]");
   const wash = hero?.querySelector<HTMLElement>("[data-about-wash]");

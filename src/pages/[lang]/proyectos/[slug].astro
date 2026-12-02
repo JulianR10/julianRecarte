@@ -58,12 +58,6 @@ const projectOg: Record<string, string> = {
 const ogImage = projectOg[project.slug] ?? "/og-cover-v2.jpg";
 // Última modificación: fecha del build (sitio estático → coincide con el deploy).
 const buildDate = new Date().toISOString().slice(0, 10);
-const articleImage = project.screenshots[0]?.src ?? project.mockup?.src;
-const articleImageAbs = articleImage
-  ? articleImage.startsWith("http")
-    ? articleImage
-    : `${SITE}${articleImage}`
-  : `${SITE}${ogImage}`;
 
 const schema = [
   breadcrumbSchema({
@@ -88,7 +82,8 @@ const schema = [
     headline: `${cs.title || project.title} — case study`,
     description: pageDescription,
     url: canonical,
-    image: articleImageAbs,
+    // La OG (~35 KB, 1200×630) y no el mockup original (hasta 820 KB).
+    image: `${SITE}${ogImage}`,
     datePublished: project.publishedAt,
     dateModified: buildDate,
   }}

@@ -1,7 +1,6 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
-export const heroZap = defineAnimation((gsap: typeof gsap) => {
+export const heroZap = defineAnimation((gsap) => {
   // Parpadeo infinito y decorativo: `defineAnimation` lo corta con movimiento
   // reducido, y los clones ya arrancan en opacity 0 por CSS.
   const clones = Array.from(document.querySelectorAll<HTMLElement>("[data-zap-clone]"));

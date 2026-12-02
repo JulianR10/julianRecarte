@@ -126,8 +126,8 @@ export const nav = defineComponent("nav", (scope) => {
       overlay!.classList.add("nav-overlay-visible");
       overlay!.removeAttribute("aria-hidden");
       overlay!.removeAttribute("inert");
-      btn.setAttribute("aria-expanded", "true");
-      btn.setAttribute("aria-label", btn.dataset.closeLabel || "Cerrar menu");
+      btn!.setAttribute("aria-expanded", "true");
+      btn!.setAttribute("aria-label", btn!.dataset.closeLabel || "Cerrar menu");
       const firstFocusable = overlay!.querySelector("a, button");
       if (firstFocusable) (firstFocusable as HTMLElement).focus();
     }
@@ -138,9 +138,9 @@ export const nav = defineComponent("nav", (scope) => {
       overlay!.classList.add("nav-overlay-hidden");
       overlay!.setAttribute("aria-hidden", "true");
       overlay!.setAttribute("inert", "");
-      btn.setAttribute("aria-expanded", "false");
-      btn.setAttribute("aria-label", btn.dataset.openLabel || "Abrir menu");
-      btn.focus();
+      btn!.setAttribute("aria-expanded", "false");
+      btn!.setAttribute("aria-label", btn!.dataset.openLabel || "Abrir menu");
+      btn!.focus();
     }
 
     const btnHandler = (e: MouseEvent): void => {
@@ -221,10 +221,10 @@ export const nav = defineComponent("nav", (scope) => {
 
     function set(v: boolean): void {
       open = v;
-      dd.classList.remove(v ? opts.closed : opts.opened);
-      dd.classList.add(v ? opts.opened : opts.closed);
-      ch.style.transform = v ? "rotate(180deg)" : "rotate(0deg)";
-      ddBtn.setAttribute("aria-expanded", v ? "true" : "false");
+      dd!.classList.remove(v ? opts.closed : opts.opened);
+      dd!.classList.add(v ? opts.opened : opts.closed);
+      ch!.style.transform = v ? "rotate(180deg)" : "rotate(0deg)";
+      ddBtn!.setAttribute("aria-expanded", v ? "true" : "false");
     }
 
     const btnHandler = (e: MouseEvent): void => { e.stopPropagation(); set(!open); };

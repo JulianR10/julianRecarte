@@ -169,10 +169,10 @@ describe("nav", () => {
   it("auto-hides the nav on scroll down and restores on top", () => {
     const nav = document.getElementById("main-nav")!;
 
-    notifyListeners(100);
+    notifyListeners(100, 0, null);
     expect(nav.style.transform).toBe("translateY(-100%)");
 
-    notifyListeners(10);
+    notifyListeners(10, 0, null);
     expect(nav.style.transform).toBe("translateY(0)");
   });
 
@@ -180,11 +180,11 @@ describe("nav", () => {
     const nav = document.getElementById("main-nav")!;
     const btn = document.getElementById("menu-btn")!;
 
-    notifyListeners(5);
+    notifyListeners(5, 0, null);
     expect(nav.style.transform).toBe("translateY(0)");
 
     btn.click();
-    notifyListeners(300);
+    notifyListeners(300, 0, null);
     expect(nav.style.transform).toBe("translateY(0)");
   });
 

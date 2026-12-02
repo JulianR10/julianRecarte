@@ -1,9 +1,13 @@
 import gsap from "gsap";
 
-export type GsapSetup = (gsap: typeof gsap) => (() => void) | void;
+// Alias: dentro de una firma con un parámetro `gsap`, `typeof gsap` apunta al
+// parámetro (tipo circular), no al import.
+type Gsap = typeof gsap;
+
+export type GsapSetup = (gsap: Gsap) => (() => void) | void;
 
 export interface AnimationModule {
-  init(gsap: typeof gsap): void;
+  init(gsap: Gsap): void;
   destroy(): void;
 }
 
@@ -15,10 +19,10 @@ export function defineAnimation(
   let cleanup: (() => void) | null = null;
 
   return {
-    init(gsap: typeof gsap) {
+    init(gsap: Gsap) {
       if (checkReducedMotion && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       if (ctx) return;
-      let cleanupFn: (() => void) | void;
+      let cleanupFn: (() => void) | void = undefined;
       ctx = gsap.context(() => {
         cleanupFn = setup(gsap);
       });

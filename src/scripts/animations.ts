@@ -1,7 +1,6 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
-export const progressAnimations = defineAnimation((gsap: typeof gsap) => {
+export const progressAnimations = defineAnimation((gsap) => {
   const bar = document.getElementById("progress-bar");
   if (bar) {
     gsap.to(bar, {

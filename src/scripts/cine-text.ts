@@ -1,9 +1,8 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
 function wrapTextNodes(el: HTMLElement): HTMLElement[] {
   const chars: HTMLElement[] = [];
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const textNodes: Text[] = [];
   let node: Text | null;
   while ((node = walker.nextNode() as Text | null)) textNodes.push(node);
@@ -37,7 +36,7 @@ function wrapTextNodes(el: HTMLElement): HTMLElement[] {
   return chars;
 }
 
-export const cineText = defineAnimation((gsap: typeof gsap) => {
+export const cineText = defineAnimation((gsap) => {
   const headings = document.querySelectorAll<HTMLElement>("[data-reveal-heading]");
   if (!headings.length) return;
 

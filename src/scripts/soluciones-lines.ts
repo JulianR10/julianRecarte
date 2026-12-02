@@ -1,4 +1,3 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
 /**
@@ -6,7 +5,7 @@ import { defineAnimation } from "@scripts/gsap-factory";
  * `[data-solu-line]` dispara los suyos al entrar en viewport: lo usan
  * Soluciones (home) y "Cómo trabajo" (/sobre-mi/).
  */
-export const solucionesLines = defineAnimation((gsap: typeof gsap) => {
+export const solucionesLines = defineAnimation((gsap) => {
   const lines = document.querySelectorAll<HTMLElement>("[data-solu-line]");
   if (!lines.length) return;
 

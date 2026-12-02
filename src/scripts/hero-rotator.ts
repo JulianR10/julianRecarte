@@ -1,4 +1,3 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
 /** Tiempo visible de cada palabra antes de rotar (decidido con Julián). */
@@ -6,7 +5,7 @@ const DWELL_SECONDS = 3.5;
 /** Duración del desliz de ancho al cambiar de palabra. */
 const WIDTH_SECONDS = 0.4;
 
-export const heroRotator = defineAnimation((gsap: typeof gsap) => {
+export const heroRotator = defineAnimation((gsap) => {
   // Autoplay infinito de palabras sinónimas (ideas / proyectos / visiones):
   // `defineAnimation` lo corta con movimiento reducido y queda fija la primera,
   // que el markup ya muestra.

@@ -1,7 +1,6 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
-export const magnetic = defineAnimation((gsap: typeof gsap) => {
+export const magnetic = defineAnimation((gsap) => {
   const buttons = document.querySelectorAll<HTMLElement>("[data-magnetic]");
   if (!buttons.length) return;
 

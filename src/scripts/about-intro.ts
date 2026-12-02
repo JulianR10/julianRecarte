@@ -1,4 +1,3 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 import { onScroll } from "@scripts/scroll-source";
 
@@ -11,7 +10,7 @@ import { onScroll } from "@scripts/scroll-source";
  * El markup trae los estados finales (sin JS o con movimiento reducido todo
  * se ve); los iniciales los pone este módulo.
  */
-export const aboutIntro = defineAnimation((gsap: typeof gsap) => {
+export const aboutIntro = defineAnimation((gsap) => {
   const cleanups: Array<() => void> = [];
 
   const portrait = document.querySelector<HTMLElement>("[data-about-reveal]");

@@ -1,4 +1,3 @@
-import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
 const MORPH: readonly [string, string][] = [
@@ -19,7 +18,7 @@ const MORPH: readonly [string, string][] = [
 /** y travel as fraction of viewport height over full-page scroll. Opposite signs = depth layers. */
 const DEPTH: readonly number[] = [0.28, -0.18, 0.12];
 
-export const waves = defineAnimation((gsap: typeof gsap) => {
+export const waves = defineAnimation((gsap) => {
   // Morph en loop + parallax de scroll: decorativo. `defineAnimation` lo corta
   // con movimiento reducido y las olas quedan en su trazo del markup.
   const paths = document.querySelectorAll<SVGPathElement>("[data-wave]");

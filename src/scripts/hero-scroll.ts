@@ -1,7 +1,7 @@
 import type gsap from "gsap";
 import { defineAnimation } from "@scripts/gsap-factory";
 
-export const heroScroll = defineAnimation((gsap: typeof gsap) => {
+export const heroScroll = defineAnimation((gsap) => {
   const hero = document.querySelector<HTMLElement>("#hero");
   if (!hero) return;
 
@@ -19,8 +19,8 @@ export const heroScroll = defineAnimation((gsap: typeof gsap) => {
       start: "top top",
       end: isMobile ? "bottom-=70% top" : "bottom-=20% top",
       scrub: isMobile ? true : 1,
-      onLeave: () => { hero.style.pointerEvents = "none"; },
-      onEnterBack: () => { hero.style.pointerEvents = ""; },
+      onLeave: () => { hero!.style.pointerEvents = "none"; },
+      onEnterBack: () => { hero!.style.pointerEvents = ""; },
     };
 
     const textEnd: gsap.TweenVars = isMobile
