@@ -24,7 +24,7 @@
 HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` y CSP:
 
 - `script-src 'self'` + hashes + googletagmanager. `style-src` necesita `'unsafe-inline'` por el CSS inline. `font-src 'self'`. `connect-src` hacia GA y Vercel Insights. `frame-ancestors 'none'`.
-- Los **hashes** cubren los 2 únicos scripts inline: el bootstrap de dark mode y el redirect de `/`. Si se toca alguno, el script se bloquea en silencio (dark mode parpadea, `/` no redirige). Recalcular así:
+- El **hash** cubre el único script inline: el bootstrap de dark mode. Si se toca, el script se bloquea en silencio (dark mode parpadea). Recalcular así:
   ```bash
   npm run build && node -e "
   const fs=require('fs'),crypto=require('crypto');
@@ -33,7 +33,7 @@ HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissio
     console.log('sha256-'+crypto.createHash('sha256').update(m[1],'utf8').digest('base64'));
   "
   ```
-- No necesitan hash: el snippet de gtag (Astro lo bundlea), los `ld+json` (son datos) ni Speed Insights (`/_vercel/...`, mismo origen).
+- No necesitan hash: el snippet de gtag, Speed Insights y el redirect de `/` (Astro los saca como archivos gracias a `assetsInlineLimit: 0`) ni los `ld+json` (son datos).
 
 ## Analytics
 

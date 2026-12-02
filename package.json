@@ -13,17 +13,16 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.5.0",
+    "@astrojs/sitemap": "^3.7.7",
     "@vercel/speed-insights": "^2.0.0",
-    "astro": "^4.15.0",
+    "astro": "^7.4.14",
     "gsap": "^3.12.2",
     "lenis": "^1.1.11",
     "sharp": "^0.35.3"
   },
   "devDependencies": {
-    "@astrojs/tailwind": "^5.1.1",
     "autoprefixer": "^10.4.19",
-    "happy-dom": "^20.11.1",
+    "happy-dom": "^21.0.4",
     "postcss": "^8.4.38",
     "prettier": "^3.9.4",
     "prettier-plugin-astro": "^0.14.1",

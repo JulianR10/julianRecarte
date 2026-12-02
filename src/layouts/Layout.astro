@@ -1,5 +1,5 @@
 ---
-import { ViewTransitions } from "astro:transitions";
+import { ClientRouter } from "astro:transitions";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import WhatsAppIcon from "@components/WhatsAppIcon.astro";
 import { waLink } from "@data/contact";
@@ -89,7 +89,7 @@ const personDescription = personBio || description;
 <!doctype html>
 <html lang={lang}>
   <head>
-    <ViewTransitions />
+    <ClientRouter />
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

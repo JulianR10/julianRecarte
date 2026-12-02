@@ -170,8 +170,8 @@ const schema = [
               factSpan[i],
             ]}
           >
+            {/* Bandera que entra desde la derecha y queda pegada al borde derecho de la tarjeta, con el chip activo. */}
             {fact.icon === "globe" && (
-              <!-- Bandera que entra desde la derecha y queda pegada al borde derecho de la tarjeta, con el chip activo. -->
               <span aria-hidden="true" class="about-flags">
                 {langChips.map((l) => (
                   <span class="about-flag" data-flag={l}>

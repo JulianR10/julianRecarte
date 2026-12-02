@@ -2,7 +2,7 @@
 
 Portfolio de Julián Recarte, desarrollador web FullStack. Multi-idioma (ES/EN/IT), con animaciones, scroll suave, dark mode y case studies por proyecto. En producción en [julianrecarte.dev](https://julianrecarte.dev/).
 
-**Stack:** Astro 4 · Tailwind CSS 3 · GSAP (ScrollTrigger) · Lenis · Vitest + Happy DOM · Vercel.
+**Stack:** Astro 7 · Tailwind CSS 3 · GSAP (ScrollTrigger) · Lenis · Vitest + Happy DOM · Vercel.
 
 ```bash
 npm install

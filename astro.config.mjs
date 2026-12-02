@@ -1,5 +1,4 @@
 import { defineConfig } from "astro/config";
-import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
 import { fileURLToPath } from "url";
 
@@ -12,7 +11,6 @@ export default defineConfig({
     inlineStylesheets: "always",
   },
   integrations: [
-    tailwind(),
     sitemap({
       // La raíz `/` es solo un redirect 308 hacia /es/: excluirla evita el
       // conflicto hreflang (dos URLs reclamando es-ES).
@@ -29,6 +27,9 @@ export default defineConfig({
   ],
   vite: {
     build: {
+      // Astro 5+ inlinea los <script> chicos: la CSP (script-src 'self' + hashes)
+      // los bloquearía. En 0 salen como archivos externos, igual que en Astro 4.
+      assetsInlineLimit: 0,
       rollupOptions: {
         output: {
           // Separa los vendors pesados en chunks propios: cambian poco entre
