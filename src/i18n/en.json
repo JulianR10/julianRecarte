@@ -24,7 +24,6 @@
     "contact": "Contact"
   },
   "soluciones": {
-    "label": "Solutions",
     "title": "Choose where",
     "highlight": "to start",
     "cta": "Let's talk about your project",
@@ -56,7 +55,6 @@
     ]
   },
   "projects": {
-    "label": "Portfolio",
     "title": "Selected",
     "highlight": "projects",
     "comingSoon": "Coming soon",
@@ -66,7 +64,6 @@
     "gotoProject": "Go to project"
   },
   "testimonials": {
-    "label": "Testimonials",
     "title": "What my",
     "highlight": "clients say",
     "starRating": "5 out of 5 stars",
@@ -113,7 +110,6 @@
     ]
   },
   "contact": {
-    "label": "Contact",
     "title": "Let's work",
     "highlight": "together",
     "description": "Do you have a project in mind? I'm open to new opportunities and collaborations. Let's talk.",
@@ -131,12 +127,10 @@
     "ctaPrimary": "Let's talk about your project",
     "ctaSecondary": "View projects",
     "metaDescription": "Julián Recarte, FullStack web developer. Landing pages, websites, custom web apps and platforms. 100% remote, in Spanish, English and Italian.",
-    "teaserLabel": "About",
     "teaserTitle": "Behind",
     "teaserHighlight": "every project",
     "teaserText": "I'm a FullStack web developer working 100% remotely with clients worldwide, in Spanish, English and Italian. I like every site to be fast, tidy and genuinely useful to whoever owns it.",
     "cta": "More about me",
-    "factsLabel": "Profile",
     "factsTitle": "At a",
     "factsHighlight": "glance",
     "facts": [
@@ -146,7 +140,6 @@
       { "label": "Services", "value": "Landing pages · Websites · Custom web apps · Platforms", "icon": "layers" }
     ],
     "stack": ["Astro", "Tailwind CSS", "GSAP", "Supabase", "Node.js", "TypeScript"],
-    "faqLabel": "FAQ",
     "faqTitle": "Frequently asked",
     "faqHighlight": "questions",
     "faq": [
@@ -157,7 +150,6 @@
       { "q": "Can I edit the site myself?", "a": "Yes. If the project calls for it, I build an admin panel so you can change content, products or orders without depending on anyone." },
       { "q": "How do we start?", "a": "Message me on WhatsApp or by email with your idea. We chat to understand what you need, I send you a proposal with a quote, and we get going." }
     ],
-    "principlesLabel": "How I work",
     "principlesTitle": "What I",
     "principlesHighlight": "care about",
     "principles": [
@@ -165,7 +157,6 @@
       { "title": "Attention to detail", "text": "Typography, spacing, animations and accessibility: I care about all of it. A polished site conveys the same trust you want your brand to convey." },
       { "title": "Direct contact", "text": "You talk to me, no middlemen. I keep you posted on every stage, in Spanish, English or Italian, and I reply fast." }
     ],
-    "closingLabel": "Contact",
     "closingTitle": "Got a project",
     "closingHighlight": "in mind?",
     "closingText": "Tell me your idea and I'll get back to you with a proposal and a quote. No strings attached.",

@@ -16,7 +16,3 @@ export function notifyListeners(scroll: number, velocity: number, direction: num
     }
   });
 }
-
-export function clearListeners(): void {
-  listeners.clear();
-}

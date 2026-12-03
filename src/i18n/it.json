@@ -24,7 +24,6 @@
     "contact": "Contattami"
   },
   "soluciones": {
-    "label": "Soluzioni",
     "title": "Scegli da dove",
     "highlight": "iniziare",
     "cta": "Parliamo del tuo progetto",
@@ -56,7 +55,6 @@
     ]
   },
   "projects": {
-    "label": "Portfolio",
     "title": "Alcuni",
     "highlight": "progetti",
     "comingSoon": "Prossimamente",
@@ -66,7 +64,6 @@
     "gotoProject": "Vai al progetto"
   },
   "testimonials": {
-    "label": "Testimonianze",
     "title": "Cosa dicono",
     "highlight": "i miei clienti",
     "starRating": "5 su 5 stelle",
@@ -113,7 +110,6 @@
     ]
   },
   "contact": {
-    "label": "Contatti",
     "title": "Lavoriamo",
     "highlight": "insieme",
     "description": "Hai un progetto in mente? Sono aperto a nuove opportunità e collaborazioni. Parliamone.",
@@ -131,12 +127,10 @@
     "ctaPrimary": "Parliamo del tuo progetto",
     "ctaSecondary": "Vedi i progetti",
     "metaDescription": "Julián Recarte, sviluppatore web FullStack. Landing, siti web, web app su misura e piattaforme. 100% da remoto, in spagnolo, inglese e italiano.",
-    "teaserLabel": "Chi sono",
     "teaserTitle": "Dietro",
     "teaserHighlight": "ogni progetto",
     "teaserText": "Sono uno sviluppatore web FullStack e lavoro 100% da remoto con clienti di tutto il mondo, in spagnolo, inglese e italiano. Mi piace che ogni sito sia veloce, curato e davvero utile a chi lo usa.",
     "cta": "Scopri di più su di me",
-    "factsLabel": "Profilo",
     "factsTitle": "In",
     "factsHighlight": "sintesi",
     "facts": [
@@ -146,7 +140,6 @@
       { "label": "Servizi", "value": "Landing · Siti web · Web su misura · Piattaforme", "icon": "layers" }
     ],
     "stack": ["Astro", "Tailwind CSS", "GSAP", "Supabase", "Node.js", "TypeScript"],
-    "faqLabel": "Domande frequenti",
     "faqTitle": "Le domande",
     "faqHighlight": "più frequenti",
     "faq": [
@@ -157,7 +150,6 @@
       { "q": "Posso modificare il sito da solo?", "a": "Sì. Se il progetto lo richiede, creo un pannello di amministrazione per modificare contenuti, prodotti o ordini senza dipendere da nessuno." },
       { "q": "Come iniziamo?", "a": "Scrivimi su WhatsApp o via email raccontandomi la tua idea. Facciamo due chiacchiere per capire di cosa hai bisogno, ti mando una proposta con preventivo e partiamo." }
     ],
-    "principlesLabel": "Come lavoro",
     "principlesTitle": "Ciò che",
     "principlesHighlight": "conta per me",
     "principles": [
@@ -165,7 +157,6 @@
       { "title": "Cura dei dettagli", "text": "Tipografia, spaziature, animazioni e accessibilità: curo ogni aspetto. Un sito curato trasmette la stessa fiducia che vuoi trasmettere con il tuo brand." },
       { "title": "Contatto diretto", "text": "Parli con me, senza intermediari. Ti aggiorno su ogni fase, in spagnolo, inglese o italiano, e rispondo in fretta." }
     ],
-    "closingLabel": "Contatti",
     "closingTitle": "Hai un progetto",
     "closingHighlight": "in mente?",
     "closingText": "Raccontami la tua idea e ti rispondo con una proposta e un preventivo. Senza impegno.",

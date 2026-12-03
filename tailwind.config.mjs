@@ -25,10 +25,6 @@ export default {
         card: "0 4px 20px rgba(26, 22, 19, 0.05)",
         "card-hover": "0 24px 48px -16px rgba(26, 22, 19, 0.14)",
       },
-      fontFamily: {
-        satoshi: ["Satoshi", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
-      },
-
     },
   },
   plugins: [],

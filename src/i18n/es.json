@@ -24,7 +24,6 @@
     "contact": "Contactar"
   },
   "soluciones": {
-    "label": "Soluciones",
     "title": "Elegí por dónde",
     "highlight": "empezar",
     "cta": "Hablemos de tu proyecto",
@@ -56,7 +55,6 @@
     ]
   },
   "projects": {
-    "label": "Portfolio",
     "title": "Algunos",
     "highlight": "proyectos",
     "comingSoon": "Próximamente",
@@ -66,7 +64,6 @@
     "gotoProject": "Ir al proyecto"
   },
   "testimonials": {
-    "label": "Testimonios",
     "title": "Lo que dicen",
     "highlight": "mis clientes",
     "starRating": "5 de 5 estrellas",
@@ -113,7 +110,6 @@
     ]
   },
   "contact": {
-    "label": "Contacto",
     "title": "Trabajemos",
     "highlight": "juntos",
     "description": "¿Tenés un proyecto en mente? Estoy abierto a nuevas oportunidades y colaboraciones. Hablemos.",
@@ -131,12 +127,10 @@
     "ctaPrimary": "Hablemos de tu proyecto",
     "ctaSecondary": "Ver proyectos",
     "metaDescription": "Julián Recarte, desarrollador web FullStack. Landings, sitios web, webs a medida y plataformas. 100% remoto, en español, inglés e italiano.",
-    "teaserLabel": "Sobre mí",
     "teaserTitle": "Detrás de",
     "teaserHighlight": "cada proyecto",
     "teaserText": "Soy desarrollador web FullStack y trabajo 100% remoto con clientes de todo el mundo, en español, inglés e italiano. Me gusta que cada sitio sea rápido, prolijo y que le sirva de verdad a quien lo tiene.",
     "cta": "Conocer más sobre mí",
-    "factsLabel": "Perfil",
     "factsTitle": "En",
     "factsHighlight": "resumen",
     "facts": [
@@ -146,7 +140,6 @@
       { "label": "Servicios", "value": "Landings · Sitios web · Webs a medida · Plataformas", "icon": "layers" }
     ],
     "stack": ["Astro", "Tailwind CSS", "GSAP", "Supabase", "Node.js", "TypeScript"],
-    "faqLabel": "Preguntas frecuentes",
     "faqTitle": "Lo que",
     "faqHighlight": "preguntan",
     "faq": [
@@ -157,7 +150,6 @@
       { "q": "¿Puedo editar el sitio yo mismo?", "a": "Sí. Si el proyecto lo pide, armo un panel de administración para que puedas cambiar contenido, productos o pedidos sin depender de nadie." },
       { "q": "¿Cómo empezamos?", "a": "Escribime por WhatsApp o por mail contándome tu idea. Charlamos para entender qué necesitás, te paso una propuesta con presupuesto y arrancamos." }
     ],
-    "principlesLabel": "Cómo trabajo",
     "principlesTitle": "Lo que",
     "principlesHighlight": "me importa",
     "principles": [
@@ -165,7 +157,6 @@
       { "title": "Cuidar los detalles", "text": "Tipografía, espacios, animaciones y accesibilidad: me fijo en todo. Un sitio prolijo transmite la misma confianza que querés que transmita tu marca." },
       { "title": "Trato directo", "text": "Hablás conmigo, sin intermediarios. Te voy contando cómo avanza cada etapa, en español, inglés o italiano, y respondo rápido." }
     ],
-    "closingLabel": "Contacto",
     "closingTitle": "¿Tenés un proyecto",
     "closingHighlight": "en mente?",
     "closingText": "Contame tu idea y te respondo con una propuesta y un presupuesto. Sin compromiso.",
