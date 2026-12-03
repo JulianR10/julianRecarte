@@ -17,7 +17,6 @@ interface TestimonialItem {
 
 interface Props {
   t: {
-    label: string;
     title: string;
     highlight: string;
     starRating: string;
@@ -80,7 +79,6 @@ function logoFor(company: string): ImageMetadata | null {
                       src={logo}
                       alt={item.company}
                       width={96}
-                      height={96}
                       class="w-full h-full object-contain"
                       loading="lazy"
                       decoding="async"
