@@ -24,7 +24,6 @@ interface Props {
   description?: string;
   jobTitle?: string;
   lang?: string;
-  processSteps?: { title: string; description: string }[];
   canonical?: string;
   alternates?: Alternate[];
   article?: ArticleData;
@@ -45,7 +44,6 @@ const {
   description = "Julián Recarte, desarrollador web FullStack. Diseño y construyo landing pages, catálogos y ecommerce a medida con Astro, Tailwind y Supabase.",
   jobTitle = "Desarrollador web FullStack",
   lang = "es",
-  processSteps = [],
   canonical = `https://julianrecarte.dev/${lang}/`,
   alternates = [
     { lang: "es", href: "https://julianrecarte.dev/es/" },
@@ -204,21 +202,6 @@ const personDescription = personBio || description;
           : article.datePublished
             ? { "dateModified": article.datePublished }
             : {}),
-      })}></script>
-    )}
-
-    {processSteps.length > 0 && (
-      <script type="application/ld+json" set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": `Cómo trabajo — ${jobTitle}`,
-        "description": personDescription,
-        "step": processSteps.map((step, i) => ({
-          "@type": "HowToStep",
-          "position": i + 1,
-          "name": step.title,
-          "text": step.description,
-        })),
       })}></script>
     )}
 

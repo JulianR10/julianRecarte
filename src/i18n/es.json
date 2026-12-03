@@ -3,7 +3,6 @@
     "solutions": "Soluciones",
     "projects": "Portfolio",
     "about": "Sobre mí",
-    "process": "Proceso",
     "contact": "Contacto",
     "lightMode": "Modo claro",
     "darkMode": "Modo oscuro",
@@ -110,30 +109,6 @@
         "name": "Fernando Del Pino",
         "role": "Profe de tenis",
         "company": "Fernando Del Pino"
-      }
-    ]
-  },
-  "process": {
-    "label": "Proceso",
-    "title": "Cómo",
-    "highlight": "trabajo",
-    "stepLabel": "Paso",
-    "steps": [
-      {
-        "title": "Briefing",
-        "description": "Comenzamos con una conversación. Me contás tus ideas, objetivos y expectativas. Analizamos tu marca, tu audiencia y el mensaje que querés transmitir."
-      },
-      {
-        "title": "Boceto",
-        "description": "Transformo las ideas en un concepto visual. Arquitectura de información, wireframes y diseño de interfaz pensado para contar tu historia."
-      },
-      {
-        "title": "Desarrollo",
-        "description": "Cada línea de código está pensada para crear una experiencia fluida, animada y optimizada. Desarrollo con tecnologías modernas que aseguran rendimiento y belleza."
-      },
-      {
-        "title": "Iteración",
-        "description": "Revisamos, ajustamos y refinamos hasta que cada detalle esté alineado con la visión del proyecto. Porque el resultado final nace de la colaboración."
       }
     ]
   },

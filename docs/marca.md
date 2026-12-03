@@ -54,23 +54,22 @@ Fuera de `Button` quedan solo controles que no son CTA de página: el pill "Ver 
 ### Líneas, sombras, radios y contenedor
 
 - **Líneas (2 roles)** en `@layer components`: `.line-hair` (`black/8%` · oscuro `dark-muted/20%`) para separadores, bordes de tarjeta, banda y footer; `.line-control` (`black/20%` · `dark-muted/30%`) para botones con borde. Se usan con `border` / `border-t` / `border-y` (`border line-hair`). Los separadores de 1px pintados con fondo (`h-px bg-black/[0.08]`) equivalen a `hair`.
-- **Sombras:** `shadow-card` → `hover:shadow-card-hover` en tarjetas (Projects, Process); `shadow-lg` en CTA y flotantes; `shadow-md` en controles chicos; `shadow-xl` en retrato y tarjeta de testimonio. Nada de `shadow-[…]` arbitrarias.
+- **Sombras:** `shadow-card` → `hover:shadow-card-hover` en tarjetas (Projects); `shadow-lg` en CTA y flotantes; `shadow-md` en controles chicos; `shadow-xl` en retrato y tarjeta de testimonio. Nada de `shadow-[…]` arbitrarias.
 - **Radios:** `rounded-full` para todo control (botones, pills, selector de idioma, skip link) y `rounded-lg` para tarjetas y cajas (cuidado con los radios parciales de las imágenes internas: tienen que coincidir, si no asoma el fondo en las esquinas). La excepción intencional es `rounded-[2rem]` en el retrato del hero.
 - **Contenedor:** `max-w-7xl mx-auto` en toda sección de layout (= Nav y Footer, así el contenido arranca alineado con el logo en todas las páginas). Las columnas de **lectura** usan `max-w-3xl` / `2xl` / `xl` (FAQ, AboutTeaser, Testimonios, párrafos). No usar `5xl`/`6xl`.
 
 ## Sistema tipográfico: roles en `globals.css`
 
-La escala vive en `src/styles/globals.css` como **tokens** (`--fs-*`, `--lh-*`, `--tr-*`) + **15 clases de rol** dentro de `@layer components`. Un rol fija **tamaño + interlineado + tracking (+ uppercase)**; el **color y el peso quedan siempre en utilidades** de Tailwind.
+La escala vive en `src/styles/globals.css` como **tokens** (`--fs-*`, `--lh-*`, `--tr-*`) + **14 clases de rol** dentro de `@layer components`. Un rol fija **tamaño + interlineado + tracking (+ uppercase)**; el **color y el peso quedan siempre en utilidades** de Tailwind.
 
 | Rol | Uso | Móvil → `md:` |
 |---|---|---|
-| `.t-eyebrow` | Label chico (hero, pasos de Proceso, subtítulos del case study). `SectionHeader` ya no lo lleva | 14px, 500, `.3em`, uppercase |
+| `.t-eyebrow` | Label chico (hero, subtítulos del case study). `SectionHeader` ya no lo lleva | 14px, 500, `.3em`, uppercase |
 | `.t-index` | Contador editorial (01, 02) | 12px, 500, `.22em`, tabular |
 | `.t-h1` | Título de página (Hero, `/sobre-mi`) | 2.5rem → 3rem → `lg:` 3.75rem |
 | `.t-h2` | Título de sección y de página interior | 2.25rem → 3rem |
 | `.t-h3` | Título de ítem (card, servicio) y H1 del case study | 1.5rem → 1.875rem |
 | `.t-h4` | Título chico (autor, paso) | 1.125rem → 1.25rem |
-| `.t-feature` | Título de panel (timeline de Proceso) | 1.875rem → 2.25rem |
 | `.t-lead` | Párrafo de entrada | 1.125rem → 1.25rem |
 | `.t-body` | Párrafo descriptivo | 0.875rem → 1rem |
 | `.t-body-lg` | Párrafo largo / cita / subtítulo | 1rem → 1.125rem |

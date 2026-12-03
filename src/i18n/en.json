@@ -3,7 +3,6 @@
     "solutions": "Solutions",
     "projects": "Portfolio",
     "about": "About",
-    "process": "Process",
     "contact": "Contact",
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
@@ -110,30 +109,6 @@
         "name": "Fernando Del Pino",
         "role": "Tennis coach",
         "company": "Fernando Del Pino"
-      }
-    ]
-  },
-  "process": {
-    "label": "Process",
-    "title": "How I",
-    "highlight": "work",
-    "stepLabel": "Step",
-    "steps": [
-      {
-        "title": "Briefing",
-        "description": "We start with a conversation. You tell me your ideas, goals and expectations. We analyze your brand, your audience and the message you want to convey."
-      },
-      {
-        "title": "Sketch",
-        "description": "I turn ideas into a visual concept. Information architecture, wireframes and interface design crafted to tell your story."
-      },
-      {
-        "title": "Development",
-        "description": "Every line of code is designed to create a fluid, animated and optimized experience. Built with modern technologies that ensure performance and beauty."
-      },
-      {
-        "title": "Iteration",
-        "description": "We review, adjust and refine until every detail aligns with the project's vision. Because the final result is born from collaboration."
       }
     ]
   },

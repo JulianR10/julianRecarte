@@ -32,12 +32,12 @@ src/
 ├── assets/       # Imágenes (astro:assets)
 ├── layouts/      # Layout.astro (head, SEO, slots, scripts)
 ├── pages/        # index.astro (redirect) · [lang]/index · [lang]/sobre-mi · [lang]/proyectos/[slug]
-└── data/         # projects.ts · process.ts · contact.ts · schema.ts
+└── data/         # projects.ts · contact.ts · schema.ts
 ```
 
 Alias: `@components/`, `@scripts/`, `@i18n/`, `@assets/`, `@layouts/`, `@styles/`, `@data/` → `src/<carpeta>/`.
 
-**Home** (`[lang]/index.astro`): `Layout` con slot `nav` (Nav), slot `hero` (Hero + SectionFade) y, por defecto, Waves, Soluciones, Projects, AboutTeaser, Testimonials, Process, Contact y Footer. `/sobre-mi` y los case studies usan el mismo `Layout`.
+**Home** (`[lang]/index.astro`): `Layout` con slot `nav` (Nav), slot `hero` (Hero + SectionFade) y, por defecto, Waves, Soluciones, Projects, AboutTeaser, Testimonials, Contact y Footer. `/sobre-mi` y los case studies usan el mismo `Layout`.
 
 ## Convenciones
 
@@ -71,13 +71,12 @@ La API entre el HTML y el JS.
 | `[data-zap-clone]` | hero-zap.ts | Glitch aleatorio en el rótulo del hero |
 | `[data-wave]` | waves.ts | Morph de las olas + parallax |
 | `[data-magnetic]` | magnetic.ts | Botón magnético (lo aplica `Button` por defecto) |
-| `[data-process-step]` | animations.ts | Escala de las imágenes de Proceso |
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
 | `[data-about-hero]` / `[data-about-portrait]` / `[data-about-wash]` | about-parallax.ts | Hero de /sobre-mi: la foto de fondo (pixel art, `fondoSobreMi.webp`) baja, se achica y se atenúa; el wash deriva |
 | `[data-about-reveal]` / `[data-about-stack]` / `[data-count-to]` | about-intro.ts | Aparición del retrato, velocidad del marquee y contadores |
 | `[data-lang-chip]` | CSS (`:has()`) | Bandera de la tarjeta "Idiomas" de /sobre-mi: entra desde la derecha con el hover (el toque en táctil) |
 
-Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations, cine-text, soluciones-lines, about-parallax y about-intro (contadores).
+Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text, soluciones-lines, about-parallax y about-intro (contadores).
 
 ## Problemas conocidos
 

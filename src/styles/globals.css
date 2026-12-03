@@ -206,12 +206,6 @@ h6 {
     line-height: var(--lh-heading);
   }
 
-  /* Título de panel (timeline de Proceso) */
-  .t-feature {
-    font-size: var(--fs-3xl);
-    line-height: var(--lh-heading);
-  }
-
   /* Párrafo de entrada */
   .t-lead {
     font-size: var(--fs-lg);
@@ -400,10 +394,6 @@ h6 {
   will-change: opacity, background;
 }
 
-
-
-
-
 /* ============================================
    Cinematic Text Characters
    ============================================ */
@@ -417,7 +407,6 @@ h6 {
    display: inline-block;
    transition: transform 0.6s ease-out;
  }
-
 
 /* ============================================
      WhatsApp Button
