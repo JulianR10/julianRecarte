@@ -33,8 +33,8 @@ src/
 ├── styles/       # globals.css (tokens, roles tipográficos, líneas)
 ├── assets/       # Imágenes (astro:assets)
 ├── layouts/      # Layout.astro (head, SEO, slots, scripts)
-├── pages/        # index.astro (redirect) · [lang]/index · [lang]/sobre-mi · [lang]/proyectos/[slug]
-└── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home, hoy /v2)
+├── pages/        # index.astro (redirect) · 404.astro · [lang]/index · [lang]/sobre-mi · [lang]/proyectos/[slug]
+└── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home, hoy /v2) · pixel-steps.ts (versiones pixeladas, al compilar)
 ```
 
 Alias: `@components/`, `@scripts/`, `@i18n/`, `@assets/`, `@layouts/`, `@styles/`, `@data/` → `src/<carpeta>/`.
@@ -76,6 +76,9 @@ La API entre el HTML y el JS.
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
 | `[data-about-hero]` / `[data-about-portrait]` / `[data-about-wash]` | about-parallax.ts | Hero de /sobre-mi: la foto de fondo (pixel art, `fondoSobreMi.webp`) baja, se achica y se atenúa; el wash deriva |
 | `[data-about-reveal]` / `[data-about-stack]` / `[data-count-to]` | about-intro.ts | Aparición del retrato, velocidad del marquee y contadores |
+| `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` | view-morph.ts | La tarjeta del Portfolio v2 se transforma en el mockup del case study (View Transitions) |
+| `[data-v2-pick]` | plan-picker.ts (escena de v2-stages) | Recomendador de planes en Soluciones v2: elige el plan y arma el mensaje de WhatsApp |
+| `[data-load-time]` | load-time.ts | "Esta página cargó en X": medido en el navegador, oculto si no hay medida |
 | `[data-lang-chip]` | CSS (`:has()`) | Bandera de la tarjeta "Idiomas" de /sobre-mi: entra desde la derecha con el hover (el toque en táctil) |
 
 Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text, soluciones-lines, about-parallax y about-intro (contadores).

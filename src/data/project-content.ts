@@ -19,6 +19,8 @@ export interface ProjectCopy {
   adminPanel?: {
     badges: string[];
   };
+  /** Resultados medidos (consultas, ventas, velocidad…). Solo datos reales que dé el cliente o que se midan. */
+  results?: { value: string; label: string }[];
 }
 
 export function getProjectCopy(slug: string, lang: string): ProjectCopy {

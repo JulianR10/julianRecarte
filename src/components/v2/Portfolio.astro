@@ -49,10 +49,10 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
         const caseHref = `/${lang}/proyectos/${p.slug}/`;
         const shot = p.mockup ?? p.image;
         return (
-          <li class="work" data-side={sideOf(i)} style={`--accent: ${p.accent}`}>
+          <li class="work" data-side={sideOf(i)} data-vt-card style={`--accent: ${p.accent}`}>
             <div class="card">
               {/* El mismo destino que "Caso de estudio": fuera del orden de tabulación y del árbol accesible. */}
-              <a href={caseHref} class="shot card-lift" tabindex="-1" aria-hidden="true" data-tilt>
+              <a href={caseHref} class="shot card-lift" tabindex="-1" aria-hidden="true" data-tilt data-vt-mock={p.slug}>
                 {shot && (
                   <Image
                     src={shot}

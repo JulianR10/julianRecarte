@@ -82,7 +82,7 @@ const closingFacts = facts.filter((f) => f.stat).map((f) => f.value);
 
   <!-- Portfolio y Soluciones están en flujo normal: cada hoja solo monta sus esquinas sobre el final de la anterior. -->
   <div class="sheet-paper relative z-[2] -mt-8 md:-mt-10">
-    <SolucionesStack t={t.soluciones} ask={t.v2.soluciones.ask} interest={t.v2.soluciones.interest} waMessage={t.layout.whatsappMessage} />
+    <SolucionesStack t={t.soluciones} ask={t.v2.soluciones.ask} interest={t.v2.soluciones.interest} picker={t.v2.soluciones.picker} waMessage={t.layout.whatsappMessage} />
     <div class="h-16 md:h-24" aria-hidden="true"></div>
   </div>
 

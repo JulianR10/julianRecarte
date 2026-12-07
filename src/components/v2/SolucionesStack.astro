@@ -21,10 +21,14 @@ interface Props {
   };
   ask: string;
   interest: string;
+  picker: { title: string; lead: string; result: string; empty: string; cta: string; need: string; options: string[] };
   waMessage: string;
 }
 
-const { t, ask, interest, waMessage } = Astro.props;
+const { t, ask, interest, picker, waMessage } = Astro.props;
+// Plan mínimo (índice en t.items) que pide cada opción del recomendador, en el orden de picker.options:
+// contacto → Landing · catálogo o galería → Sitio web · autogestión y cuentas o pagos → Web a medida · algo grande → Plataforma.
+const LEVELS = [0, 1, 2, 2, 3];
 const total = String(t.items.length).padStart(2, "0");
 
 // Mini wireframes: crecen con el plan.
@@ -97,6 +101,40 @@ const pages = [
       ))}
     </ol>
 
+    <!-- Recomendador (plan-picker.ts): lo marcado elige el plan y arma el mensaje de WhatsApp. -->
+    <div
+      data-v2-pick
+      data-plans={JSON.stringify(t.items.map((i) => [i.title, i.price]))}
+      data-msg={waMessage}
+      data-interest={interest}
+      data-need-label={picker.need}
+      class="card-lift rounded-lg mt-16 md:mt-24 p-6 md:p-10 grid gap-8 md:grid-cols-12 md:gap-12"
+    >
+      <fieldset class="md:col-span-7">
+        <legend class="t-h3 font-medium text-copy dark:text-dark-copy">{picker.title}</legend>
+        <p class="t-body text-copy/70 dark:text-dark-muted mt-3">{picker.lead}</p>
+        <div class="mt-6 border-t line-hair">
+          {picker.options.map((o, i) => (
+            <label class="opt flex items-center gap-4 border-b line-hair py-3 cursor-pointer">
+              <input type="checkbox" class="opt-box" data-level={LEVELS[i] ?? 0} data-need={o} />
+              <span class="t-body text-copy dark:text-dark-copy">{o}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="md:col-span-5 flex flex-col justify-end gap-6" aria-live="polite">
+        <p data-pick-empty class="t-body text-copy/70 dark:text-dark-muted">{picker.empty}</p>
+        <div data-pick-result hidden>
+          <p class="t-label text-copy/70 dark:text-dark-muted">{picker.result}</p>
+          <p data-pick-plan class="t-h2 font-medium text-accent-deep mt-1"></p>
+          <p class="t-body text-copy/70 dark:text-dark-muted mt-1">{t.from} <span data-pick-price class="text-copy dark:text-dark-copy font-medium"></span></p>
+        </div>
+        <div data-pick-cta>
+          <Button href={waLink(waMessage)} external>{picker.cta}</Button>
+        </div>
+      </div>
+    </div>
+
     <div class="mt-10 md:mt-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <p class="t-meta text-copy/70 dark:text-dark-muted max-w-xl">{t.currencyNote}</p>
       <Button href="#contacto" class="self-start md:self-auto">{t.cta}</Button>
@@ -105,6 +143,20 @@ const pages = [
 </section>
 
 <style>
+  .opt-box {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: theme("colors.accent.ink");
+  }
+  .opt {
+    min-height: 3rem;
+  }
+  @media (hover: hover) {
+    .opt:hover span {
+      color: theme("colors.accent.ink");
+    }
+  }
   .stack-item {
     position: sticky;
     top: calc(var(--navbar-h) + 1.25rem + var(--i) * 0.85rem);

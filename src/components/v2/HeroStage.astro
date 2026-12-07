@@ -5,6 +5,7 @@ import { waLink } from "@data/contact";
 import heroImg from "@assets/images/yo.webp";
 import { projects } from "@data/projects";
 import { V2_HERO_WIDTHS, V2_HERO_SIZES } from "@data/v2-hero";
+import { pixelSteps } from "@data/pixel-steps";
 
 interface Props {
   t: { eyebrow: string };
@@ -23,12 +24,15 @@ const last = rest.join(" ");
 const words = [...promise.words, promise.words[0]];
 const tail = promise.tail.split(" ");
 
-// Tarjetas de clientes que flotan alrededor de la frase. `depth` = cuánto se mueven con
-// el scroll y el mouse; `dur` desfasa la flotación para que no se muevan al unísono.
+// El retrato aparece por cuadros: de 8 a 64 pixeles de ancho y después la foto real (debajo).
+const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
+
+// Tarjetas de clientes alrededor de la frase. `depth` = cuánto se mueven con el scroll y el mouse.
+// Sin flotación propia: solo se mueven cuando el usuario scrollea o mueve el mouse.
 const tiles = projects
   .filter((p) => p.image)
   .slice(0, 4)
-  .map((p, i) => ({ ...p, depth: [1, 0.7, 0.85, 1.15][i], rot: [-6, 5, 4, -4][i], dur: [5.2, 6.4, 5.8, 6.9][i] }));
+  .map((p, i) => ({ ...p, depth: [1, 0.7, 0.85, 1.15][i], rot: [-6, 5, 4, -4][i] }));
 ---
 
 <!--
@@ -55,7 +59,7 @@ const tiles = projects
       </div>
 
       <div class="portrait-pos absolute bottom-0 pointer-events-none">
-        <div data-h-portrait class="origin-bottom">
+        <div data-h-portrait class="relative origin-bottom">
           <Image
             src={heroImg}
             alt={name}
@@ -65,21 +69,23 @@ const tiles = projects
             fetchpriority="high"
             class="portrait w-auto object-contain object-bottom"
           />
+          <!-- La más gruesa arriba: cada capa se apaga en su turno y deja ver la siguiente, más fina. -->
+          {pixels.map((src, i) => (
+            <img src={src} alt="" aria-hidden="true" class="portrait px-step w-auto" style={`--at: ${0.2 + i * 0.12}s`} />
+          )).reverse()}
         </div>
       </div>
 
-      <!-- Capas: [data-h-tile] la mueve el scroll · .tile-float flota sola · .tile-tilt sigue al mouse. -->
+      <!-- Capas: [data-h-tile] la mueve el scroll · .tile-tilt sigue al mouse. -->
       {tiles.map((p, i) => (
         <div data-h-tile data-depth={p.depth} aria-hidden="true" class={`tile tile-${i} absolute`} style={`--d: ${p.depth}`}>
-          <div class="tile-float" style={`--dur: ${p.dur}s; --delay: ${-i * 1.7}s`}>
-            <div class="tile-tilt">
+          <div class="tile-tilt">
               <figure class="tile-card rounded-xl overflow-hidden bg-white dark:bg-dark-card border line-hair shadow-card-hover" style={`--rot: ${p.rot}deg`}>
                 <div class="tile-art bg-dark-copy" style={`background-image: ${p.style}`}>
                   <Image src={p.image!} alt="" widths={[200, 400]} sizes="(min-width: 768px) 12rem, 7rem" class="tile-logo" />
                 </div>
                 <figcaption class="tile-cap hidden md:block border-t line-hair t-meta font-medium text-copy dark:text-dark-copy truncate">{p.title}</figcaption>
               </figure>
-            </div>
           </div>
         </div>
       ))}
@@ -240,6 +246,20 @@ const tiles = projects
   @keyframes settle {
     from { transform: translate3d(0, 6%, 0) scale(1.04); }
   }
+  /* Encima de la foto, del mismo tamaño. `steps` y no fundido: el mismo lenguaje por cuadros
+     que los botones. La foto real sigue siendo el LCP (las capas son de baja entropía). */
+  .px-step {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+    animation:
+      settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both,
+      px-off 1ms steps(1, end) var(--at) forwards;
+  }
+  @keyframes px-off {
+    to { visibility: hidden; }
+  }
   [data-h-portrait],
   [data-h-scene] {
     will-change: transform;
@@ -248,13 +268,6 @@ const tiles = projects
   .tile {
     opacity: 0;
     will-change: transform, opacity;
-  }
-  .tile-float {
-    animation: bob var(--dur) ease-in-out var(--delay) infinite alternate;
-  }
-  @keyframes bob {
-    from { transform: translate3d(0, -7px, 0) rotate(-1.2deg); }
-    to { transform: translate3d(0, 7px, 0) rotate(1.2deg); }
   }
   /* --mx/--my (−1…1) los escribe el JS con el mouse; la transición suaviza el seguimiento. */
   .tile-tilt {
@@ -363,10 +376,12 @@ const tiles = projects
     from { opacity: 0; transform: translate3d(0, 16px, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
+    .px-step {
+      display: none;
+    }
     .rise,
     .portrait,
-    .fade-up,
-    .tile-float {
+    .fade-up {
       animation: none;
     }
   }

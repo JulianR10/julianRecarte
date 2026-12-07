@@ -217,7 +217,8 @@
   },
   "footer": {
     "copyright": "© {year}",
-    "about": "About"
+    "about": "About",
+    "loadTime": "This page loaded in {t} on your device."
   },
   "layout": {
     "skipLink": "Skip to main content",
@@ -255,7 +256,22 @@
     },
     "soluciones": {
       "ask": "Ask about it",
-      "interest": "I'm interested in:"
+      "interest": "I'm interested in:",
+      "picker": {
+        "title": "Not sure which one?",
+        "lead": "Tick what you need and I'll tell you where to start.",
+        "result": "Your best fit",
+        "empty": "Tick at least one option.",
+        "cta": "Ask about this plan",
+        "need": "I need:",
+        "options": [
+          "Get contacted by WhatsApp or email",
+          "Show several services, products or a gallery",
+          "Add and edit the content myself",
+          "Let my customers sign up or pay online",
+          "Something big: a marketplace, a SaaS or connecting other systems"
+        ]
+      }
     },
     "about": {
       "cta": "More about me",

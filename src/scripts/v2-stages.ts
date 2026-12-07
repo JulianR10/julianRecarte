@@ -1,4 +1,5 @@
 import { onScroll } from "@scripts/scroll-source";
+import { planPicker } from "@scripts/plan-picker";
 
 // Escenas de /v2. Cada sección alta lleva un hijo `sticky`, lee su propio progreso
 // (0–1) y escribe estilos directo. Sin GSAP: el scroll lo mueve Lenis (o el scroll
@@ -215,6 +216,17 @@ function hero(section: HTMLElement): () => void {
   const follow = !still && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   if (follow) window.addEventListener("pointermove", onPointer, { passive: true });
 
+  // Halo en dither detrás de la grilla (hero-dither.ts): fuera del camino crítico, en un momento ocioso.
+  let stopDither = () => {};
+  let alive = true;
+  const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
+  if (follow)
+    idle(() =>
+      import("@scripts/hero-dither").then((m) => {
+        if (alive && m.canRun()) stopDither = m.heroDither(scene, grid);
+      }),
+    );
+
   measure();
   const remeasure = () => {
     measure();
@@ -230,6 +242,8 @@ function hero(section: HTMLElement): () => void {
     stopFit();
     window.removeEventListener("resize", remeasure);
     window.removeEventListener("pointermove", onPointer);
+    alive = false;
+    stopDither();
   };
 }
 
@@ -334,6 +348,7 @@ const SCENES: [string, (el: HTMLElement) => () => void][] = [
   ["[data-v2-stack]", stack],
   ["[data-v2-deck]", deck],
   ["[data-v2-closing]", closing],
+  ["[data-v2-pick]", planPicker],
 ];
 
 let stops: (() => void)[] = [];

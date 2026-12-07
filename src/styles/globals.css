@@ -527,6 +527,51 @@ h6 {
       0 32px 56px -28px theme("colors.black / 60%");
   }
 
+/* Grilla de plano (portadas de case study, /sobre-mi y 404): cada uso pone su máscara. */
+.blueprint {
+  background-image:
+    linear-gradient(theme("colors.copy / 6%") 1px, transparent 1px),
+    linear-gradient(90deg, theme("colors.copy / 6%") 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+.dark .blueprint {
+  background-image:
+    linear-gradient(theme("colors.dark.copy / 6%") 1px, transparent 1px),
+    linear-gradient(90deg, theme("colors.dark.copy / 6%") 1px, transparent 1px);
+}
+
+/* ============================================
+    Transición entre páginas (Layout.astro)
+    ============================================ */
+/* La página nueva entra por cuadros sobre la vieja: un dither de pixeles de 12px cada vez más
+   denso (25 → 50 → 75% → entera), en saltos (steps), como el barrido de los botones. La vieja
+   queda quieta debajo. Astro las apaga con movimiento reducido. */
+@keyframes px-hold {
+  from, to { opacity: 1; }
+}
+@keyframes px-in {
+  0% {
+    mask-image: conic-gradient(from 90deg at 12px 12px, black 25%, transparent 0);
+    mask-size: 24px 24px;
+  }
+  33% {
+    mask-image: repeating-conic-gradient(black 0 25%, transparent 0 50%);
+    mask-size: 24px 24px;
+  }
+  66% {
+    mask-image: conic-gradient(from 90deg at 12px 12px, transparent 25%, black 0);
+    mask-size: 24px 24px;
+  }
+  100% {
+    mask-image: none;
+  }
+}
+/* La tarjeta del Portfolio viaja hasta el mockup del case study (view-morph.ts). */
+::view-transition-group(mock) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* ============================================
     Reduced Motion
     ============================================ */

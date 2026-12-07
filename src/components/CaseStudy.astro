@@ -27,6 +27,7 @@ interface Props {
     adminPanel?: {
       badges: string[];
     };
+    results?: { value: string; label: string }[];
   };
 }
 
@@ -55,7 +56,7 @@ const steps = [
 -->
 <div style={`--project-accent: ${project.accent}`}>
   <header class="case-hero relative px-6 pt-[calc(var(--navbar-h,5rem)+2.5rem)] md:pt-[calc(var(--navbar-h,5rem)+4rem)] pb-20 md:pb-28">
-    <div aria-hidden="true" class="case-grid absolute inset-0 pointer-events-none"></div>
+    <div aria-hidden="true" class="case-grid blueprint absolute inset-0 pointer-events-none"></div>
     <div class="relative max-w-7xl mx-auto">
       <a href={`${home}#proyectos`} class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
         <svg class="plink-arrow back-arrow -scale-x-100" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
@@ -86,7 +87,7 @@ const steps = [
     <div class="sheet-brand relative z-[1]">
       <Dither />
       <div class="relative max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-24 md:pb-32">
-        <div class="mock card-lift mx-auto" data-tilt>
+        <div class="mock card-lift mx-auto" data-tilt data-vt-mock={project.slug} data-vt-main>
           <picture>
             <source media="(min-width: 1024px)" srcset={deskImg.srcSet.attribute} sizes={DESK_SIZES} width={desk!.width} height={desk!.height} />
             <Image src={mob} alt={`${t.title} — mockups`} widths={[400, 700, 1000]} sizes="(min-width: 640px) 90vw, 100vw" loading="eager" class="w-full h-auto" />
@@ -109,6 +110,17 @@ const steps = [
         </li>
       ))}
     </ol>
+    <!-- Resultados: solo si hay datos reales (caseStudies.<slug>.results en el JSON del idioma). -->
+    {t.results && t.results.length > 0 && (
+      <dl class="max-w-7xl mx-auto grid gap-10 md:grid-cols-3 border-t line-hair pt-10 md:pt-14">
+        {t.results.map((r) => (
+          <div class="flex flex-col-reverse gap-2">
+            <dt class="t-body text-copy/70 dark:text-dark-muted text-pretty">{r.label}</dt>
+            <dd class="outfit t-display font-medium text-accent-deep tabular-nums">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
   </section>
 
   {(quote || next) && (
@@ -143,17 +155,8 @@ const steps = [
 <style>
   /* Grilla de plano del hero de la home, más tenue: la portada sigue en la misma familia. */
   .case-grid {
-    background-image:
-      linear-gradient(theme("colors.copy / 6%") 1px, transparent 1px),
-      linear-gradient(90deg, theme("colors.copy / 6%") 1px, transparent 1px);
-    background-size: 64px 64px;
     mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
     -webkit-mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
-  }
-  :global(.dark) .case-grid {
-    background-image:
-      linear-gradient(theme("colors.dark.copy / 6%") 1px, transparent 1px),
-      linear-gradient(90deg, theme("colors.dark.copy / 6%") 1px, transparent 1px);
   }
 
   /* Logo del cliente sobre base blanca fija (hay logos oscuros), como en el Portfolio. */

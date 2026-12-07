@@ -7,6 +7,7 @@ interface Props {
   t: {
     copyright: string;
     about: string;
+    loadTime?: string;
   };
 }
 
@@ -82,5 +83,14 @@ const socials = [
         decoding="async"
       />
     </p>
+    <!-- Lo completa load-time.ts con lo que tardó de verdad; sin medida, no aparece. -->
+    {t.loadTime && <p data-load-time data-template={t.loadTime} hidden class="t-meta text-copy/70 dark:text-dark-muted"></p>}
   </div>
 </footer>
+
+<script>
+  import { createLifecycle } from "@scripts/lifecycle";
+  import { initLoadTime } from "@scripts/load-time";
+
+  createLifecycle("load-time", initLoadTime, () => {});
+</script>

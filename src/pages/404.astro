@@ -1,0 +1,66 @@
+---
+// 404 en pixel art: el "404" se arma por cuadros, de a un pixel, como los botones. Una sola vez,
+// al entrar. Sin idioma en la URL, ofrece los tres. Vercel la sirve para cualquier ruta que no existe.
+import Layout from "@layouts/Layout.astro";
+import Button from "@components/Button.astro";
+import { homePath } from "@data/home";
+
+// Dígitos en una grilla de 5×7 (# = pixel).
+const GLYPHS: Record<string, string[]> = {
+  "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+  "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
+};
+// Orden de aparición pseudoaleatorio pero fijo (igual en cada build): se ve "armándose", no barriendo.
+const pixels = [..."404"].flatMap((ch, k) =>
+  GLYPHS[ch].flatMap((row, y) => [...row].flatMap((c, x) => (c === "#" ? [{ x: x + k * 6, y }] : []))),
+);
+const order = pixels.map((_, i) => (i * 37) % pixels.length);
+
+const langs = [
+  { lang: "es", label: "Español" },
+  { lang: "en", label: "English" },
+  { lang: "it", label: "Italiano" },
+];
+---
+
+<Layout title="Página no encontrada | Julián Recarte" description="Esta página no existe." lang="es" alternates={[]} noindex>
+  <section class="nf relative min-h-svh flex flex-col items-center justify-center text-center px-6 py-24">
+    <div aria-hidden="true" class="nf-grid blueprint absolute inset-0 pointer-events-none"></div>
+    <svg class="nf-art relative" viewBox="-1 -1 19 9" shape-rendering="crispEdges" aria-hidden="true">
+      {pixels.map((p, i) => <rect x={p.x} y={p.y} width="1" height="1" style={`--d: ${(order[i] * 0.025).toFixed(3)}s`} />)}
+    </svg>
+    <h1 class="relative t-h1 font-medium text-copy dark:text-dark-copy mt-10 md:mt-14 text-balance">Esta página no existe</h1>
+    <p class="relative t-lead text-copy/70 dark:text-dark-muted mt-4 max-w-xl text-balance">Pero el portfolio sigue acá. Elegí tu idioma:</p>
+    <div class="relative flex flex-wrap justify-center gap-3 mt-10">
+      {langs.map(({ lang, label }, i) => (
+        <Button href={homePath(lang)} variant={i === 0 ? "primary" : "outline"}>
+          <span lang={lang}>{label}</span>
+        </Button>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .nf-art {
+    width: min(80vw, 36rem);
+    height: auto;
+    fill: theme("colors.accent.orange");
+  }
+  /* Cada pixel aparece en su turno (sin fundido: entra entero, como un sprite). */
+  .nf-art rect {
+    animation: nf-pop 1ms steps(1, end) var(--d) backwards;
+  }
+  @keyframes nf-pop {
+    from { visibility: hidden; }
+  }
+  .nf-grid {
+    background-position: center;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, black 20%, transparent 75%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nf-art rect {
+      animation: none;
+    }
+  }
+</style>

@@ -82,6 +82,13 @@ const ogLocaleAlternates = Object.entries(localeMap)
   .map(([, value]) => value);
 
 const personDescription = personBio || description;
+
+// Entre páginas, la nueva entra por cuadros sobre la vieja (keyframes px-in / px-hold en globals.css).
+const pixelIn = {
+  old: { name: "px-hold", duration: "0.36s", easing: "linear", fillMode: "both" },
+  new: { name: "px-in", duration: "0.36s", easing: "steps(1, end)", fillMode: "both" },
+};
+const pixelSwap = { forwards: pixelIn, backwards: pixelIn };
 ---
 
 <!doctype html>
@@ -261,7 +268,7 @@ const personDescription = personBio || description;
       });
     </script>
   </head>
-  <body transition:animate="slide">
+  <body transition:animate={pixelSwap}>
     <a href="#main-content" class="skip-link">{t.skipLink}</a>
     <header><slot name="nav" /></header>
     <slot name="hero" />
@@ -272,6 +279,7 @@ const personDescription = personBio || description;
 
     <script>
       import { createLifecycle } from "@scripts/lifecycle";
+      import "@scripts/view-morph";
       // `main` (GSAP + Lenis, ~50 KB) se importa después del primer frame: así no
       // compite con el primer pintado y el LCP en mobile no espera al JS. Las
       // navegaciones cliente reusan el módulo ya cargado.

@@ -11,6 +11,8 @@
 
 ## /sobre-mi
 
+> **En la rama `experimento2` está rehecha con las hojas de la v2.** Orden: portada (eyebrow, H1 "Sobre **mí**", textos, botones, stack como lista quieta y la foto que aparece por cuadros con `pixelSteps`) → "En resumen" sobre la hoja naranja con dither (tarjetas en panel más oscuro, texto beige; es una `<ul>`: el `<dl>` fallaba en Lighthouse) → "Lo que me importa" en pasos numerados (papel) → preguntas (hoja clara) → HABLEMOS (`v2/Closing.astro`). Nav con `home` (todo lleva a la v2). Se fueron la banda de stack en movimiento, el wash, `about-parallax` y la banda invertida. Lo de abajo describe la versión de `main`.
+
 Solo su propio contenido; para el resto se vuelve a la home.
 
 - **No tiene** Servicios, Proceso ni `<Contact />`: duplicaban la home. Cierra con una banda CTA **sin `id="contacto"`**, para que el nav no le robe el `active` a "Sobre mí" (`nav.ts` lo marca por ruta).
