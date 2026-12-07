@@ -22,13 +22,20 @@ function show(ms: number) {
   el.hidden = false;
 }
 
+let observer: PerformanceObserver | undefined;
+
 export function initLoadTime(): void {
   if (softMs) return show(softMs);
-  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!nav) return;
-  // loadEventEnd vale 0 hasta que terminan los listeners de `load`, y este init puede correr justo
-  // durante ese evento (si ya pasó, esperar el `load` no sirve): se consulta hasta que tenga valor.
-  let tries = 0;
-  const wait = () => (nav.loadEventEnd > 0 ? show(nav.loadEventEnd) : ++tries < 100 && setTimeout(wait, 100));
-  wait();
+  // El navegador entrega la entrada de navegación recién cuando terminó el `load` (con
+  // loadEventEnd completo); `buffered` la trae aunque eso haya pasado antes de este init.
+  observer = new PerformanceObserver((list) => {
+    const nav = list.getEntries()[0] as PerformanceNavigationTiming | undefined;
+    if (nav?.loadEventEnd) show(nav.loadEventEnd);
+  });
+  observer.observe({ type: "navigation", buffered: true });
+}
+
+export function destroyLoadTime(): void {
+  observer?.disconnect();
+  observer = undefined;
 }

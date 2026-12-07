@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Button from "@components/Button.astro";
-import { projects } from "@data/projects";
+import { projects, type Quote } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
 import { waLink } from "@data/contact";
 import { pixelArrow } from "@data/pixel-arrow";
@@ -11,7 +11,7 @@ interface Props {
   lang: string;
   t: { title: string; nextTitle: string; nextBody: string; nextCta: string; pick: string };
   tp: { comingSoon: string; caseStudy: string; viewSite: string };
-  quotes: Record<string, { quote: string; name: string; role: string }>;
+  quotes: Record<string, Quote>;
   waMessage: string;
 }
 
@@ -64,8 +64,8 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
                   />
                 )}
                 {p.image && (
-                  <span class="logo">
-                    <Image src={p.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="lazy" class="logo-img" />
+                  <span class="client-logo">
+                    <Image src={p.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="lazy" class="client-logo-img" />
                   </span>
                 )}
               </a>
@@ -104,8 +104,8 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
             <div class="md:col-span-5">
               <div class="flex items-center gap-4">
                 {p.image && (
-                  <span class="logo flex-none">
-                    <Image src={p.image} alt="" widths={[96, 192]} sizes="2.5rem" class="logo-img" />
+                  <span class="client-logo flex-none">
+                    <Image src={p.image} alt="" widths={[96, 192]} sizes="2.5rem" class="client-logo-img" />
                   </span>
                 )}
                 <div>
@@ -244,11 +244,8 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
     .work {
       padding: 0.75rem 0.75rem 1.75rem;
       border-radius: calc(theme("borderRadius.lg") + 0.75rem); /* radio de la tarjeta + el margen */
-      background-color: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
-      box-shadow:
-        inset 0 1px 0 theme("colors.beige / 10%"),
-        0 1px 2px theme("colors.copy / 20%"),
-        0 24px 48px -28px theme("colors.copy / 55%");
+      background-color: var(--panel-bg);
+      box-shadow: var(--panel-shadow);
     }
     .work > :not(.card) {
       padding-inline: 0.75rem;
@@ -324,28 +321,13 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
   }
 
   /* Logo del cliente. Base blanca fija: hay logos con texto oscuro que en oscuro no se leerían. */
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    height: 2.75rem;
-    padding: 0.375rem 0.625rem;
-    border-radius: theme("borderRadius.md");
-    background-color: theme("colors.white");
-    box-shadow: theme("boxShadow.md");
-  }
-  .shot .logo {
+  .shot .client-logo {
     position: absolute;
     top: 0.75rem;
     left: 0.75rem;
   }
-  .logo-img {
-    width: auto;
-    height: 100%;
-    max-width: 5.5rem;
-    object-fit: contain;
-  }
   @media (max-width: 767px) {
-    .shot .logo {
+    .shot .client-logo {
       top: 0.5rem;
       left: 0.5rem;
       height: 2.25rem;
@@ -354,7 +336,7 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
 
   /* Próximamente: la hoja apenas más oscura, para que el beige siga pasando AA (5.3:1). */
   .next {
-    background-color: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
+    background-color: var(--panel-bg);
   }
 
   /* Celular: tapa entera la tarjeta de atrás (la oscurece apenas) y la trae al frente. */

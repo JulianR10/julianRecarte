@@ -6,12 +6,14 @@ import { pixelArrow } from "@data/pixel-arrow";
 interface Props {
   word: string;
   eyebrow: string;
-  facts: string[];
+  /** `about.facts` del idioma: se muestran los que tienen cifra (idiomas, remoto). */
+  facts: { value: string; stat?: string }[];
   t: { description: string; whatsapp: string; instagram: string; email: string; emailSubject: string };
   waMessage: string;
 }
 
-const { word, eyebrow, facts, t, waMessage } = Astro.props;
+const { word, eyebrow, t, waMessage } = Astro.props;
+const facts = Astro.props.facts.filter((f) => f.stat).map((f) => f.value);
 const arrow = pixelArrow(true);
 ---
 
@@ -47,6 +49,14 @@ const arrow = pixelArrow(true);
     </h2>
   </div>
 </section>
+
+<!-- Corre todas las escenas de la v2 que haya en la página (acá, la palabra final): toda página con HABLEMOS las necesita. -->
+<script>
+  import { createLifecycle } from "@scripts/lifecycle";
+  import { initStages, destroyStages } from "@scripts/v2-stages";
+
+  createLifecycle("v2-stages", initStages, destroyStages);
+</script>
 
 <style>
   /* Recorta solo por abajo: la palabra sube desde ahí (8px de margen para el anillo de foco). */

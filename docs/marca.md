@@ -34,7 +34,7 @@ Fuente única: tokens en `tailwind.config.mjs` + `globals.css`. Auditado contra 
 | `copy` / orange · `copy` / pastel | 5.84 · 10.12 ✓ (label de CTA) |
 | blanco / orange · blanco / pastel | 3.08 · 1.78 ✗ (por eso los CTA ya no van en blanco) |
 
-- `ink` y `deep` son **variables** (`--clr-accent-ink` / `--clr-accent-deep`), no hex: en `:root.dark` y dentro de `.surface-ink` (superficies oscuras en tema claro, p. ej. `.about-band`) valen `--clr-accent-orange`. No hace falta `dark:` en cada uso. Como son variables, **no aceptan modificador de opacidad** (`text-accent-ink/80` no genera nada).
+- `ink` y `deep` son **variables** (`--clr-accent-ink` / `--clr-accent-deep`), no hex: en `:root.dark` valen `--clr-accent-orange`. No hace falta `dark:` en cada uso. Como son variables, **no aceptan modificador de opacidad** (`text-accent-ink/80` no genera nada).
 - Texto chico (links, `t-link-quiet`, label del CTA `accent`, hovers de texto, link activo del nav, índice abierto del FAQ) → `text-accent-ink`.
 - Palabra destacada de H1/H2 (`SectionHeader`, Hero, /sobre-mi), H3 de `ProjectCard` y stats del bento → `text-accent-deep`.
 - Íconos decorativos `aria-hidden` (estrellas, ✦, `+` del FAQ, íconos del bento) siguen en `text-accent-orange`.

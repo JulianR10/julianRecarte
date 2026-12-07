@@ -63,11 +63,6 @@ export function destroyLenis(): void {
 }
 
 export function scrollToTop(duration: number = 1.2): void {
-  scrollToY(0, duration);
-}
-
-/** Lleva el scroll a `y` con la misma fuente que el resto del sitio. `duration` 0 = salto inmediato. */
-export function scrollToY(y: number, duration: number = 1.2): void {
-  if (instance) instance.scrollTo(y, duration === 0 ? { immediate: true } : { duration });
-  else window.scrollTo({ top: y, behavior: duration === 0 || prefersReducedMotion() ? "auto" : "smooth" });
+  if (instance) instance.scrollTo(0, { duration });
+  else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
 }

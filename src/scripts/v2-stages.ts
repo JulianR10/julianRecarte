@@ -6,22 +6,22 @@ import { planPicker } from "@scripts/plan-picker";
 // nativo con movimiento reducido) y nos llega por onScroll(). Movimiento reducido
 // conserva el mapeo (lo maneja la barra de scroll), pero sin blur ni derivas.
 
-export const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Dónde cae v entre a y b, recortado a 0–1. La unidad de cada "beat". */
-export const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
-export const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /** 0 cuando el tope de la sección toca el del viewport, 1 cuando el hijo sticky se suelta. */
-export function pinProgress(rect: { top: number; height: number }, vh: number): number {
+function pinProgress(rect: { top: number; height: number }, vh: number): number {
   return clamp(-rect.top / Math.max(1, rect.height - vh));
 }
 
 /**
- * Progreso en el que la hoja siguiente (montada con margen de -100svh) empieza a
+ * Progreso en el que la hoja siguiente (montada con margen de -100lvh) empieza a
  * tapar la escena: su borde entra por abajo un viewport antes de que el pin se suelte.
  */
-export function coverStart(height: number, vh: number): number {
+function coverStart(height: number, vh: number): number {
   return clamp((height - 2 * vh) / Math.max(1, height - vh));
 }
 
@@ -29,29 +29,39 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 const q = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => root.querySelector<T>(sel)!;
 const qa = <T extends Element = HTMLElement>(root: ParentNode, sel: string) => [...root.querySelectorAll<T>(sel)];
 
-/** Llama a fn en cada scroll y resize mientras la sección esté en pantalla (y una vez al arrancar). */
+/**
+ * Llama a fn en cada scroll y resize mientras la sección esté en pantalla (y una vez al arrancar).
+ * Fuera de pantalla ni siquiera mide: un IntersectionObserver avisa al entrar y al salir (y en esos
+ * dos momentos dibuja una vez más, así la escena queda en su estado de borde).
+ */
 function watch(section: HTMLElement, fn: (rect: DOMRect, vh: number) => void): () => void {
-  const run = (force = false) => {
-    const rect = section.getBoundingClientRect();
-    const vh = window.innerHeight;
-    if (!force && (rect.bottom < 0 || rect.top > vh)) return;
-    fn(rect, vh);
-  };
-  const onResize = () => run(true);
-  const off = onScroll(() => run());
+  let near = false;
+  const run = () => fn(section.getBoundingClientRect(), window.innerHeight);
+  const io = new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    run();
+  });
+  io.observe(section);
+  const onResize = () => run();
+  const off = onScroll(() => near && run());
   window.addEventListener("resize", onResize);
-  run(true);
+  run();
   return () => {
     off();
+    io.disconnect();
     window.removeEventListener("resize", onResize);
   };
 }
 
-/** Como watch, pero entrega el progreso del pin y solo redibuja si cambió. */
-function drive(section: HTMLElement, render: (p: number, rect: DOMRect, vh: number) => void): () => void {
+/**
+ * Como watch, pero entrega el progreso del pin y solo redibuja si cambió. `stageH` es el alto del
+ * hijo sticky: en celular no es `innerHeight`, que cambia cuando la barra de URL entra y sale.
+ */
+function drive(section: HTMLElement, stageH: () => number, render: (p: number, rect: DOMRect, vh: number) => void): () => void {
   let last = -1;
   let lastVh = 0;
-  return watch(section, (rect, vh) => {
+  return watch(section, (rect) => {
+    const vh = stageH();
     const p = pinProgress(rect, vh);
     if (Math.abs(p - last) < 0.00005 && vh === lastVh) return;
     last = p;
@@ -67,8 +77,9 @@ function drive(section: HTMLElement, render: (p: number, rect: DOMRect, vh: numb
  */
 function fitText(els: HTMLElement[], max?: () => number, onFit?: (size: number) => void): () => void {
   const fit = () => {
+    // Primero todas las escrituras y después todas las lecturas: un solo layout, no uno por línea.
+    els.forEach((el) => (el.style.fontSize = "100px"));
     const sizes = els.map((el) => {
-      el.style.fontSize = "100px";
       const natural = el.getBoundingClientRect().width;
       return natural > 0 ? (100 * el.parentElement!.clientWidth) / natural : Infinity;
     });
@@ -138,9 +149,13 @@ function hero(section: HTMLElement): () => void {
     widths = wordEls.map((w) => w.getBoundingClientRect().width);
   };
 
+  // El escenario sticky mide 100lvh (el alto con la barra de URL escondida): así no queda una franja
+  // vacía abajo cuando la barra se va. Las dos medidas cambian solo con el resize.
+  const stage = section.firstElementChild as HTMLElement;
+  let stageH = stage.offsetHeight;
+  let sectionH = section.offsetHeight;
   const render = (p: number) => {
     lastP = p;
-    const vh = window.innerHeight;
 
     const spread = smooth(range(p, 0, 0.32));
     lefts.forEach((el) => (el.style.transform = `translate3d(${-spread * 105}vw, 0, 0)`));
@@ -198,7 +213,7 @@ function hero(section: HTMLElement): () => void {
       el.style.visibility = uiOut === 0 ? "hidden" : "";
     });
 
-    const recede = range(p, coverStart(section.offsetHeight, vh), 1);
+    const recede = range(p, coverStart(sectionH, stageH), 1);
     scene.style.transform = recede > 0 ? `translate3d(0, ${-recede * 12}svh, 0) scale(${1 - recede * 0.04})` : "";
     dim.style.opacity = String(recede * 0.55);
   };
@@ -233,14 +248,25 @@ function hero(section: HTMLElement): () => void {
     shown = -1; // measure() borró el ancho: hay que volver a escribirlo
     render(lastP);
   };
+  // En celular, la barra de URL dispara `resize` al entrar y salir: solo cambia el alto, así que las
+  // palabras de la pastilla se vuelven a medir únicamente si cambió el ancho.
+  let lastW = window.innerWidth;
+  const onResize = () => {
+    stageH = stage.offsetHeight;
+    sectionH = section.offsetHeight;
+    if (window.innerWidth !== lastW) {
+      lastW = window.innerWidth;
+      remeasure();
+    }
+  };
   document.fonts?.ready.then(remeasure);
-  window.addEventListener("resize", remeasure);
-  const stop = drive(section, (p) => render(p));
+  window.addEventListener("resize", onResize);
+  const stop = drive(section, () => stageH, (p) => render(p));
 
   return () => {
     stop();
     stopFit();
-    window.removeEventListener("resize", remeasure);
+    window.removeEventListener("resize", onResize);
     window.removeEventListener("pointermove", onPointer);
     alive = false;
     stopDither();

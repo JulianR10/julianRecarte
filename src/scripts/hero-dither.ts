@@ -1,7 +1,8 @@
 // Fondo del hero de /v2: un halo en dither (pixeles de 4px, matriz de Bayer 4×4) que sigue al
 // mouse. WebGL a mano, sin librerías (~2 KB). Solo dibuja cuando el mouse se mueve y hasta que el
-// halo llega a su lugar: nada se anima solo. Lo carga v2-stages.ts › hero en un momento ocioso, y
-// solo con puntero fino, sin movimiento reducido ni ahorro de datos, y en equipos con margen.
+// halo llega a su lugar: nada se anima solo. Lo carga v2-stages.ts › hero en un momento ocioso, solo
+// con puntero fino y sin movimiento reducido (lo chequea el hero), y acá: sin ahorro de datos y en
+// equipos con margen.
 
 const CELL = 4; // px de pantalla por pixel del dither
 const RADIUS = 260; // px de pantalla
@@ -28,8 +29,6 @@ void main() {
 }`;
 
 export const canRun = () =>
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-  window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
   !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData &&
   ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) >= 4 &&
   (navigator.hardwareConcurrency ?? 4) >= 4;
@@ -81,11 +80,15 @@ export function heroDither(host: HTMLElement, before: Element | null): () => voi
   let visible = true;
   let rect = canvas.getBoundingClientRect();
 
+  let dark: boolean | undefined;
   const color = () => {
+    const isDark = document.documentElement.classList.contains("dark");
+    if (isDark === dark) return false;
+    dark = isDark;
     const css = getComputedStyle(document.documentElement);
-    const dark = document.documentElement.classList.contains("dark");
     const [r, g, b] = hexToRgb(css.getPropertyValue(dark ? "--clr-accent-orange" : "--clr-accent-pastel") || "#FFB088");
     gl.uniform4f(uColor, r, g, b, dark ? 0.16 : 0.45);
+    return true;
   };
 
   const draw = () => {
@@ -139,10 +142,8 @@ export function heroDither(host: HTMLElement, before: Element | null): () => voi
   ro.observe(canvas);
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
   io.observe(canvas);
-  const mo = new MutationObserver(() => {
-    color();
-    draw();
-  });
+  // Solo el cambio de tema: Lenis también toca las clases de <html> en cada gesto de scroll.
+  const mo = new MutationObserver(() => color() && draw());
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("pointermove", onMove, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);

@@ -74,14 +74,13 @@ La API entre el HTML y el JS.
 | `[data-wave]` | waves.ts | Morph de las olas + parallax |
 | `[data-magnetic]` | magnetic.ts | Botón magnético (lo aplica `Button` por defecto) |
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
-| `[data-about-hero]` / `[data-about-portrait]` / `[data-about-wash]` | about-parallax.ts | Hero de /sobre-mi: la foto de fondo (pixel art, `fondoSobreMi.webp`) baja, se achica y se atenúa; el wash deriva |
-| `[data-about-reveal]` / `[data-about-stack]` / `[data-count-to]` | about-intro.ts | Aparición del retrato, velocidad del marquee y contadores |
-| `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` | view-morph.ts | La tarjeta del Portfolio v2 se transforma en el mockup del case study (View Transitions) |
+| `[data-count-to]` | about-intro.ts | Contadores de /sobre-mi (0 → N al entrar) |
+| `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` / `[data-vt-back]` | view-morph.ts | La tarjeta del Portfolio v2 se transforma en el mockup del case study y vuelve (View Transitions) |
 | `[data-v2-pick]` | plan-picker.ts (escena de v2-stages) | Recomendador de planes en Soluciones v2: elige el plan y arma el mensaje de WhatsApp |
 | `[data-load-time]` | load-time.ts | "Esta página cargó en X": medido en el navegador, oculto si no hay medida |
 | `[data-lang-chip]` | CSS (`:has()`) | Bandera de la tarjeta "Idiomas" de /sobre-mi: entra desde la derecha con el hover (el toque en táctil) |
 
-Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text, soluciones-lines, about-parallax y about-intro (contadores).
+Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text, soluciones-lines y about-intro (contadores).
 
 ## Problemas conocidos
 

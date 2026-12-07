@@ -41,7 +41,8 @@ const tiles = projects
   siguiente sube por encima (margen negativo en v2.astro) y la escena se aleja.
 -->
 <section data-v2-hero class="relative h-[320svh]" aria-labelledby="v2-name">
-  <div class="sticky top-0 h-svh overflow-hidden">
+  <!-- 100lvh: con la barra de URL escondida (celular) el escenario sigue cubriendo toda la pantalla. -->
+  <div class="sticky top-0 h-lvh overflow-hidden">
     <div data-h-scene class="absolute inset-0">
       <div data-h-glow aria-hidden="true" class="glow absolute left-1/2 top-1/2"></div>
       <div data-h-grid aria-hidden="true" class="grid-bg absolute inset-0"></div>
@@ -246,19 +247,15 @@ const tiles = projects
   @keyframes settle {
     from { transform: translate3d(0, 6%, 0) scale(1.04); }
   }
-  /* Encima de la foto, del mismo tamaño. `steps` y no fundido: el mismo lenguaje por cuadros
-     que los botones. La foto real sigue siendo el LCP (las capas son de baja entropía). */
+  /* Capas pixeladas (.px-step en globals.css) encima de la foto, del mismo tamaño y con su mismo
+     asentamiento. La foto real sigue siendo el LCP (las capas son de baja entropía). */
   .px-step {
     position: absolute;
     top: 0;
     left: 0;
-    image-rendering: pixelated;
     animation:
       settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both,
       px-off 1ms steps(1, end) var(--at) forwards;
-  }
-  @keyframes px-off {
-    to { visibility: hidden; }
   }
   [data-h-portrait],
   [data-h-scene] {
@@ -376,9 +373,6 @@ const tiles = projects
     from { opacity: 0; transform: translate3d(0, 16px, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .px-step {
-      display: none;
-    }
     .rise,
     .portrait,
     .fade-up {

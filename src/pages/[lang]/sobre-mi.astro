@@ -40,7 +40,6 @@ const waHref = waLink(t.layout.whatsappMessage);
 const home = homePath(lang);
 // La foto aparece por cuadros (como el retrato del hero de la home): de 6 a 48 pixeles de ancho y después la real.
 const pixels = await pixelSteps("src/assets/images/fondoSobreMi.webp", [6, 12, 24, 48]);
-const closingFacts = (about.facts as { value: string; stat?: string }[]).filter((f) => f.stat).map((f) => f.value);
 
 const canonical = `https://julianrecarte.dev/${lang}/sobre-mi/`;
 const alternates = ["es", "en", "it"].map((l) => ({
@@ -101,7 +100,7 @@ const schema = [
     Cada hoja monta sus esquinas sobre la anterior.
   -->
   <header class="relative px-6 pt-[calc(var(--navbar-h,5rem)+2.5rem)] md:pt-[calc(var(--navbar-h,5rem)+4rem)] pb-20 md:pb-28">
-    <div aria-hidden="true" class="about-grid blueprint absolute inset-0 pointer-events-none"></div>
+    <div aria-hidden="true" class="blueprint blueprint-corner absolute inset-0 pointer-events-none"></div>
     <div class="relative max-w-7xl mx-auto grid gap-12 lg:grid-cols-12 lg:gap-16 lg:items-center">
       <div class="lg:col-span-7">
         <p class="t-eyebrow text-accent-ink">{about.label}</p>
@@ -249,28 +248,16 @@ const schema = [
   </section>
 
   <div class="relative z-[4] -mt-8 md:-mt-10">
-    <Closing word={t.v2.closing.word} eyebrow={t.nav.contact} facts={closingFacts} t={t.contact} waMessage={t.layout.whatsappMessage} />
+    <Closing word={t.v2.closing.word} eyebrow={t.nav.contact} facts={about.facts} t={t.contact} waMessage={t.layout.whatsappMessage} />
   </div>
 
   <Footer slot="footer" lang={lang} t={t.footer} />
 </Layout>
-<script>
-  import { createLifecycle } from "@scripts/lifecycle";
-  import { initStages, destroyStages } from "@scripts/v2-stages";
-
-  createLifecycle("v2-stages", initStages, destroyStages);
-</script>
 
 <style>
-  .about-grid {
-    mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
-  }
-
-  /* Foto: misma caja para la real y las pixeladas; `steps` y no fundido, como los botones. */
+  /* Foto: misma caja para la real y las pixeladas (.px-step en globals.css). */
   .photo {
     aspect-ratio: 4 / 5;
-    padding: 0;
   }
   .photo-img {
     position: absolute;
@@ -279,23 +266,10 @@ const schema = [
     height: 100%;
     object-fit: cover;
   }
-  .px-step {
-    image-rendering: pixelated;
-    animation: px-off 1ms steps(1, end) var(--at) forwards;
-  }
-  @keyframes px-off {
-    to { visibility: hidden; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .px-step {
-      display: none;
-    }
-  }
-
   /* Tarjetas de "En resumen" sobre la hoja naranja: un panel un poco más oscuro (como las del Portfolio). */
   .about-card {
-    background-color: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
-    box-shadow: inset 0 1px 0 theme("colors.beige / 10%"), 0 1px 2px theme("colors.copy / 20%"), 0 24px 48px -28px theme("colors.copy / 55%");
+    background-color: var(--panel-bg);
+    box-shadow: var(--panel-shadow);
   }
   .about-icon {
     background-color: theme("colors.beige / 12%");
@@ -378,23 +352,21 @@ const schema = [
   .about-card:has([data-lang-chip]:hover) .about-globe {
     transform: translateX(calc(-40cqw + 4px)) rotate(-360deg) scale(1.1);
   }
+  /* Solo hover en desktop: el chip no se selecciona ni queda "pegado" al hacer
+     clic (tabindex -1: sin parada de Tab). En táctil no hay hover fiable, así
+     que el toque (foco) muestra la bandera. */
   [data-lang-chip] {
     cursor: default;
     transition: border-color var(--dur-base) ease, color var(--dur-base) ease;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
   [data-lang-chip]:hover {
     border-color: currentColor;
   }
   [data-lang-chip]:focus:not(:focus-visible) {
     outline: none;
-  }
-  /* Solo hover en desktop: el chip no se selecciona ni queda "pegado" al hacer
-     clic (tabindex -1: sin parada de Tab). En táctil no hay hover fiable, así
-     que el toque (foco) muestra la bandera. */
-  [data-lang-chip] {
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
   }
   @media (hover: none) {
     .about-card:has([data-lang-chip="es"]:focus) .about-flag[data-flag="es"],

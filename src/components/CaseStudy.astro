@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from "astro:assets";
-import type { Project } from "@data/projects";
+import type { Project, Quote } from "@data/projects";
+import type { ProjectCopy } from "@data/project-content";
 import Button from "@components/Button.astro";
 import Dither from "@components/v2/Dither.astro";
 import AdminPanel from "./AdminPanel.astro";
@@ -10,25 +11,9 @@ interface Props {
   lang: string;
   home: string;
   project: Project;
-  quote?: { quote: string; name: string; role: string };
+  quote?: Quote;
   next?: { title: string; slug: string; image?: ImageMetadata };
-  t: {
-    backLabel: string;
-    viewSite?: string;
-    next: string;
-    title: string;
-    subtitle: string;
-    challengeTitle: string;
-    challenge: string;
-    solutionTitle: string;
-    solution: string;
-    plusTitle?: string;
-    plus?: string;
-    adminPanel?: {
-      badges: string[];
-    };
-    results?: { value: string; label: string }[];
-  };
+  t: ProjectCopy & { backLabel: string; viewSite?: string; next: string };
 }
 
 const { lang, home, project, quote, next, t } = Astro.props;
@@ -56,17 +41,17 @@ const steps = [
 -->
 <div style={`--project-accent: ${project.accent}`}>
   <header class="case-hero relative px-6 pt-[calc(var(--navbar-h,5rem)+2.5rem)] md:pt-[calc(var(--navbar-h,5rem)+4rem)] pb-20 md:pb-28">
-    <div aria-hidden="true" class="case-grid blueprint absolute inset-0 pointer-events-none"></div>
+    <div aria-hidden="true" class="blueprint blueprint-corner absolute inset-0 pointer-events-none"></div>
     <div class="relative max-w-7xl mx-auto">
-      <a href={`${home}#proyectos`} class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
+      <a href={`${home}#proyectos`} data-vt-back class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
         <svg class="plink-arrow back-arrow -scale-x-100" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
         <span class="plink-label">{t.backLabel}</span>
       </a>
 
       <div class="mt-10 md:mt-14 flex items-center gap-4">
         {project.image && (
-          <span class="logo flex-none">
-            <Image src={project.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="eager" class="logo-img" />
+          <span class="client-logo flex-none">
+            <Image src={project.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="eager" class="client-logo-img" />
           </span>
         )}
         <p class="t-meta text-copy/70 dark:text-dark-muted">{project.year} · {project.stack.join(" · ")}</p>
@@ -138,8 +123,8 @@ const steps = [
             <h2 class="t-eyebrow text-accent-ink">{t.next}</h2>
             <a href={`/${lang}/proyectos/${next.slug}/`} class="plink next-link mt-4 text-copy dark:text-dark-copy">
               {next.image && (
-                <span class="logo flex-none">
-                  <Image src={next.image} alt="" widths={[96, 192]} sizes="5.5rem" class="logo-img" />
+                <span class="client-logo flex-none">
+                  <Image src={next.image} alt="" widths={[96, 192]} sizes="5.5rem" class="client-logo-img" />
                 </span>
               )}
               <span class="plink-label outfit t-h1 font-medium">{next.title}</span>
@@ -153,28 +138,6 @@ const steps = [
 </div>
 
 <style>
-  /* Grilla de plano del hero de la home, más tenue: la portada sigue en la misma familia. */
-  .case-grid {
-    mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
-    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
-  }
-
-  /* Logo del cliente sobre base blanca fija (hay logos oscuros), como en el Portfolio. */
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    height: 2.75rem;
-    padding: 0.375rem 0.625rem;
-    border-radius: theme("borderRadius.md");
-    background-color: theme("colors.white");
-    box-shadow: theme("boxShadow.md");
-  }
-  .logo-img {
-    width: auto;
-    height: 100%;
-    max-width: 5.5rem;
-    object-fit: contain;
-  }
 
   /* El mockup es casi cuadrado: el alto manda (entra en la pantalla) y la tarjeta toma su ancho. */
   .mock {

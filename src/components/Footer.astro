@@ -90,7 +90,7 @@ const socials = [
 
 <script>
   import { createLifecycle } from "@scripts/lifecycle";
-  import { initLoadTime } from "@scripts/load-time";
+  import { initLoadTime, destroyLoadTime } from "@scripts/load-time";
 
-  createLifecycle("load-time", initLoadTime, () => {});
+  createLifecycle("load-time", initLoadTime, destroyLoadTime);
 </script>

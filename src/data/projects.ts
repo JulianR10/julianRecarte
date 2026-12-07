@@ -81,3 +81,7 @@ export const projects: Project[] = [
     style: "radial-gradient(circle at 30% 25%, rgba(255,156,58,0.4), transparent 50%), radial-gradient(circle at 70% 70%, rgba(255,185,110,0.3), transparent 50%), linear-gradient(135deg, rgba(255,220,170,0.2), rgba(255,245,230,0.15))",
   },
 ];
+
+/** Testimonio de `testimonials.items` (del JSON del idioma) que corresponde a un proyecto. */
+export type Quote = { quote: string; name: string; role: string; company?: string };
+export const quoteFor = (project: Pick<Project, "quoteBy">, items: Quote[]) => items.find((q) => q.name === project.quoteBy);
