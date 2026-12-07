@@ -1,0 +1,136 @@
+---
+import Button from "@components/Button.astro";
+import { waLink, mailtoLink } from "@data/contact";
+import { pixelArrow } from "@data/pixel-arrow";
+
+interface Props {
+  word: string;
+  eyebrow: string;
+  facts: string[];
+  t: { description: string; whatsapp: string; instagram: string; email: string; emailSubject: string };
+  waMessage: string;
+}
+
+const { word, eyebrow, facts, t, waMessage } = Astro.props;
+const arrow = pixelArrow(true);
+---
+
+<!-- Cierre (beats en v2-stages.ts › closing): la palabra final sube desde abajo de su línea al entrar la hoja.
+     La palabra es un link a WhatsApp y se presenta como un botón más: flecha ↗ en píxeles y, al
+     hover o con foco, el barrido por cuadros de Button.astro, que la entinta. -->
+<section id="contacto" data-v2-closing class="sheet-paper relative z-[5] px-6 pt-20 md:pt-28" aria-labelledby="v2-closing-title">
+  <div class="max-w-7xl mx-auto">
+    <p class="t-eyebrow text-accent-ink mb-8">{eyebrow}</p>
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+      <p class="t-lead text-copy/70 dark:text-dark-muted max-w-xl">{t.description}</p>
+      <div class="flex flex-wrap gap-3">
+        <Button href={waLink(waMessage)} external>{t.whatsapp}</Button>
+        <Button href="https://instagram.com/julianrecarte.dev" variant="outline" external>{t.instagram}</Button>
+        <Button href={mailtoLink(t.emailSubject)} variant="outline">{t.email}</Button>
+      </div>
+    </div>
+
+    <p class="mt-14 md:mt-20 pt-5 border-t line-hair flex flex-wrap gap-x-6 gap-y-1 t-index text-copy/70 dark:text-dark-muted">
+      {facts.map((f) => <span>{f}</span>)}
+    </p>
+
+    <h2 id="v2-closing-title" class="word-line mt-4 md:mt-6">
+      <a href={waLink(waMessage)} target="_blank" rel="noopener noreferrer" class="word-link block text-accent-deep">
+        <span data-c-word class="word">
+          <span class="word-face">{word}<svg class="word-arrow" viewBox={arrow.box} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg></span>
+          <span class="word-wipe" aria-hidden="true">
+            <span class="word-face">{word}<svg class="word-arrow" viewBox={arrow.box} shape-rendering="crispEdges"><path d={arrow.d} /></svg></span>
+          </span>
+        </span>
+        <span class="sr-only">({t.whatsapp})</span>
+      </a>
+    </h2>
+  </div>
+</section>
+
+<style>
+  /* Recorta solo por abajo: la palabra sube desde ahí (8px de margen para el anillo de foco). */
+  .word-line {
+    clip-path: inset(-1rem -1rem -8px -1rem);
+  }
+  .word {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    font-size: 17vw;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    padding-right: 0.05em; /* el tracking negativo deja la última letra fuera de la caja */
+    padding-bottom: 0.04em;
+    font-weight: 600;
+    text-transform: uppercase;
+    will-change: transform;
+    /* fitText mide en el acto: el 0.01ms de globals.css con movimiento reducido haría que lea el tamaño viejo */
+    transition: none !important;
+  }
+  /* La flecha entra en la medida de fitText: escala con la palabra y se apoya en el alto de las mayúsculas. */
+  .word-face {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.12em;
+  }
+  .word-arrow {
+    flex: none;
+    width: 0.36em;
+    height: 0.36em;
+    margin-top: 0.12em;
+    fill: currentColor;
+  }
+
+  /* Copia entintada recortada con el frente dentado de Button.astro, que avanza en 10 cuadros.
+     --wipe en % del ancho (un valor inicial registrado no admite em); en reposo queda fuera. */
+  .word-wipe {
+    --wipe-fg: theme("colors.copy");
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    color: var(--wipe-fg);
+    clip-path: polygon(
+      -1px 0,
+      var(--wipe) 0,
+      var(--wipe) 25%,
+      calc(var(--wipe) + 0.08em) 25%,
+      calc(var(--wipe) + 0.08em) 50%,
+      calc(var(--wipe) + 0.04em) 50%,
+      calc(var(--wipe) + 0.04em) 75%,
+      calc(var(--wipe) + 0.12em) 75%,
+      calc(var(--wipe) + 0.12em) 100%,
+      -1px 100%
+    );
+    transition: --wipe 0.45s steps(10, end);
+  }
+  :global(.dark) .word-wipe {
+    --wipe-fg: theme("colors.dark.copy");
+  }
+  @property --wipe {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: -5%;
+  }
+
+  @media (hover: hover) {
+    .word-link:hover .word-wipe {
+      --wipe: 100%;
+    }
+    .word-link:hover .word-wipe .word-arrow {
+      animation: word-nudge 0.5s steps(1, end) 0.45s infinite;
+    }
+  }
+  .word-link:focus-visible {
+    outline: 2px solid theme("colors.accent.orange");
+    outline-offset: 4px;
+  }
+  .word-link:focus-visible .word-wipe {
+    --wipe: 100%;
+  }
+  @keyframes word-nudge {
+    50% {
+      transform: translate3d(0.03em, -0.03em, 0);
+    }
+  }
+</style>

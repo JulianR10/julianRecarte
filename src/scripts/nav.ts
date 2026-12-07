@@ -91,17 +91,22 @@ export const nav = defineComponent("nav", (scope) => {
     const observer = new IntersectionObserver(
       (entries: IntersectionObserverEntry[]) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            sections.forEach((s) => {
-              s.link.classList.remove("active");
-              s.link.removeAttribute("aria-current");
-            });
-            const match = sections.find((s) => s.id === entry.target.id);
-            if (match) {
-              match.link.classList.add("active");
-              match.link.setAttribute("aria-current", "page");
+          const match = sections.find((s) => s.id === entry.target.id);
+          if (!match) return;
+          // Al salir de la sección marcada (hacia una sin link: el hero, el mockup de un case study), se desmarca.
+          if (!entry.isIntersecting) {
+            if (match.link.classList.contains("active")) {
+              match.link.classList.remove("active");
+              match.link.removeAttribute("aria-current");
             }
+            return;
           }
+          sections.forEach((s) => {
+            s.link.classList.remove("active");
+            s.link.removeAttribute("aria-current");
+          });
+          match.link.classList.add("active");
+          match.link.setAttribute("aria-current", "page");
         });
       },
       { rootMargin: "-50% 0px -50% 0px" }

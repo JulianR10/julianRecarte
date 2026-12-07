@@ -1,0 +1,456 @@
+---
+import { Image } from "astro:assets";
+import Button from "@components/Button.astro";
+import { projects } from "@data/projects";
+import { getProjectCopy } from "@data/project-content";
+import { waLink } from "@data/contact";
+import { pixelArrow } from "@data/pixel-arrow";
+import Dither from "@components/v2/Dither.astro";
+
+interface Props {
+  lang: string;
+  t: { title: string; nextTitle: string; nextBody: string; nextCta: string; pick: string };
+  tp: { comingSoon: string; caseStudy: string; viewSite: string };
+  quotes: Record<string, { quote: string; name: string; role: string }>;
+  waMessage: string;
+}
+
+const { lang, t, tp, quotes, waMessage } = Astro.props;
+const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang), quote: quotes[p.slug] }));
+const live = items.filter(({ p }) => !p.comingSoon);
+const soon = items.filter(({ p }) => p.comingSoon);
+const toCase = pixelArrow(false);
+const toSite = pixelArrow(true);
+
+// Lugar de cada obra en el abanico del celular, con la primera al frente: 0 = frente,
+// 1 / -1 = asoman a la derecha / izquierda, back = detrás de todo. v2-stages.ts › deck lo
+// recalcula al tocar una (mismo cálculo).
+const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length - 1 ? "-1" : "back");
+---
+
+<!--
+  Portfolio en vitrina, sobre la hoja naranja quemado de la marca (v2.astro › .sheet-brand): los
+  sitios publicados, cada uno como su mockup real en una tarjeta beige con el logo del cliente, y
+  debajo la ficha (qué se hizo, año y stack, la cita del cliente y los links). En celular las
+  tarjetas van en abanico y se elige una. Lo que está por salir va en un bloque aparte, en un
+  naranja apenas más oscuro, y cierra la invitación a ser el próximo.
+  Texto en beige y siempre entero: sobre la hoja da 4.54:1 (AA); con transparencia ya no llega,
+  así que la jerarquía la dan el tamaño y el peso.
+-->
+<section id="proyectos" class="relative px-6 pt-28 md:pt-40 pb-24 md:pb-36" aria-labelledby="v2-projects-title">
+  <!-- Textura: bandas de pixeles (dither) que se ralean desde el borde de la hoja, como un
+       degradé de pixel art. Mismo lenguaje por cuadros que los botones. -->
+  <Dither />
+  <div class="relative max-w-7xl mx-auto">
+    <h2 id="v2-projects-title" class="t-display font-medium text-beige text-balance max-w-4xl">{t.title}</h2>
+
+    <ul class="shelf mt-12 md:mt-20" role="list" data-v2-deck>
+      {live.map(({ p, copy, quote }, i) => {
+        const caseHref = `/${lang}/proyectos/${p.slug}/`;
+        const shot = p.mockup ?? p.image;
+        return (
+          <li class="work" data-side={sideOf(i)} style={`--accent: ${p.accent}`}>
+            <div class="card">
+              {/* El mismo destino que "Caso de estudio": fuera del orden de tabulación y del árbol accesible. */}
+              <a href={caseHref} class="shot card-lift" tabindex="-1" aria-hidden="true" data-tilt>
+                {shot && (
+                  <Image
+                    src={shot}
+                    alt=""
+                    widths={[420, 640, 900]}
+                    sizes="(min-width: 1024px) 24rem, (min-width: 768px) 38vw, 74vw"
+                    loading="lazy"
+                    class="shot-img"
+                  />
+                )}
+                {p.image && (
+                  <span class="logo">
+                    <Image src={p.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="lazy" class="logo-img" />
+                  </span>
+                )}
+              </a>
+              <button type="button" class="pick" aria-label={`${t.pick} ${copy.title}`}></button>
+            </div>
+            <h3 class="work-title t-h3 font-medium text-beige" tabindex="-1">{copy.title}</h3>
+            <p class="work-what t-body text-beige text-pretty">{copy.subtitle}</p>
+            <p class="work-meta t-meta text-beige">{p.year} · {p.stack.join(" · ")}</p>
+            {quote && (
+              <figure class="work-quote border-t line-hair">
+                <blockquote class="t-body-lg text-beige text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
+                <figcaption class="t-meta text-beige mt-3">{quote.name} · {quote.role}</figcaption>
+              </figure>
+            )}
+            <p class="work-links">
+              <a href={caseHref} class="plink plink-case t-link-quiet font-medium text-beige">
+                <span class="plink-label">{tp.caseStudy}</span>
+                <svg class="plink-arrow" viewBox={toCase.box} width={toCase.w} height={toCase.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toCase.d} /></svg>
+              </a>
+              {p.liveUrl && (
+                <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" class="plink plink-site t-link-quiet text-beige">
+                  <span class="plink-label">{tp.viewSite}</span>
+                  <svg class="plink-arrow" viewBox={toSite.box} width={toSite.w} height={toSite.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toSite.d} /></svg>
+                </a>
+              )}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+
+    {soon.length > 0 && (
+      <ul class="mt-14 md:mt-28 grid gap-4" role="list">
+        {soon.map(({ p, copy, quote }) => (
+          <li class="next rounded-lg p-6 md:p-10 grid gap-6 md:grid-cols-12 md:gap-x-10">
+            <div class="md:col-span-5">
+              <div class="flex items-center gap-4">
+                {p.image && (
+                  <span class="logo flex-none">
+                    <Image src={p.image} alt="" widths={[96, 192]} sizes="2.5rem" class="logo-img" />
+                  </span>
+                )}
+                <div>
+                  <h3 class="t-h4 font-medium text-beige">{copy.title}</h3>
+                  <p class="t-badge text-beige mt-1">{tp.comingSoon}</p>
+                </div>
+              </div>
+              <p class="t-body text-beige text-pretty mt-4 max-w-md">{copy.subtitle}</p>
+            </div>
+            {quote && (
+              <figure class="md:col-span-7 lg:col-span-6 lg:col-start-7">
+                <blockquote class="t-body text-beige text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
+                <figcaption class="t-meta text-beige mt-2">{quote.name} · {quote.role}</figcaption>
+              </figure>
+            )}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-10 md:mt-14 border-t line-hair pt-8 md:pt-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
+      <p class="t-lead max-w-2xl text-pretty">
+        <span class="font-medium text-beige">{t.nextTitle}</span>{" "}
+        <span class="text-beige">{t.nextBody}</span>
+      </p>
+      <Button href={waLink(waMessage)} variant="paper" external class="self-start md:self-auto">{t.nextCta}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Celular: abanico (una obra al frente; las otras asoman detrás y se tocan para traerlas).
+     Tablet: tarjeta a la izquierda, ficha a la derecha. Escritorio: las tres lado a lado;
+     subgrid alinea título, cita y links entre columnas. */
+  .shelf {
+    display: grid;
+  }
+  .work-title {
+    margin-top: 1.5rem;
+  }
+  .work-what {
+    margin-top: 0.5rem;
+  }
+  .work-meta {
+    margin-top: 0.75rem;
+  }
+  .work-quote,
+  .work-links {
+    margin-top: 1.5rem;
+  }
+  /* La cita, separada de la ficha por una línea: son dos voces distintas (lo que hice / lo que dice el cliente). */
+  .work-quote {
+    padding-top: 1.25rem;
+  }
+  .work-quote blockquote {
+    text-indent: -0.4em; /* comilla colgada: el texto queda alineado con el título */
+  }
+
+  @media (max-width: 767px) {
+    /* Todas las obras en la misma celda, que toma el alto de la ficha más larga: la página no
+       salta al cambiar de obra. La ficha de las de atrás queda invisible. */
+    .work {
+      grid-area: 1 / 1;
+      pointer-events: none; /* se superponen: cada una atrapa toques solo con sus piezas */
+    }
+    .work > * {
+      pointer-events: auto;
+    }
+    .work:not([data-side="0"]) > :not(.card) {
+      visibility: hidden;
+    }
+    .work[data-side="0"] {
+      z-index: 3;
+    }
+    .work[data-side="1"],
+    .work[data-side="-1"] {
+      z-index: 2;
+    }
+    .card {
+      width: 74%;
+      margin-inline: auto;
+      transform-origin: 50% 100%;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .work[data-side="1"] .card {
+      transform: translate3d(24%, 0, 0) rotate(5deg) scale(0.86);
+    }
+    .work[data-side="-1"] .card {
+      transform: translate3d(-24%, 0, 0) rotate(-5deg) scale(0.86);
+    }
+    .work[data-side="back"] .card {
+      transform: scale(0.8);
+    }
+    .work[data-side="0"] .pick {
+      display: none;
+    }
+    /* La ficha de la obra que pasa al frente entra con ella. */
+    .work[data-side="0"] > :not(.card) {
+      animation: pj-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+  }
+  @keyframes pj-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 0.5rem, 0);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .shelf {
+      row-gap: 4.5rem;
+    }
+    .work {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-rows: repeat(5, auto) 1fr; /* lo que sobra de la tarjeta va a la última fila, no entre líneas */
+      column-gap: 2.5rem;
+    }
+    .card {
+      grid-column: 1;
+      grid-row: 1 / span 6;
+      align-self: start;
+    }
+    .work > :not(.card) {
+      grid-column: 2;
+    }
+    .work-title {
+      margin-top: 0;
+    }
+    .pick {
+      display: none;
+    }
+    /* Cada obra es una pieza: panel un tono más oscuro que la hoja (como Próximamente; el beige
+       sube a 5.3:1) con sombra, así la tarjeta y su ficha se leen juntas y separadas de las demás.
+       En celular no: el abanico ya muestra una sola y el panel taparía las de atrás. */
+    .work {
+      padding: 0.75rem 0.75rem 1.75rem;
+      border-radius: calc(theme("borderRadius.lg") + 0.75rem); /* radio de la tarjeta + el margen */
+      background-color: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
+      box-shadow:
+        inset 0 1px 0 theme("colors.beige / 10%"),
+        0 1px 2px theme("colors.copy / 20%"),
+        0 24px 48px -28px theme("colors.copy / 55%");
+    }
+    .work > :not(.card) {
+      padding-inline: 0.75rem;
+    }
+    .work-title {
+      padding-top: 0.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: 2.5rem;
+      row-gap: 0;
+    }
+    .work {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row: span 6;
+    }
+    /* Mismo selector que en tablet, así le gana por orden (con `> *` la ficha seguía en la columna 2). */
+    .work > :not(.card) {
+      grid-column: 1;
+    }
+    .card {
+      grid-row: 1;
+    }
+    .work-title {
+      grid-row: 2;
+      margin-top: 1.75rem;
+    }
+    .work-what {
+      grid-row: 3;
+    }
+    .work-meta {
+      grid-row: 4;
+    }
+    .work-quote {
+      grid-row: 5;
+    }
+    .work-links {
+      grid-row: 6;
+    }
+    .work:nth-child(n + 4) .card {
+      margin-top: 4.5rem;
+    }
+  }
+
+  /* Tarjeta: el mockup sobre el beige de la marca (en oscuro, el fondo oscuro). */
+  .card {
+    position: relative;
+  }
+  .shot {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 4;
+    border-radius: theme("borderRadius.lg");
+    overflow: hidden;
+    isolation: isolate;
+  }
+  @media (min-width: 768px) {
+    .shot {
+      aspect-ratio: 1;
+    }
+  }
+  .shot-img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 3%; /* los mockups ya traen su propio margen transparente */
+    object-fit: contain;
+    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Logo del cliente. Base blanca fija: hay logos con texto oscuro que en oscuro no se leerían. */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: theme("borderRadius.md");
+    background-color: theme("colors.white");
+    box-shadow: theme("boxShadow.md");
+  }
+  .shot .logo {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+  }
+  .logo-img {
+    width: auto;
+    height: 100%;
+    max-width: 5.5rem;
+    object-fit: contain;
+  }
+  @media (max-width: 767px) {
+    .shot .logo {
+      top: 0.5rem;
+      left: 0.5rem;
+      height: 2.25rem;
+    }
+  }
+
+  /* Próximamente: la hoja apenas más oscura, para que el beige siga pasando AA (5.3:1). */
+  .next {
+    background-color: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
+  }
+
+  /* Celular: tapa entera la tarjeta de atrás (la oscurece apenas) y la trae al frente. */
+  .pick {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: theme("borderRadius.lg");
+    background-color: theme("colors.copy / 12%");
+    cursor: pointer;
+  }
+  :global(.dark) .pick {
+    background-color: theme("colors.black / 35%");
+  }
+
+  /* Hover: el color del cliente barre la tarjeta en 8 cuadros, con el frente dentado de
+     Button.astro (--sweep = posición del frente; en reposo queda fuera). */
+  .shot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+    clip-path: polygon(
+      -1px 0,
+      calc(var(--sweep) + 0px) 0,
+      calc(var(--sweep) + 0px) 25%,
+      calc(var(--sweep) + 16px) 25%,
+      calc(var(--sweep) + 16px) 50%,
+      calc(var(--sweep) + 8px) 50%,
+      calc(var(--sweep) + 8px) 75%,
+      calc(var(--sweep) + 24px) 75%,
+      calc(var(--sweep) + 24px) 100%,
+      -1px 100%
+    );
+    transition: --sweep 0.36s steps(8, end);
+  }
+  :global(.dark) .shot::before {
+    background-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  @property --sweep {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: -28px;
+  }
+
+  .work-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+  .plink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem; /* objetivo táctil */
+    transition: color 0.3s ease;
+  }
+  .plink-arrow {
+    flex: none;
+    fill: currentColor;
+  }
+  .plink-label {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color 0.3s ease;
+  }
+
+  @media (hover: hover) {
+    .shot:hover::before {
+      --sweep: 100%;
+    }
+    .shot:hover .shot-img {
+      transform: translate3d(0, -2%, 0);
+    }
+    /* El mockup lleva al caso de estudio: al pasar por él, ese link avisa. */
+    .plink:hover .plink-label,
+    .work:has(.shot:hover) .plink-case .plink-label {
+      text-decoration-color: currentColor;
+    }
+    .plink:hover .plink-arrow,
+    .work:has(.shot:hover) .plink-case .plink-arrow {
+      animation: pj-nudge 0.5s steps(1, end) infinite;
+    }
+    .plink-site:hover .plink-arrow {
+      animation-name: pj-nudge-up;
+    }
+  }
+  @keyframes pj-nudge {
+    50% {
+      transform: translate3d(2px, 0, 0);
+    }
+  }
+  @keyframes pj-nudge-up {
+    50% {
+      transform: translate3d(2px, -2px, 0);
+    }
+  }
+</style>

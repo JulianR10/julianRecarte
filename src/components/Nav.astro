@@ -6,6 +6,8 @@ interface Props {
   lang: string;
   prefix?: string;
   fixed?: boolean;
+  /** Página única (home v2): "Sobre mí" es una sección de la página y el logo vuelve a ella, no a la home vieja. */
+  home?: string;
   t: {
     solutions: string;
     projects: string;
@@ -20,7 +22,7 @@ interface Props {
   };
 }
 
-const { lang, prefix = "", fixed = true, t } = Astro.props;
+const { lang, prefix = "", fixed = true, home, t } = Astro.props;
 
 // Ítems de menú: ancla dentro del inicio (#id) o ruta propia (href).
 // `id` siempre es el id de la sección para el resaltado de sección activa.
@@ -33,7 +35,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { id: "soluciones", label: t.solutions },
   { id: "proyectos", label: t.projects },
-  { id: "sobre", label: t.about, href: `/${lang}/sobre-mi/` },
+  { id: "sobre", label: t.about, href: home ? undefined : `/${lang}/sobre-mi/` },
   { id: "contacto", label: t.contact },
 ];
 
@@ -44,7 +46,7 @@ const hrefFor = (item: NavItem) => item.href ?? `${prefix}#${item.id}`;
   <div id="progress-bar" aria-hidden="true" class="absolute bottom-0 left-0 h-[2px] bg-gradient-to-r from-accent-orange to-accent-pastel origin-left" style="transform: scaleX(0);"></div>
   <div class="max-w-7xl mx-auto flex items-center px-6">
     <div class="flex-1 md:flex-none flex items-stretch">
-      <Logo lang={lang} />
+      <Logo lang={lang} href={home} />
     </div>
 
     <div class="hidden md:flex flex-1 justify-center items-center gap-8">
@@ -182,17 +184,17 @@ const hrefFor = (item: NavItem) => item.href ?? `${prefix}#${item.id}`;
     transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
-  @media (min-width: 768px) {
-    #main-nav {
-      background-color: color-mix(in srgb, var(--bg-hex) 95%, transparent);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-    }
+  /* Barra con fondo también en celular: sin ella, el logo quedaba encima de títulos, fotos y links al scrollear. */
+  #main-nav {
+    background-color: color-mix(in srgb, var(--bg-hex) 95%, transparent);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  }
 
-    :global(.dark) #main-nav {
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
-    }
+  /* En oscuro, un punto más claro que el fondo para separarse de la página. */
+  :global(.dark) #main-nav {
+    background-color: color-mix(in srgb, color-mix(in srgb, var(--bg-hex), white 6%) 95%, transparent);
   }
 </style>
 

@@ -1,26 +1,35 @@
 ---
 /**
- * Botón de acción de la marca (link). Única fuente de los 3 estilos de CTA:
- * - primary: gradiente naranja → pastel con label oscuro (blanco no llega a AA sobre el gradiente).
- * - accent:  borde gradiente (.wa-btn) con label en tinta naranja; al hover se rellena.
- * - outline: borde de control (.line-control) para acciones secundarias (email, redes).
+ * Botón de acción de la marca (link). Única fuente de los CTA.
+ *
+ * Lenguaje "por cuadros", como un sprite (el mismo guiño que el pixel art de /sobre-mi y el
+ * glitch del hero): rectángulo de esquinas chicas, flecha dibujada en píxeles y, al hover o
+ * con foco de teclado, un barrido que avanza en 8 saltos y deja el botón invertido. El barrido
+ * es una capa con una copia del contenido en los colores de hover, recortada con clip-path:
+ * el texto cambia de color justo en el borde que avanza. La flecha "late" de a 3px.
+ * - primary: naranja → tinta (en oscuro, → claro).
+ * - accent:  tinte naranja con label en tinta naranja → naranja.
+ * - outline: borde de control → tinta.
+ * - paper:   beige de la marca (en oscuro, el fondo oscuro) → tinta. Para superficies naranjas.
+ * La flecha apunta → en links internos y ↗ en externos (dibujo en @data/pixel-arrow).
+ * Con `label`, botón cuadrado de solo ícono (el slot es el svg): sin flecha, `label` es el nombre accesible.
  */
+import { pixelArrow } from "@data/pixel-arrow";
+
 interface Props {
   href: string;
-  variant?: "primary" | "accent" | "outline";
+  variant?: "primary" | "accent" | "outline" | "paper";
   external?: boolean;
   magnetic?: boolean;
   class?: string;
+  label?: string;
 }
 
-const { href, variant = "primary", external = false, magnetic = true, class: className = "" } = Astro.props;
+const { href, variant = "primary", external = false, magnetic = true, class: className = "", label: iconLabel } = Astro.props;
 
-const variants = {
-  primary: "bg-gradient-to-r from-accent-orange to-accent-pastel text-copy shadow-lg",
-  accent: "wa-btn overflow-hidden text-accent-ink hover:text-copy transition-colors duration-300",
-  outline:
-    "border line-control text-copy/80 dark:text-dark-copy hover:text-accent-ink hover:border-accent-orange/30 hover:bg-accent-orange/5 transition-[color,border-color,background-color] duration-300",
-};
+// El contenido va dos veces: la copia de la capa de barrido es la que se ve invertida.
+const label = await Astro.slots.render("default");
+const arrow = pixelArrow(external);
 ---
 
 <a
@@ -28,17 +37,168 @@ const variants = {
   data-magnetic={magnetic ? "" : undefined}
   target={external ? "_blank" : undefined}
   rel={external ? "noopener noreferrer" : undefined}
+  aria-label={iconLabel}
+  title={iconLabel}
   class:list={[
-    "group relative inline-flex items-center justify-center gap-2 px-6 py-3 md:px-8 md:py-4 rounded-full t-label whitespace-nowrap",
-    variants[variant],
+    "btn relative isolate inline-flex items-center h-11 md:h-12 px-5 md:px-6 rounded-md t-button whitespace-nowrap",
+    `btn-${variant}`,
+    { "border line-control": variant === "outline", "is-external": external, "btn-icon": iconLabel },
     className,
   ]}
 >
-  {variant === "accent" && (
-    <span
-      aria-hidden="true"
-      class="absolute inset-0 rounded-full bg-gradient-to-r from-accent-orange to-accent-pastel opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-    ></span>
-  )}
-  <span class="relative z-10 inline-flex items-center gap-2"><slot /></span>
+  <span class="btn-face">
+    <span class="btn-label" set:html={label} />
+    {!iconLabel && <svg class="btn-arrow" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>}
+  </span>
+  <span class="btn-wipe" aria-hidden="true">
+    <span class="btn-face">
+      <span class="btn-label" set:html={label} />
+      {!iconLabel && <svg class="btn-arrow" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges"><path d={arrow.d} /></svg>}
+    </span>
+  </span>
 </a>
+
+<style>
+  .btn {
+    color: var(--fg);
+    background-color: var(--bg);
+  }
+  .btn-face {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .btn-label :global(svg) {
+    flex: none;
+    width: 1.05em;
+    height: 1.05em;
+  }
+  .btn-arrow {
+    flex: none;
+    fill: currentColor;
+  }
+  /* Solo ícono: cuadrado del alto del botón (≥ 44px), ícono centrado. */
+  .btn-icon {
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+  }
+  .btn-icon .btn-wipe {
+    justify-content: center;
+  }
+  .btn-icon .btn-label :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .btn-icon {
+      width: 3rem;
+    }
+  }
+
+  /* Capa invertida: mismo layout que el botón (mismo padding). El recorte es un polígono con
+     el frente dentado en 4 filas de píxeles (--e = posición del frente: -10px → 100%; en reposo, todo queda fuera del botón). */
+  .btn-wipe {
+    --e: -10px;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: inherit;
+    border-radius: inherit;
+    color: var(--fg-hover);
+    background-color: var(--fill);
+    clip-path: polygon(
+      -1px 0,
+      calc(var(--e) + 0px) 0,
+      calc(var(--e) + 0px) 25%,
+      calc(var(--e) + 6px) 25%,
+      calc(var(--e) + 6px) 50%,
+      calc(var(--e) + 3px) 50%,
+      calc(var(--e) + 3px) 75%,
+      calc(var(--e) + 9px) 75%,
+      calc(var(--e) + 9px) 100%,
+      -1px 100%
+    );
+    transition: --e 0.32s steps(8, end);
+  }
+  @property --e {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: -10px;
+  }
+
+  @media (hover: hover) {
+    .btn:hover .btn-wipe {
+      --e: 100%;
+    }
+    .btn:hover .btn-wipe .btn-arrow {
+      animation: btn-nudge 0.5s steps(1, end) 0.32s infinite;
+    }
+    .btn.is-external:hover .btn-wipe .btn-arrow {
+      animation-name: btn-nudge-up;
+    }
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--focus-ring, theme("colors.accent.orange"));
+    outline-offset: 3px;
+  }
+  .btn:focus-visible .btn-wipe {
+    --e: 100%;
+  }
+
+  @keyframes btn-nudge {
+    50% {
+      transform: translate3d(3px, 0, 0);
+    }
+  }
+  @keyframes btn-nudge-up {
+    50% {
+      transform: translate3d(2px, -2px, 0);
+    }
+  }
+
+  /* Variantes: solo colores. */
+  .btn-primary {
+    --bg: theme("colors.accent.orange");
+    --fg: theme("colors.copy");
+    --fill: theme("colors.copy");
+    --fg-hover: theme("colors.white");
+  }
+  :global(.dark) .btn-primary {
+    --fill: theme("colors.dark.copy");
+    --fg-hover: theme("colors.copy");
+  }
+  .btn-accent {
+    --bg: theme("colors.accent.orange / 12%");
+    --fg: var(--clr-accent-ink);
+    --fill: theme("colors.accent.orange");
+    --fg-hover: theme("colors.copy");
+  }
+  :global(.dark) .btn-accent {
+    --bg: theme("colors.accent.orange / 16%");
+  }
+  .btn-outline {
+    --bg: transparent;
+    --fg: theme("colors.copy / 85%");
+    --fill: theme("colors.copy");
+    --fg-hover: theme("colors.white");
+  }
+  :global(.dark) .btn-outline {
+    --fg: theme("colors.dark.copy");
+    --fill: theme("colors.dark.copy");
+    --fg-hover: theme("colors.copy");
+  }
+  /* Variables del tema: beige + tinta en claro, oscuro + claro en oscuro. */
+  .btn-paper {
+    --bg: var(--bg-hex);
+    --fg: var(--copy);
+    --fill: var(--copy);
+    --fg-hover: var(--bg-hex);
+  }
+</style>

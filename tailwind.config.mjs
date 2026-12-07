@@ -6,10 +6,14 @@ export default {
     extend: {
       colors: {
         copy: "#1A1613",
+        // Beige de la marca fijo: --bg-hex cambia con el tema; este no (texto de la hoja naranja de la v2).
+        beige: "#E8E0D0",
         accent: {
           orange: "#FF5C2B",
           warm: "#FF7A4F",
           pastel: "#FFB088",
+          // Naranja quemado fijo: el valor de accent-ink en claro, sin el cambio del tema (fondo de la hoja de la v2).
+          burnt: "#B33A0E",
           // Tinta para texto (cambian con el tema vía globals.css: en oscuro = orange).
           ink: "var(--clr-accent-ink)",
           deep: "var(--clr-accent-deep)",

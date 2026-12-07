@@ -2,6 +2,7 @@
 interface Props {
   className?: string;
   lang?: string;
+  href?: string;
 }
 
 const logoLabels: Record<string, string> = {
@@ -10,12 +11,12 @@ const logoLabels: Record<string, string> = {
   it: "Julián Recarte - Home",
 };
 
-const { className = "", lang = "es" } = Astro.props;
+const { className = "", lang = "es", href = `${import.meta.env.BASE_URL}${lang}/` } = Astro.props;
 const logoLabel = logoLabels[lang] || logoLabels.es;
 ---
 
 <a
-  href={`${import.meta.env.BASE_URL}${lang}/`}
+  href={href}
   class={"inline-flex items-center justify-center text-copy dark:text-dark-copy leading-none no-underline transition-transform duration-300 hover:scale-110 hover:rotate-[25deg]" + (className ? " " + className : "")}
   aria-label={logoLabel}
 >

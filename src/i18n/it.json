@@ -166,6 +166,7 @@
   },
   "caseStudies": {
     "backLabel": "Torna ai progetti",
+    "next": "Prossimo progetto",
     "triba": {
       "title": "Triba",
       "description": "Sviluppo di una rivista digitale completa: sistema di abbonamento, newsletter automatica, catalogo di edizioni e programma di collaboratori con modulo di candidatura. Design editoriale responsive con navigazione fluida e lettura comoda su qualsiasi dispositivo.",
@@ -228,5 +229,41 @@
     "description": "Julián Recarte, sviluppatore web FullStack. Progetto e realizzo landing page, cataloghi ed ecommerce su misura con Astro, Tailwind e Supabase.",
     "jobTitle": "Sviluppatore Web FullStack",
     "bio": "Julián Recarte è uno sviluppatore web FullStack. Progetta e realizza siti e applicazioni web su misura —landing page, cataloghi ed ecommerce— con Astro, Tailwind CSS e Supabase. Lavora in spagnolo, inglese e italiano, da remoto per clienti in tutto il mondo."
+  },
+  "v2": {
+    "promise": {
+      "prefix": "Realizzo",
+      "words": [
+        "siti web",
+        "landing page",
+        "web app su misura",
+        "piattaforme"
+      ],
+      "tail": "veloci che aiutano i clienti a contattarti."
+    },
+    "eyebrow": "Sviluppatore web FullStack",
+    "scroll": "Scorri",
+    "projects": {
+      "title": "Siti già al lavoro",
+      "nextTitle": "Il prossimo è il tuo?",
+      "nextBody": "Raccontami cosa hai in mente e vediamo come portarlo sul web.",
+      "nextCta": "Raccontami la tua idea",
+      "pick": "Mostra"
+    },
+    "closing": {
+      "word": "Parliamone"
+    },
+    "soluciones": {
+      "ask": "Chiedi info",
+      "interest": "Mi interessa:"
+    },
+    "about": {
+      "cta": "Scopri di più su di me",
+      "hi": "Sono Julián.",
+      "lead": "Seguo ogni progetto dall'inizio alla fine: dalla prima chiacchierata fino a quando il tuo sito è online e funziona.",
+      "body": "Lavoro al 100% da remoto con aziende e brand di diversi paesi, in spagnolo, inglese e italiano. Parli direttamente con me, senza intermediari: ti aggiorno su ogni fase e rispondo in fretta.",
+      "photoAlt": "Julián al lavoro alla scrivania",
+      "principlesLabel": "Cosa puoi aspettarti"
+    }
   }
 }

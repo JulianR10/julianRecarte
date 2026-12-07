@@ -10,6 +10,8 @@ Este archivo tiene **lo que hay que saber siempre**. El detalle está en `docs/`
 | [docs/marca.md](docs/marca.md) | Paleta, contraste, `Button`, líneas/sombras/radios, roles tipográficos, carga de fuentes |
 | [docs/paginas.md](docs/paginas.md) | Anatomía y decisiones de Soluciones, `/sobre-mi`, SectionFade y case studies |
 | [docs/seo.md](docs/seo.md) | `llms.txt`, robots, JSON-LD, CSP, headers, GA4 y links de contacto |
+| [docs/pendientes.md](docs/pendientes.md) | Lo que queda de la revisión general: SEO de los case studies |
+| [docs/v2.md](docs/v2.md) | Home v2 experimental (`/[lang]/v2/`, rama `experimento/scroll-redesign`): recorrido, escenas, decisiones y pendientes |
 
 ## Comandos
 
@@ -32,7 +34,7 @@ src/
 ├── assets/       # Imágenes (astro:assets)
 ├── layouts/      # Layout.astro (head, SEO, slots, scripts)
 ├── pages/        # index.astro (redirect) · [lang]/index · [lang]/sobre-mi · [lang]/proyectos/[slug]
-└── data/         # projects.ts · contact.ts · schema.ts
+└── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home, hoy /v2)
 ```
 
 Alias: `@components/`, `@scripts/`, `@i18n/`, `@assets/`, `@layouts/`, `@styles/`, `@data/` → `src/<carpeta>/`.
@@ -66,7 +68,7 @@ La API entre el HTML y el JS.
 |---|---|---|
 | `[data-reveal]` / `[data-reveal-stagger]` | reveal-observer.ts | Fade-in al entrar en viewport (stagger: cada hijo). Usarlo con criterio: si todo entra con fundido, nada se destaca |
 | `[data-reveal-heading]` | cine-text.ts | Reveal por letra, agrupado por palabra |
-| `[data-project-card]` / `[data-tilt]` + `[data-card-shine]` | card-tilt.ts | Tilt 3D y brillo con el mouse (cards de proyectos) |
+| `[data-project-card]` / `[data-tilt]` + `[data-card-shine]` | card-tilt.ts | Tilt 3D y brillo con el mouse (cards de proyectos; en la v2, los mockups del Portfolio y del case study) |
 | `[data-hero-text]` / `[data-hero-image]` | hero-scroll.ts | Salida del hero de la home al scrollear |
 | `[data-zap-clone]` | hero-zap.ts | Glitch aleatorio en el rótulo del hero |
 | `[data-wave]` | waves.ts | Morph de las olas + parallax |
@@ -115,6 +117,7 @@ Chrome deja de desenfocar lo que pasa por detrás si:
 - **CSP con hashes:** el bootstrap de dark mode (`is:inline`) es el único script inline. Si se toca, el hash deja de valer y el script se bloquea en silencio. Hay que recalcularlo (`docs/seo.md`).
 - **`assetsInlineLimit: 0`** (`astro.config.mjs`): desde Astro 5, los `<script>` chicos salen inline en el HTML y la CSP los bloquearía (gtag, Speed Insights, el redirect de `/`). En 0 salen como archivos (`'self'`). No sacarlo.
 - **Tailwind 3 vía PostCSS** (`postcss.config.mjs`): `@astrojs/tailwind` no soporta Astro 7.
+- **Un `npm run dev` abierto no toma los cambios de `tailwind.config.mjs`.** Tailwind 3 carga el archivo con `require()`, y en Node 24 queda en caché. Un color nuevo en el config da `'colors.x' does not exist in your theme config` hasta reiniciar el dev server; el build no tiene el problema. Astro 7 deja correr un solo `astro dev` por proyecto (`--force` reemplaza al que está corriendo).
 
 ## Accesibilidad
 

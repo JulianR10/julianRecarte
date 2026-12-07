@@ -166,6 +166,7 @@
   },
   "caseStudies": {
     "backLabel": "Volver a proyectos",
+    "next": "Próximo proyecto",
     "triba": {
       "title": "Triba",
       "description": "Desarrollo de una revista digital completa: sistema de suscripción, newsletter automática, catálogo de ediciones y programa de colaboradores con formulario de postulación. Diseño editorial responsive con navegación fluida y lectura cómoda en cualquier dispositivo.",
@@ -228,5 +229,41 @@
     "description": "Julián Recarte, desarrollador web FullStack. Diseño y construyo landing pages, catálogos y ecommerce a medida con Astro, Tailwind y Supabase.",
     "jobTitle": "Desarrollador web FullStack",
     "bio": "Julián Recarte es desarrollador web FullStack. Diseña y construye sitios y aplicaciones web a medida —landing pages, catálogos y ecommerce— con Astro, Tailwind CSS y Supabase. Trabaja en español, inglés e italiano, de forma remota para clientes de todo el mundo."
+  },
+  "v2": {
+    "promise": {
+      "prefix": "Hago",
+      "words": [
+        "sitios web",
+        "landings",
+        "webs a medida",
+        "plataformas"
+      ],
+      "tail": "que cargan rápido y ayudan a que te contacten."
+    },
+    "eyebrow": "Desarrollador web FullStack",
+    "scroll": "Bajá",
+    "projects": {
+      "title": "Sitios que ya están funcionando",
+      "nextTitle": "¿El próximo es el tuyo?",
+      "nextBody": "Contame qué tenés en mente y vemos cómo llevarlo a la web.",
+      "nextCta": "Contame tu idea",
+      "pick": "Ver"
+    },
+    "closing": {
+      "word": "Hablemos"
+    },
+    "soluciones": {
+      "ask": "Consultar",
+      "interest": "Me interesa:"
+    },
+    "about": {
+      "cta": "Conocer más sobre mí",
+      "hi": "Soy Julián.",
+      "lead": "Acompaño cada proyecto de punta a punta: desde la primera charla hasta que tu sitio está online y funcionando.",
+      "body": "Trabajo 100% remoto con negocios y marcas de distintos países, en español, inglés e italiano. Hablás directo conmigo, sin intermediarios: te cuento cómo avanza cada etapa y respondo rápido.",
+      "photoAlt": "Julián trabajando en el escritorio",
+      "principlesLabel": "Qué podés esperar"
+    }
   }
 }

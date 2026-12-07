@@ -2,6 +2,8 @@
 import Layout from "@layouts/Layout.astro";
 import Nav from "@components/Nav.astro";
 import CaseStudy from "@components/CaseStudy.astro";
+import Closing from "@components/v2/Closing.astro";
+import { homePath } from "@data/home";
 import Footer from "@components/Footer.astro";
 import { projects } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
@@ -33,12 +35,26 @@ if (!project) return Astro.redirect(`/${lang}/`);
 
 const t = safeT(raw);
 
-const { backLabel } = t.caseStudies;
+const home = homePath(lang);
+const { backLabel, next: nextLabel } = t.caseStudies;
 const cs = {
   backLabel,
+  next: nextLabel,
   viewSite: t.projects.viewSite,
   ...getProjectCopy(project.slug, lang),
 };
+
+// La cita del cliente (la misma de su tarjeta en el Portfolio) y el proyecto que sigue, en ronda.
+type Quote = { quote: string; name: string; role: string };
+const quote = (t.testimonials.items as Quote[]).find((q) => q.name === project.quoteBy);
+const live = projects.filter((p) => !p.comingSoon);
+const nextProject = live[(live.indexOf(project) + 1) % live.length];
+const next = nextProject !== project
+  ? { title: getProjectCopy(nextProject.slug, lang).title, slug: nextProject.slug, image: nextProject.image }
+  : undefined;
+
+const facts = t.about.facts as { value: string; stat?: string }[];
+const closingFacts = facts.filter((f) => f.stat).map((f) => f.value);
 
 const canonical = `https://julianrecarte.dev/${lang}/proyectos/${project.slug}/`;
 const alternates = langs.map((l) => ({
@@ -89,7 +105,17 @@ const schema = [
   }}
   t={t.layout}
 >
-  <Nav slot="nav" lang={lang} t={t.nav} prefix={`/${lang}/`} />
-  <CaseStudy lang={lang} project={project} t={cs} />
+  <Nav slot="nav" lang={lang} t={t.nav} prefix={home} home={home} />
+  <CaseStudy lang={lang} home={home} project={project} quote={quote} next={next} t={cs} />
+  <div class="relative z-[4] -mt-8 md:-mt-10">
+    <Closing word={t.v2.closing.word} eyebrow={t.nav.contact} facts={closingFacts} t={t.contact} waMessage={t.layout.whatsappMessage} />
+  </div>
   <Footer slot="footer" lang={lang} t={t.footer} />
 </Layout>
+
+<script>
+  import { createLifecycle } from "@scripts/lifecycle";
+  import { initStages, destroyStages } from "@scripts/v2-stages";
+
+  createLifecycle("v2-stages", initStages, destroyStages);
+</script>

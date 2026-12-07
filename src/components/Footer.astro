@@ -1,5 +1,6 @@
 ---
 import firma from "@assets/images/firma.png";
+import Button from "@components/Button.astro";
 
 interface Props {
   lang: string;
@@ -59,18 +60,11 @@ const socials = [
     <ul class="flex items-center gap-3">
       {socials.map((social) => (
         <li>
-          <a
-            href={social.href}
-            target={social.external ? "_blank" : undefined}
-            rel={social.external ? "noopener noreferrer" : undefined}
-            aria-label={social.label}
-            title={social.label}
-            class="flex items-center justify-center w-11 h-11 rounded-full border line-hair text-copy/80 dark:text-dark-copy hover:text-copy hover:bg-accent-orange hover:border-accent-orange transition-colors duration-300"
-          >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <Button href={social.href} variant="outline" external={social.external} magnetic={false} label={social.label}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d={social.path} />
             </svg>
-          </a>
+          </Button>
         </li>
       ))}
     </ul>

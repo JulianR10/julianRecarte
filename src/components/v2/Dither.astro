@@ -1,0 +1,56 @@
+<!--
+  Textura de las hojas naranjas (.sheet-brand): bandas de pixeles (dither) que se ralean desde
+  el borde de arriba y, invertidas, desde el de abajo, como un degradé de pixel art. Mismo
+  lenguaje por cuadros que los botones. Va dentro de un contenedor `relative`; el contenido
+  que sigue necesita `relative` para quedar encima.
+-->
+<div class="dither dither-top" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="dither dither-bottom" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<style>
+  /* Dither: cuatro bandas de densidad (50%, 25%, 12.5%, 6.25%) en pixeles de 4px, en un
+     naranja apenas más oscuro que la hoja (el beige de encima gana contraste). Las alturas
+     son múltiplos de 16px, así la grilla no se corta entre bandas. */
+  .dither {
+    --px: color-mix(in oklab, var(--sheet-bg) 80%, theme("colors.copy"));
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    pointer-events: none;
+  }
+  .dither-top {
+    top: 0;
+    border-top-left-radius: 1.25rem;
+    border-top-right-radius: 1.25rem;
+    overflow: hidden;
+  }
+  .dither-bottom {
+    bottom: 0;
+    transform: scaleY(-1);
+  }
+  @media (min-width: 768px) {
+    .dither-top {
+      border-top-left-radius: 2rem;
+      border-top-right-radius: 2rem;
+    }
+  }
+  .dither i:nth-child(1) {
+    height: 48px;
+    background: repeating-conic-gradient(var(--px) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+  }
+  .dither i:nth-child(2) {
+    height: 64px;
+    background: conic-gradient(from 90deg at 4px 4px, var(--px) 25%, transparent 0) 0 0 / 8px 8px;
+  }
+  .dither i:nth-child(3) {
+    height: 96px;
+    background:
+      conic-gradient(from 90deg at 12px 12px, var(--px) 25%, transparent 0) 0 0 / 16px 16px,
+      conic-gradient(from 90deg at 12px 12px, var(--px) 25%, transparent 0) 8px 8px / 16px 16px;
+  }
+  .dither i:nth-child(4) {
+    height: 128px;
+    background: conic-gradient(from 90deg at 12px 12px, var(--px) 25%, transparent 0) 0 0 / 16px 16px;
+  }
+</style>

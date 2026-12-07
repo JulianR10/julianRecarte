@@ -16,6 +16,7 @@ Fuente única: tokens en `tailwind.config.mjs` + `globals.css`. Auditado contra 
 | `accent.orange` / `warm` / `pastel` | `#FF5C2B` / `#FF7A4F` / `#FFB088` | **Superficies**: CTA, sol, íconos, bordes de acento, glows |
 | `accent.ink` (var) | `#B33A0E` → orange en oscuro | **Texto chico** en naranja |
 | `accent.deep` (var) | `#D2491A` → orange en oscuro | **Texto grande** (≥ 24px) en naranja |
+| `beige` / `accent.burnt` | `#E8E0D0` / `#B33A0E`, fijos | El beige y la tinta de claro, sin el cambio del tema. Hoja del Portfolio de la home v2: fondo `burnt`, texto `beige` |
 
 - **El violeta (`#5B1FFF`) se eliminó** (token incluido). Barra de progreso, olas, glow del zap y avatares pasaron a naranja/warm/pastel. No reintroducir acentos fríos.
 - **Sin hex en componentes.** Usar clases o `theme("colors.x")` dentro de `<style>`. Excepciones: `<meta name="theme-color">` y el `style` del redirect de `/` (no pueden leer variables), y los colores propios de cada proyecto (`--project-accent` del case study) y las banderitas de la tarjeta "Idiomas" de /sobre-mi (`--flag-art`).
@@ -28,6 +29,7 @@ Fuente única: tokens en `tailwind.config.mjs` + `globals.css`. Auditado contra 
 |---|---|
 | `ink` / beige | 4.54 ✓ (texto chico) |
 | `deep` / beige | 3.40 ✓ (texto ≥ 24px) |
+| `beige` / `burnt` | 4.54 ✓ (texto chico, siempre entero: al 85% baja a 3.68 ✗) |
 | `orange` / `#1C1A18` | 5.63 ✓ (por eso en oscuro la tinta vuelve al naranja) |
 | `copy` / orange · `copy` / pastel | 5.84 · 10.12 ✓ (label de CTA) |
 | blanco / orange · blanco / pastel | 3.08 · 1.78 ✗ (por eso los CTA ya no van en blanco) |
@@ -40,26 +42,31 @@ Fuente única: tokens en `tailwind.config.mjs` + `globals.css`. Auditado contra 
 
 ### Botón: `Button.astro`
 
-Único lugar donde viven los CTA (`href`, `variant`, `external`, `magnetic` = true, `class`, slot para ícono + texto). Todas las variantes llevan `t-label`, `px-6 py-3 md:px-8 md:py-4`, `rounded-full` y `whitespace-nowrap`.
+Único lugar donde viven los CTA (`href`, `variant`, `external`, `magnetic` = true, `class`, slot para ícono + texto). Lenguaje "por cuadros", como un sprite (el guiño al pixel art de `/sobre-mi` y al glitch del hero): `h-11 md:h-12`, `px-5 md:px-6`, `rounded-md`, label `t-button` (sin mayúsculas) y una flecha dibujada en píxeles (→ interno, ↗ `external`; el dibujo está en `@data/pixel-arrow.ts`, que comparten los links de la home v2). Al hover o con foco de teclado, una capa con el contenido invertido barre el botón de izquierda a derecha en 8 saltos (`steps(8)`), con el frente dentado en 4 filas de píxeles; después la flecha "late" de a 3px. El slot se renderiza dos veces (la copia va `aria-hidden`). No sumar una flecha propia en el slot: ya la pone el botón.
 
-| Variante | Aspecto | Uso |
-|---|---|---|
-| `primary` | Gradiente `orange → pastel` + label `text-copy` + `shadow-lg` | Acción principal (WhatsApp, "Ver proyectos", "Hablemos") |
-| `accent` | Borde gradiente (`.wa-btn`) + label `text-accent-ink`; al hover se rellena y el label pasa a `text-copy` | Acción secundaria junto a un primario |
-| `outline` | Borde `.line-control` + `text-copy/80`; hover a tinta | Acciones terciarias (email, Instagram) |
+**Solo ícono** (prop `label`): botón cuadrado del alto del botón (44px, 48px desde md), sin flecha, con el svg del slot a 20px; `label` es el `aria-label` y el `title`. Lo usan las redes del footer (`outline`, `magnetic={false}`).
 
-Fuera de `Button` quedan solo controles que no son CTA de página: el pill "Ver sitio" de `ProjectCard`, los ítems del menú mobile (`bg-accent-orange` + `text-copy`) y los botones redondos de ícono (flechas, flotantes, redes del footer).
+| Variante | Reposo | Barrido (hover) | Uso |
+|---|---|---|---|
+| `primary` | Naranja + label `copy` | Tinta + label blanco (oscuro: `dark.copy` + `copy`) | Acción principal (WhatsApp, "Hablemos") |
+| `accent` | Tinte naranja 12% + label `accent-ink` | Naranja + label `copy` | Acción secundaria junto a un primario |
+| `outline` | Borde `.line-control` + label `copy/85` | Tinta + label blanco (oscuro: `dark.copy` + `copy`) | Acciones terciarias (email, Instagram, "Conocer más") |
+| `paper` | Beige (`--bg-hex`) + label tinta; en oscuro, oscuro + claro | Tinta + label beige (oscuro: claro + oscuro) | Sobre superficies naranjas, donde `primary` desaparece (Portfolio de la home v2) |
+
+El anillo de foco es `var(--focus-ring, naranja)`, como el `:focus-visible` global: una superficie donde el naranja no se ve define su propio `--focus-ring` (`.sheet-brand` de la v2 lo pone en beige).
+
+Fuera de `Button` quedan solo controles que no son CTA de página: el pill "Ver sitio" de `ProjectCard`, los ítems del menú mobile (`bg-accent-orange` + `text-copy`) y los botones redondos de ícono (flechas y flotantes).
 
 ### Líneas, sombras, radios y contenedor
 
 - **Líneas (2 roles)** en `@layer components`: `.line-hair` (`black/8%` · oscuro `dark-muted/20%`) para separadores, bordes de tarjeta, banda y footer; `.line-control` (`black/20%` · `dark-muted/30%`) para botones con borde. Se usan con `border` / `border-t` / `border-y` (`border line-hair`). Los separadores de 1px pintados con fondo (`h-px bg-black/[0.08]`) equivalen a `hair`.
 - **Sombras:** `shadow-card` → `hover:shadow-card-hover` en tarjetas (Projects); `shadow-lg` en CTA y flotantes; `shadow-md` en controles chicos; `shadow-xl` en retrato y tarjeta de testimonio. Nada de `shadow-[…]` arbitrarias.
-- **Radios:** `rounded-full` para todo control (botones, pills, selector de idioma, skip link) y `rounded-lg` para tarjetas y cajas (cuidado con los radios parciales de las imágenes internas: tienen que coincidir, si no asoma el fondo en las esquinas). La excepción intencional es `rounded-[2rem]` en el retrato del hero.
+- **Radios:** `rounded-md` para los botones de `Button`; `rounded-full` para el resto de los controles (pills, selector de idioma, skip link) y `rounded-lg` para tarjetas y cajas (cuidado con los radios parciales de las imágenes internas: tienen que coincidir, si no asoma el fondo en las esquinas). La excepción intencional es `rounded-[2rem]` en el retrato del hero.
 - **Contenedor:** `max-w-7xl mx-auto` en toda sección de layout (= Nav y Footer, así el contenido arranca alineado con el logo en todas las páginas). Las columnas de **lectura** usan `max-w-3xl` / `2xl` / `xl` (FAQ, AboutTeaser, Testimonios, párrafos). No usar `5xl`/`6xl`.
 
 ## Sistema tipográfico: roles en `globals.css`
 
-La escala vive en `src/styles/globals.css` como **tokens** (`--fs-*`, `--lh-*`, `--tr-*`) + **14 clases de rol** dentro de `@layer components`. Un rol fija **tamaño + interlineado + tracking (+ uppercase)**; el **color y el peso quedan siempre en utilidades** de Tailwind.
+La escala vive en `src/styles/globals.css` como **tokens** (`--fs-*`, `--lh-*`, `--tr-*`) + **15 clases de rol** dentro de `@layer components`. Un rol fija **tamaño + interlineado + tracking (+ uppercase)**; el **color y el peso quedan siempre en utilidades** de Tailwind.
 
 | Rol | Uso | Móvil → `md:` |
 |---|---|---|
@@ -73,7 +80,8 @@ La escala vive en `src/styles/globals.css` como **tokens** (`--fs-*`, `--lh-*`, 
 | `.t-body` | Párrafo descriptivo | 0.875rem → 1rem |
 | `.t-body-lg` | Párrafo largo / cita / subtítulo | 1rem → 1.125rem |
 | `.t-meta` | Texto secundario | 0.875rem |
-| `.t-label` | Label de botón / pill | 0.875rem → 1rem, 500, `.05em`, uppercase |
+| `.t-button` | Label de `Button.astro` | 0.875rem → 0.9375rem, 500, sin mayúsculas |
+| `.t-label` | Label de pill y chips | 0.875rem → 1rem, 500, `.05em`, uppercase |
 | `.t-badge` | Badge de estado | 0.75rem, 500, `.05em`, uppercase |
 | `.t-link` | Link de nav / footer | 0.875rem, `.1em`, uppercase |
 | `.t-link-quiet` | Link dentro de contenido (volver, caso de estudio) | 0.875rem, `.05em`, uppercase |

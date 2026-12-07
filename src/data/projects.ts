@@ -23,6 +23,8 @@ export interface Project {
   image?: ImageMetadata;
   mockup?: ImageMetadata;
   mockupMobile?: ImageMetadata;
+  /** Autor del testimonio del cliente (`testimonials.items[].name`, igual en los tres idiomas). */
+  quoteBy?: string;
 }
 
 export const projects: Project[] = [
@@ -33,6 +35,7 @@ export const projects: Project[] = [
     publishedAt: "2026-08-02",
     stack: ["Astro", "Tailwind", "Supabase", "Node"],
     accent: "#DE062E",
+    quoteBy: "Pilar Argañas",
     liveUrl: "https://www.universotriba.com/",
     image: tribaLogo,
     mockup: mockupsDesktop,
@@ -46,6 +49,7 @@ export const projects: Project[] = [
     publishedAt: "2026-10-14",
     stack: ["Astro", "Tailwind", "Supabase", "Node"],
     accent: "#800020",
+    quoteBy: "Gianluca Petrungaro",
     liveUrl: "https://www.multiservizifunerari.online/",
     image: logoMulti,
     mockup: mockupDesktopMulti,
@@ -58,6 +62,7 @@ export const projects: Project[] = [
     publishedAt: "2026-11-06",
     stack: ["Next.js", "Tailwind"],
     accent: "#1A4FD0",
+    quoteBy: "Fernando Del Pino",
     liveUrl: "https://fer-del-pino.vercel.app/",
     image: logoFer,
     mockup: mockupDesktopFerDelPino,
@@ -70,6 +75,7 @@ export const projects: Project[] = [
     year: "2025",
     stack: ["Astro", "Tailwind"],
     accent: "#FF9C3A",
+    quoteBy: "Federico Pleitavino",
     comingSoon: true,
     image: logoSP,
     style: "radial-gradient(circle at 30% 25%, rgba(255,156,58,0.4), transparent 50%), radial-gradient(circle at 70% 70%, rgba(255,185,110,0.3), transparent 50%), linear-gradient(135deg, rgba(255,220,170,0.2), rgba(255,245,230,0.15))",

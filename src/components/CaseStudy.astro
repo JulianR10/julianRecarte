@@ -1,15 +1,21 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import type { Project } from "@data/projects";
+import Button from "@components/Button.astro";
+import Dither from "@components/v2/Dither.astro";
 import AdminPanel from "./AdminPanel.astro";
-import fondoTriba from "@assets/images/fondoTriba.webp";
+import { pixelArrow } from "@data/pixel-arrow";
 
 interface Props {
   lang: string;
+  home: string;
   project: Project;
+  quote?: { quote: string; name: string; role: string };
+  next?: { title: string; slug: string; image?: ImageMetadata };
   t: {
     backLabel: string;
     viewSite?: string;
+    next: string;
     title: string;
     subtitle: string;
     challengeTitle: string;
@@ -24,183 +30,219 @@ interface Props {
   };
 }
 
-const { lang, project, t } = Astro.props;
-const accent = project.accent;
-const mobileMockup = project.mockupMobile ?? project.mockup;
-// GIF 1×1 transparente: el <source> del breakpoint donde el slot está oculto
-// apunta acá, así cada dispositivo descarga un solo mockup (no los dos).
-const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const { lang, home, project, quote, next, t } = Astro.props;
+const arrow = pixelArrow(false);
+
+// Mockup con dirección de arte: la composición de escritorio desde 1024px y la vertical
+// (si existe) debajo. Un solo <picture>: cada dispositivo baja una sola imagen.
+const desk = project.mockup;
+const mob = project.mockupMobile ?? project.mockup;
+const deskImg = desk && (await getImage({ src: desk, widths: [900, 1300, 1800] }));
+const DESK_SIZES = "(min-width: 1280px) 72rem, 90vw";
+
+const steps = [
+  { title: t.challengeTitle, body: t.challenge },
+  { title: t.solutionTitle, body: t.solution },
+  ...(t.plus && t.plusTitle ? [{ title: t.plusTitle, body: t.plus, admin: t.adminPanel }] : []),
+];
 ---
 
-<div class="relative" style={`--project-accent: ${accent}`}>
-  <a
-    href={`/${lang}/#proyectos`}
-    data-lenis-prevent
-    class="absolute left-6 md:left-8 top-24 md:top-28 z-30 flex items-center justify-center w-11 h-11 rounded-full bg-[var(--bg-hex)] dark:bg-dark-card backdrop-blur-lg shadow-lg transition-all duration-300 hover:scale-110 text-copy/70 dark:text-dark-copy/70 hover:text-accent-orange"
-    aria-label={t.backLabel}
-  >
-    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M19 12H5M12 19l-7-7 7-7" />
-    </svg>
-  </a>
+<!--
+  Case study con el lenguaje de la home v2 (las hojas viven en globals.css):
+  portada en el fondo de la página → el mockup sobre la hoja naranja con dither → la historia
+  en pasos numerados (papel) → la cita del cliente y el próximo proyecto (hoja clara). El cierre
+  (HABLEMOS) lo pone la página. Cada hoja monta sus esquinas sobre la anterior.
+-->
+<div style={`--project-accent: ${project.accent}`}>
+  <header class="case-hero relative px-6 pt-[calc(var(--navbar-h,5rem)+2.5rem)] md:pt-[calc(var(--navbar-h,5rem)+4rem)] pb-20 md:pb-28">
+    <div aria-hidden="true" class="case-grid absolute inset-0 pointer-events-none"></div>
+    <div class="relative max-w-7xl mx-auto">
+      <a href={`${home}#proyectos`} class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
+        <svg class="plink-arrow back-arrow -scale-x-100" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
+        <span class="plink-label">{t.backLabel}</span>
+      </a>
 
-  <section
-    class="case-hero relative min-h-svh px-6 pt-[calc(var(--navbar-h)+3rem)] pb-16 md:pt-[calc(var(--navbar-h)+4rem)] md:pb-24 lg:pb-28"
-    style={`--project-accent: ${accent}; --project-style: ${project.style}`}
-  >
-    {project.slug === "triba" && (
-      <>
-        <Image
-          src={fondoTriba}
-          alt=""
-          aria-hidden="true"
-          class="case-bg absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-        />
-        <div class="case-veil absolute inset-0 pointer-events-none" aria-hidden="true"></div>
-      </>
-    )}
-    <div class="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_660px] gap-6 lg:gap-10 items-center">
-      <div class="flex flex-col items-center text-center lg:text-left lg:items-start gap-6">
-        <div class="flex flex-col items-center lg:items-start">
-          <h1 class="t-h3 font-medium mb-2">
-            {t.title}
-          </h1>
-          <p class="t-body-lg max-w-2xl mx-auto lg:mx-0 text-copy/70 dark:text-dark-muted">
-            {t.subtitle}
-          </p>
-        </div>
-
-        {mobileMockup && (
-          <div class="w-[320px] sm:w-[540px] mx-auto lg:hidden">
-            <picture data-reveal class="block">
-              <source media="(min-width: 1024px)" srcset={BLANK} />
-              <Image
-                src={mobileMockup}
-                alt={`${t.title} — mockups`}
-                widths={[320, 540]}
-                sizes="(min-width: 640px) 540px, 320px"
-                loading="eager"
-                decoding="async"
-              />
-            </picture>
-            {t.adminPanel && <AdminPanel t={t.adminPanel} />}
-          </div>
+      <div class="mt-10 md:mt-14 flex items-center gap-4">
+        {project.image && (
+          <span class="logo flex-none">
+            <Image src={project.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="eager" class="logo-img" />
+          </span>
         )}
-
-        <div data-reveal class="w-full max-w-2xl mx-auto lg:mx-0 lg:w-auto">
-          <h2 class="case-accent t-eyebrow mb-2">
-            {t.challengeTitle}
-          </h2>
-          <p class="t-body text-copy/70 dark:text-dark-muted">
-            {t.challenge}
-          </p>
-        </div>
-
-        <div data-reveal class="w-full max-w-2xl mx-auto lg:mx-0 lg:w-auto">
-          <h2 class="case-accent t-eyebrow mb-2">
-            {t.solutionTitle}
-          </h2>
-          <p class="t-body text-copy/70 dark:text-dark-muted">
-            {t.solution}
-          </p>
-        </div>
-
-        {t.plus && t.plusTitle && (
-          <div data-reveal class="w-full max-w-2xl mx-auto lg:mx-0 lg:w-auto">
-            <h2 class="case-accent t-eyebrow mb-2">
-              {t.plusTitle}
-            </h2>
-            <p class="t-body text-copy/70 dark:text-dark-muted">
-              {t.plus}
-            </p>
-          </div>
-        )}
-
-        {project.liveUrl && t.viewSite && (
-          <a
-            href={project.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="case-accent inline-flex items-center gap-1.5 min-h-11 t-label underline underline-offset-4 decoration-1 hover:decoration-2 transition-all"
-          >
-            {t.viewSite}
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17L17 7M8 7h9v9" />
-            </svg>
-          </a>
-        )}
+        <p class="t-meta text-copy/70 dark:text-dark-muted">{project.year} · {project.stack.join(" · ")}</p>
       </div>
 
-      {project.mockup && (
-        <div data-reveal class="hidden lg:flex items-center justify-center py-8">
-          <div class="w-full max-w-[660px] flex flex-col gap-6">
-            <picture>
-              <source media="(max-width: 1023.98px)" srcset={BLANK} />
-              <Image
-                src={project.mockup}
-                alt={`${t.title} — mockups`}
-                widths={[660, 1000]}
-                sizes="660px"
-                loading="eager"
-                decoding="async"
-                class="w-full h-auto"
-              />
-            </picture>
-            {t.adminPanel && <AdminPanel t={t.adminPanel} />}
-          </div>
+      <h1 class="t-display font-medium text-copy dark:text-dark-copy text-balance mt-6">{t.title}</h1>
+      <p class="t-lead text-copy/70 dark:text-dark-muted text-pretty max-w-3xl mt-5 md:mt-6">{t.subtitle}</p>
+
+      {project.liveUrl && t.viewSite && (
+        <div class="mt-8 md:mt-10">
+          <Button href={project.liveUrl} external>{t.viewSite}</Button>
         </div>
       )}
-
     </div>
+  </header>
+
+  {deskImg && mob && (
+    <div class="sheet-brand relative z-[1]">
+      <Dither />
+      <div class="relative max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-24 md:pb-32">
+        <div class="mock card-lift mx-auto" data-tilt>
+          <picture>
+            <source media="(min-width: 1024px)" srcset={deskImg.srcSet.attribute} sizes={DESK_SIZES} width={desk!.width} height={desk!.height} />
+            <Image src={mob} alt={`${t.title} — mockups`} widths={[400, 700, 1000]} sizes="(min-width: 640px) 90vw, 100vw" loading="eager" class="w-full h-auto" />
+          </picture>
+        </div>
+      </div>
+    </div>
+  )}
+
+  <section class="sheet-paper relative z-[2] -mt-8 md:-mt-10 px-6 pt-20 md:pt-32 pb-24 md:pb-36">
+    <ol class="max-w-7xl mx-auto" role="list">
+      {steps.map((s, i) => (
+        <li class="step grid gap-4 md:grid-cols-12 md:gap-x-10 border-t line-hair pt-8 md:pt-10 pb-14 md:pb-20">
+          <p class="t-index text-accent-ink md:col-span-1" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
+          <h2 class="t-h3 font-medium text-copy dark:text-dark-copy md:col-span-4 text-balance">{s.title}</h2>
+          <div class="md:col-span-7">
+            <p class="t-body-lg text-copy/70 dark:text-dark-muted text-pretty">{s.body}</p>
+            {s.admin && <div class="mt-8"><AdminPanel t={s.admin} /></div>}
+          </div>
+        </li>
+      ))}
+    </ol>
   </section>
+
+  {(quote || next) && (
+    <section class="sheet relative z-[3] -mt-8 md:-mt-10 px-6 pt-20 md:pt-32 pb-28 md:pb-40">
+      <div class="max-w-7xl mx-auto">
+        {quote && (
+          <figure class="max-w-5xl">
+            <blockquote class="quote outfit t-h2 font-medium text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
+            <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-6">{quote.name} · {quote.role}</figcaption>
+          </figure>
+        )}
+
+        {next && (
+          <div class:list={["border-t line-hair pt-8 md:pt-10", { "mt-20 md:mt-28": quote }]}>
+            <h2 class="t-eyebrow text-accent-ink">{t.next}</h2>
+            <a href={`/${lang}/proyectos/${next.slug}/`} class="plink next-link mt-4 text-copy dark:text-dark-copy">
+              {next.image && (
+                <span class="logo flex-none">
+                  <Image src={next.image} alt="" widths={[96, 192]} sizes="5.5rem" class="logo-img" />
+                </span>
+              )}
+              <span class="plink-label outfit t-h1 font-medium">{next.title}</span>
+              <svg class="plink-arrow next-arrow" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
 </div>
 
 <style>
-  .case-bg {
-    opacity: 1;
+  /* Grilla de plano del hero de la home, más tenue: la portada sigue en la misma familia. */
+  .case-grid {
+    background-image:
+      linear-gradient(theme("colors.copy / 6%") 1px, transparent 1px),
+      linear-gradient(90deg, theme("colors.copy / 6%") 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 80% 30%, black 10%, transparent 70%);
   }
-  :global(.dark) .case-bg {
-    opacity: 0.38;
-  }
-
-  .case-veil {
-    background: color-mix(in srgb, var(--bg-hex) 58%, transparent);
-  }
-  :global(.dark) .case-veil {
-    background: color-mix(in srgb, var(--bg-hex) 86%, transparent);
-  }
-
-  .case-hero {
-    background:
-      radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--project-accent) 20%, transparent), transparent 55%),
-      radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--project-accent) 12%, transparent), transparent 50%),
-      var(--project-style),
-      var(--bg-hex);
+  :global(.dark) .case-grid {
+    background-image:
+      linear-gradient(theme("colors.dark.copy / 6%") 1px, transparent 1px),
+      linear-gradient(90deg, theme("colors.dark.copy / 6%") 1px, transparent 1px);
   }
 
-  .case-accent {
-    color: var(--project-accent);
+  /* Logo del cliente sobre base blanca fija (hay logos oscuros), como en el Portfolio. */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    height: 2.75rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: theme("borderRadius.md");
+    background-color: theme("colors.white");
+    box-shadow: theme("boxShadow.md");
   }
-  .case-accent.case-badge {
-    border-color: color-mix(in srgb, var(--project-accent) 35%, transparent);
+  .logo-img {
+    width: auto;
+    height: 100%;
+    max-width: 5.5rem;
+    object-fit: contain;
   }
 
-  :global(.dark) .case-hero {
-    background:
-      radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--project-accent) 14%, transparent), transparent 55%),
-      radial-gradient(circle at 80% 70%, color-mix(in srgb, var(--project-accent) 8%, transparent), transparent 50%),
-      linear-gradient(rgba(22, 20, 18, 0.66), rgba(22, 20, 18, 0.66)),
-      var(--project-style),
-      var(--bg-hex);
+  /* El mockup es casi cuadrado: el alto manda (entra en la pantalla) y la tarjeta toma su ancho. */
+  .mock {
+    width: fit-content;
+    border-radius: theme("borderRadius.lg");
+    overflow: hidden;
+    padding: clamp(0.75rem, 3vw, 2rem); /* los mockups traen su propio margen transparente */
+  }
+  .mock :global(img) {
+    max-height: min(78svh, 56rem);
+    width: auto;
+    max-width: 100%;
+  }
+  .outfit {
+    font-family: "Outfit", system-ui, sans-serif; /* como los títulos (no son h*) */
   }
 
-  :global(.dark) .case-accent {
-    color: color-mix(in srgb, var(--project-accent) 60%, white);
+  .quote {
+    text-indent: -0.4em; /* comilla colgada */
   }
-  :global(.dark) .case-accent.case-badge {
-    border-color: color-mix(in srgb, var(--project-accent) 50%, white);
+
+  /* Links con flecha en píxeles (mismo comportamiento que los del Portfolio). */
+  .plink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+  }
+  .plink-arrow {
+    flex: none;
+    fill: currentColor;
+  }
+  .plink-label {
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.3s ease;
+  }
+  .next-link {
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .next-arrow {
+    width: auto;
+    height: 1.125rem;
+  }
+  @media (min-width: 768px) {
+    .next-arrow {
+      height: 1.5rem;
+    }
+  }
+  @media (hover: hover) {
+    .plink:hover .plink-label {
+      text-decoration-color: currentColor;
+    }
+    .plink:hover .plink-arrow {
+      animation: cs-nudge 0.5s steps(1, end) infinite;
+    }
+  }
+  @media (hover: hover) {
+    .plink:hover .back-arrow {
+      animation-name: cs-nudge-back;
+    }
+  }
+  @keyframes cs-nudge-back {
+    50% {
+      translate: -3px 0;
+    }
+  }
+  @keyframes cs-nudge {
+    50% {
+      translate: 3px 0;
+    }
   }
 </style>

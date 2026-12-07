@@ -14,7 +14,8 @@ export default defineConfig({
     sitemap({
       // La raíz `/` es solo un redirect 308 hacia /es/: excluirla evita el
       // conflicto hreflang (dos URLs reclamando es-ES).
-      filter: (page) => page !== "https://julianrecarte.dev/",
+      // /v2/ es la home experimental (noindex) hasta que reemplace a la actual.
+      filter: (page) => page !== "https://julianrecarte.dev/" && !page.includes("/v2/"),
       i18n: {
         defaultLocale: "es",
         locales: {

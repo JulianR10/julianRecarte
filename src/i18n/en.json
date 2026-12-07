@@ -166,6 +166,7 @@
   },
   "caseStudies": {
     "backLabel": "Back to projects",
+    "next": "Next project",
     "triba": {
       "title": "Triba",
       "description": "Development of a complete digital magazine: subscription system, automated newsletter, editions catalog, and a contributor program with application form. Editorial design with smooth navigation and comfortable reading on any device.",
@@ -228,5 +229,41 @@
     "description": "Julián Recarte, FullStack web developer. I design and build custom landing pages, catalogs and ecommerce sites with Astro, Tailwind and Supabase.",
     "jobTitle": "FullStack Web Developer",
     "bio": "Julián Recarte is a FullStack web developer. He designs and builds custom websites and web apps —landing pages, catalogs and ecommerce— with Astro, Tailwind CSS and Supabase. He works in Spanish, English and Italian, remotely for clients worldwide."
+  },
+  "v2": {
+    "promise": {
+      "prefix": "I build",
+      "words": [
+        "websites",
+        "landing pages",
+        "custom web apps",
+        "platforms"
+      ],
+      "tail": "that load fast and help people get in touch."
+    },
+    "eyebrow": "FullStack web developer",
+    "scroll": "Scroll",
+    "projects": {
+      "title": "Sites already at work",
+      "nextTitle": "Is the next one yours?",
+      "nextBody": "Tell me what you have in mind and we will work out how to bring it to the web.",
+      "nextCta": "Tell me your idea",
+      "pick": "Show"
+    },
+    "closing": {
+      "word": "Let's talk"
+    },
+    "soluciones": {
+      "ask": "Ask about it",
+      "interest": "I'm interested in:"
+    },
+    "about": {
+      "cta": "More about me",
+      "hi": "I'm Julián.",
+      "lead": "I see every project through from start to finish: from the first conversation until your site is live and working.",
+      "body": "I work 100% remotely with businesses and brands from different countries, in Spanish, English and Italian. You talk directly to me, with no middlemen: I keep you posted at every stage and reply quickly.",
+      "photoAlt": "Julián working at a desk",
+      "principlesLabel": "What you can expect"
+    }
   }
 }

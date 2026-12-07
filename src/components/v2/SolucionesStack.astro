@@ -1,0 +1,157 @@
+---
+import Button from "@components/Button.astro";
+import { waLink } from "@data/contact";
+
+interface Item {
+  title: string;
+  price: string;
+  description: string;
+}
+
+interface Props {
+  t: {
+    title: string;
+    highlight: string;
+    cta: string;
+    hint: string;
+    hintHighlight: string;
+    from: string;
+    currencyNote: string;
+    items: Item[];
+  };
+  ask: string;
+  interest: string;
+  waMessage: string;
+}
+
+const { t, ask, interest, waMessage } = Astro.props;
+const total = String(t.items.length).padStart(2, "0");
+
+// Mini wireframes: crecen con el plan.
+const r = (x: number, y: number, w: number, h: number, rx = 4) => ({ x, y, w, h, rx });
+const pages = [
+  [r(60, 20, 120, 160, 6)],
+  [r(28, 34, 104, 140, 6), r(68, 26, 104, 140, 6), r(108, 18, 104, 140, 6)],
+  [r(36, 20, 120, 150, 6)],
+  [r(20, 22, 70, 70, 6), r(100, 22, 70, 70, 6), r(20, 102, 70, 70, 6), r(100, 102, 70, 70, 6)],
+];
+---
+
+<!-- Primera sección de la hoja clara (beats en v2-stages.ts › stack): cada plan se apila sobre el anterior. -->
+<section id="soluciones" data-v2-stack class="px-6 pt-28 md:pt-40 pb-16 md:pb-24" aria-labelledby="v2-solu-title">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] gap-6 md:gap-16 md:items-end mb-12 md:mb-16">
+      <h2 id="v2-solu-title" class="t-display font-medium text-copy dark:text-dark-copy text-balance">
+        {t.title} <span class="text-accent-deep">{t.highlight}</span>
+      </h2>
+      <p class="t-body-lg text-copy/70 dark:text-dark-muted">
+        {t.hint}<span class="text-copy dark:text-dark-copy">{t.hintHighlight}</span>
+      </p>
+    </div>
+
+    <ol class="stack">
+      {t.items.map((item, i) => (
+        <li data-s-card class="stack-item" style={`--i: ${i}`}>
+          <article class="card relative overflow-hidden rounded-lg bg-white dark:bg-dark-card border line-hair shadow-card">
+            <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-8 md:gap-12 p-6 md:p-12 h-full">
+              <div class="flex flex-col">
+                <p class="t-index text-copy/70 dark:text-dark-muted" aria-hidden="true">0{i + 1} / {total}</p>
+                <h3 class="t-h3 font-bold text-accent-deep mt-4 md:mt-6">{item.title}</h3>
+                <p class="t-body-lg text-copy/70 dark:text-dark-muted mt-4 max-w-md">{item.description}</p>
+                <div class="mt-auto pt-8 flex flex-wrap items-end justify-between gap-4">
+                  <p>
+                    <span class="block t-label text-copy/70 dark:text-dark-muted">{t.from}</span>
+                    <span class="block t-h2 font-medium text-copy dark:text-dark-copy whitespace-nowrap">{item.price}</span>
+                  </p>
+                  <Button href={waLink(`${waMessage} ${interest} ${item.title}.`)} variant="accent" external>{ask}</Button>
+                </div>
+              </div>
+              <div class="hidden md:flex items-center justify-center rounded-lg bg-copy/[0.04] dark:bg-white/[0.04]" aria-hidden="true">
+                <svg viewBox="0 0 240 200" class="w-3/4 max-w-[18rem] overflow-visible">
+                  {pages[i % pages.length].map((b, k) => (
+                    <g>
+                      <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.rx} class="pg" />
+                      <rect x={b.x + 10} y={b.y + 12} width={b.w * 0.45} height="6" rx="3" class="pg-line" />
+                      {b.h > 100 && <rect x={b.x + 10} y={b.y + 28} width={b.w - 20} height={b.h * 0.32} rx="4" class:list={["pg-block", { "pg-hot": k === pages[i % pages.length].length - 1 }]} />}
+                      {b.h <= 100 && <rect x={b.x + 10} y={b.y + 26} width={b.w - 20} height={b.h - 40} rx="4" class:list={["pg-block", { "pg-hot": k === 0 }]} />}
+                    </g>
+                  ))}
+                  {/* Web a medida: cuentas de usuario y pagos, con símbolos que reconoce cualquiera
+                      (antes era una base de datos, que solo entiende quien programa). */}
+                  {i === 2 && (
+                    <g class="extra">
+                      <circle cx="190" cy="56" r="26" />
+                      <circle cx="190" cy="50" r="8" class="extra-ink" />
+                      <path d="M177 75a13 12 0 0 1 26 0z" class="extra-ink" />
+                      <rect x="144" y="106" width="82" height="54" rx="7" />
+                      <rect x="144" y="118" width="82" height="10" class="extra-ink" />
+                      <rect x="154" y="138" width="16" height="12" rx="2" />
+                    </g>
+                  )}
+                </svg>
+              </div>
+            </div>
+            <div data-s-dim class="absolute inset-0 bg-copy opacity-0 pointer-events-none" aria-hidden="true"></div>
+          </article>
+        </li>
+      ))}
+    </ol>
+
+    <div class="mt-10 md:mt-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <p class="t-meta text-copy/70 dark:text-dark-muted max-w-xl">{t.currencyNote}</p>
+      <Button href="#contacto" class="self-start md:self-auto">{t.cta}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack-item {
+    position: sticky;
+    top: calc(var(--navbar-h) + 1.25rem + var(--i) * 0.85rem);
+  }
+  .stack-item + .stack-item {
+    margin-top: 14svh;
+  }
+  .card {
+    min-height: min(30rem, 66svh);
+    transform-origin: 50% 0;
+    will-change: transform;
+  }
+  .card > .grid {
+    min-height: inherit;
+  }
+  .pg {
+    fill: theme("colors.white");
+    stroke: theme("colors.copy / 18%");
+    stroke-width: 1.5;
+  }
+  .pg-line {
+    fill: theme("colors.copy / 15%");
+  }
+  .pg-block {
+    fill: theme("colors.copy / 7%");
+  }
+  .pg-hot {
+    fill: theme("colors.accent.orange");
+  }
+  .extra {
+    fill: theme("colors.white");
+    stroke: theme("colors.accent.orange");
+    stroke-width: 2;
+  }
+  .extra .extra-ink {
+    fill: theme("colors.accent.orange");
+    stroke: none;
+  }
+  :global(.dark) .pg,
+  :global(.dark) .extra {
+    fill: theme("colors.dark.card");
+  }
+  :global(.dark) .pg {
+    stroke: theme("colors.dark.muted / 35%");
+  }
+  :global(.dark) .pg-line,
+  :global(.dark) .pg-block:not(.pg-hot) {
+    fill: theme("colors.dark.muted / 20%");
+  }
+</style>
