@@ -4,6 +4,11 @@
       "source": "/",
       "destination": "/es/",
       "permanent": true
+    },
+    {
+      "source": "/:lang(es|en|it)/sobre-mi/:rest*",
+      "destination": "/:lang/#sobre",
+      "permanent": true
     }
   ],
   "headers": [

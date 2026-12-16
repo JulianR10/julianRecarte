@@ -1,0 +1,79 @@
+---
+// Mini wireframe de un plan: las páginas crecen con el plan (Landing → Plataforma). Lo usan las
+// tarjetas de Soluciones y el resultado del recomendador ("esto es lo de arriba, elegido para vos").
+interface Props {
+  /** Índice del plan en `soluciones.items`. */
+  i: number;
+  class?: string;
+}
+
+const { i, class: className } = Astro.props;
+const r = (x: number, y: number, w: number, h: number, rx = 4) => ({ x, y, w, h, rx });
+const pages = [
+  [r(60, 20, 120, 160, 6)],
+  [r(28, 34, 104, 140, 6), r(68, 26, 104, 140, 6), r(108, 18, 104, 140, 6)],
+  [r(36, 20, 120, 150, 6)],
+  [r(20, 22, 70, 70, 6), r(100, 22, 70, 70, 6), r(20, 102, 70, 70, 6), r(100, 102, 70, 70, 6)],
+];
+const set = pages[i % pages.length];
+---
+
+<svg viewBox="0 0 240 200" class:list={["overflow-visible", className]} aria-hidden="true">
+  {set.map((b, k) => (
+    <g>
+      <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.rx} class="pg" />
+      <rect x={b.x + 10} y={b.y + 12} width={b.w * 0.45} height="6" rx="3" class="pg-line" />
+      {b.h > 100 && <rect x={b.x + 10} y={b.y + 28} width={b.w - 20} height={b.h * 0.32} rx="4" class:list={["pg-block", { "pg-hot": k === set.length - 1 }]} />}
+      {b.h <= 100 && <rect x={b.x + 10} y={b.y + 26} width={b.w - 20} height={b.h - 40} rx="4" class:list={["pg-block", { "pg-hot": k === 0 }]} />}
+    </g>
+  ))}
+  {/* Web a medida: cuentas de usuario y pagos, con símbolos que reconoce cualquiera
+      (antes era una base de datos, que solo entiende quien programa). */}
+  {i === 2 && (
+    <g class="extra">
+      <circle cx="190" cy="56" r="26" />
+      <circle cx="190" cy="50" r="8" class="extra-ink" />
+      <path d="M177 75a13 12 0 0 1 26 0z" class="extra-ink" />
+      <rect x="144" y="106" width="82" height="54" rx="7" />
+      <rect x="144" y="118" width="82" height="10" class="extra-ink" />
+      <rect x="154" y="138" width="16" height="12" rx="2" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .pg {
+    fill: theme("colors.white");
+    stroke: theme("colors.copy / 18%");
+    stroke-width: 1.5;
+  }
+  .pg-line {
+    fill: theme("colors.copy / 15%");
+  }
+  .pg-block {
+    fill: theme("colors.copy / 7%");
+  }
+  .pg-hot {
+    fill: theme("colors.accent.orange");
+  }
+  .extra {
+    fill: theme("colors.white");
+    stroke: theme("colors.accent.orange");
+    stroke-width: 2;
+  }
+  .extra .extra-ink {
+    fill: theme("colors.accent.orange");
+    stroke: none;
+  }
+  :global(.dark) .pg,
+  :global(.dark) .extra {
+    fill: theme("colors.dark.card");
+  }
+  :global(.dark) .pg {
+    stroke: theme("colors.dark.muted / 35%");
+  }
+  :global(.dark) .pg-line,
+  :global(.dark) .pg-block:not(.pg-hot) {
+    fill: theme("colors.dark.muted / 20%");
+  }
+</style>

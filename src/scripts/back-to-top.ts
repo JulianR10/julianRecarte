@@ -1,13 +1,46 @@
 import gsap from "gsap";
 import { defineComponent } from "@scripts/component";
 import { onScroll } from "@scripts/scroll-source";
-import { scrollToTop } from "@scripts/lenis-adapter";
+import { scrollToY } from "@scripts/lenis-adapter";
 
 const THRESHOLD = 400;
 const SHOW_CLASSES = ["translate-y-0", "opacity-100"];
 const HIDE_CLASSES = ["translate-y-20", "opacity-0", "pointer-events-none"];
-const BURST_COLORS = ["#FF5C2B", "#5B1FFF", "#FF7A4F", "#8A5CFF"];
-const BURST_COUNT = 24;
+
+// "Volver arriba" como un viaje: la página toma impulso (baja un poco), sale disparada hacia
+// arriba y frena al llegar. A toda velocidad, como en un juego de carreras: desenfoque que crece
+// hacia los bordes, rayos que titilan hacia el centro y estelas (.warp*, globals.css).
+const WINDUP_PX = 70;
+const WINDUP_S = 0.28;
+const FLIGHT_S = 1.45;
+const STREAKS = 44;
+
+const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t);
+// Arranca fuerte y frena al final: casi todo el recorrido pasa en el medio, cuando el efecto está a full.
+const easeInOutQuart = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
+
+const make = (className: string, parent: HTMLElement = document.body) => {
+  const el = document.createElement("div");
+  el.className = className;
+  return parent.appendChild(el);
+};
+
+/**
+ * Capas del efecto, todas hermanas en el body: un backdrop-filter dentro de un padre con opacidad
+ * solo desenfocaría lo de adentro del padre (backdrop root), así que cada capa anima su propia opacidad.
+ */
+function warpLayers(): HTMLElement[] {
+  const fx = make("warp");
+  fx.setAttribute("aria-hidden", "true");
+  make("warp-rays", fx);
+  for (let i = 0; i < STREAKS; i++) {
+    const s = make(i % 3 === 0 ? "warp-streak is-accent" : "warp-streak", fx);
+    // Más estelas hacia los bordes: el centro queda limpio, como mirando hacia adelante.
+    const x = 50 + Math.sign(Math.random() - 0.5) * (12 + Math.random() ** 0.6 * 40);
+    s.style.cssText = `--x:${x}%;--h:${25 + Math.random() * 45}vh;--w:${1 + Math.random() * 2.5}px;--d:${0.16 + Math.random() * 0.22}s;--delay:${-Math.random()}s`;
+  }
+  return [make("warp-blur is-soft"), make("warp-blur"), fx];
+}
 
 export const backToTop = defineComponent("back-to-top", () => {
   const btn = document.getElementById("btn-top");
@@ -37,64 +70,46 @@ export const backToTop = defineComponent("back-to-top", () => {
     arrow.style.transform = "scaleY(1)";
   };
 
-  const burst = (): void => {
-    const rect = btn.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
+  let flying = false;
+  let tl: gsap.core.Timeline | null = null;
+  let layers: HTMLElement[] = [];
 
-    for (let i = 0; i < BURST_COUNT; i++) {
-      const dot = document.createElement("span");
-      const angle = (Math.PI * 2 * i) / BURST_COUNT;
-      const dist = 60 + Math.random() * 80;
-      const size = 3 + Math.random() * 5;
-      const dx = Math.cos(angle) * dist;
-      const dy = Math.sin(angle) * dist;
-      dot.style.cssText = `
-        position: fixed; left: ${cx}px; top: ${cy}px; z-index: 9999;
-        width: ${size}px; height: ${size}px; border-radius: 50%;
-        background: ${BURST_COLORS[i % BURST_COLORS.length]};
-        pointer-events: none;
-        transition: all 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        opacity: 1;
-      `;
-      document.body.appendChild(dot);
-      requestAnimationFrame(() => {
-        dot.style.transform = `translate(${dx}px, ${dy}px) scale(0.3)`;
-        dot.style.opacity = "0";
-      });
-      setTimeout(() => dot.remove(), 800);
-    }
-  };
-
-  const flyToTop = (): void => {
-    gsap.to(btn, {
-      y: -100,
-      scale: 0.6,
-      opacity: 0,
-      duration: 0.3,
-      ease: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-    });
-    setTimeout(() => scrollToTop(), 150);
-    setTimeout(() => {
-      gsap.to(btn, {
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        duration: 0.5,
-        ease: "cubic-bezier(0.34, 1.56, 0.64, 1)",
-        onComplete: () => {
-          gsap.set(btn, { clearProps: "transform,opacity" });
-          arrow.style.transition = "";
-          arrow.style.transform = "";
-          setVisible(currentY > THRESHOLD);
-        },
-      });
-    }, 700);
+  const land = (): void => {
+    tl?.kill();
+    layers.forEach((el) => el.remove());
+    layers = [];
+    tl = null;
+    gsap.set(btn, { clearProps: "transform,opacity" });
+    arrow.style.transition = "";
+    arrow.style.transform = "";
+    flying = false;
+    setVisible(currentY > THRESHOLD);
   };
 
   const onClick = (): void => {
-    burst();
-    flyToTop();
+    if (flying) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return scrollToY(0, { duration: 0, easing: (t) => t });
+    }
+    flying = true;
+    const fx = (layers = warpLayers());
+
+    tl = gsap
+      .timeline()
+      // Impulso: el botón se agacha mientras la página baja un poco.
+      .to(btn, { scaleY: 0.72, scaleX: 1.12, y: 6, duration: WINDUP_S, ease: "power2.out" }, 0)
+      .add(() =>
+        scrollToY(currentY + WINDUP_PX, {
+          duration: WINDUP_S,
+          easing: easeOutQuad,
+          onComplete: () => scrollToY(0, { duration: FLIGHT_S, easing: easeInOutQuart }),
+        }), 0)
+      // Despegue: el botón sale disparado y la estela sube con la velocidad.
+      .to(btn, { scaleY: 1.25, scaleX: 0.8, y: -140, opacity: 0, duration: 0.35, ease: "power3.in" }, WINDUP_S)
+      .to(fx, { opacity: 1, duration: FLIGHT_S * 0.4, ease: "power2.in" }, WINDUP_S)
+      .to(fx, { opacity: 0, duration: FLIGHT_S * 0.35, ease: "power2.out" }, WINDUP_S + FLIGHT_S * 0.6)
+      // Aterriza por la línea de tiempo (mismo reloj que Lenis): si un toque corta el scroll, igual se limpia.
+      .add(land, WINDUP_S + FLIGHT_S + 0.05);
   };
 
   btn.addEventListener("mouseenter", onEnter);
@@ -103,6 +118,7 @@ export const backToTop = defineComponent("back-to-top", () => {
 
   return () => {
     scrollCleanup();
+    if (flying) land();
     btn.removeEventListener("mouseenter", onEnter);
     btn.removeEventListener("mouseleave", onLeave);
     btn.removeEventListener("click", onClick);

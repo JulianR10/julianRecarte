@@ -87,14 +87,7 @@
         "company": "Triba"
       },
       {
-        "quote": "Siamo molto soddisfatti del lavoro di Julián. Si sente già la qualità e la cura che sta mettendo nel nostro sito, e non vediamo l'ora di vederlo online. Siamo in ottime mani.",
-        "initials": "FP",
-        "name": "Federico Pleitavino",
-        "role": "Titolare",
-        "company": "SP Estampados"
-      },
-      {
-        "quote": "Julián sta dando vita al nostro sito con un tono giusto e professionale, che riflette la nostra serietà e il nostro rispetto. Siamo felici dei progressi e non vediamo l'ora che il progetto vada online.",
+        "quote": "Julián ha dato vita al nostro sito con un tono giusto e professionale, che riflette la nostra serietà e il nostro rispetto. Siamo felici del risultato.",
         "initials": "GP",
         "name": "Gianluca Petrungaro",
         "role": "Titolare",
@@ -112,57 +105,28 @@
   "contact": {
     "title": "Lavoriamo",
     "highlight": "insieme",
-    "description": "Hai un progetto in mente? Sono aperto a nuove opportunità e collaborazioni. Parliamone.",
+    "description": "Raccontami di cosa ha bisogno la tua attività e ti rispondo con una proposta e un preventivo, senza impegno.",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "Email",
     "emailSubject": "Richiesta su un progetto web"
   },
   "about": {
-    "label": "Sviluppatore Web FullStack",
-    "title": "Chi",
-    "highlight": "sono",
-    "introLead": "Realizzo siti web belli da vedere, veloci da caricare e che aiutano i clienti a contattarti.",
-    "intro": "Sono Julián Recarte, sviluppatore web FullStack. Lavoro con aziende e brand che hanno bisogno di una landing, di un sito, di una web app su misura o di una piattaforma più grande. Mi assicuro che carichi veloce, che si capisca al primo sguardo e che sia facile da trovare, sia per le persone sia per i motori di ricerca e gli strumenti di IA.",
-    "ctaPrimary": "Parliamo del tuo progetto",
-    "ctaSecondary": "Vedi i progetti",
-    "metaDescription": "Julián Recarte, sviluppatore web FullStack. Landing, siti web, web app su misura e piattaforme. 100% da remoto, in spagnolo, inglese e italiano.",
     "teaserTitle": "Dietro",
     "teaserHighlight": "ogni progetto",
     "teaserText": "Sono uno sviluppatore web FullStack e lavoro 100% da remoto con clienti di tutto il mondo, in spagnolo, inglese e italiano. Mi piace che ogni sito sia veloce, curato e davvero utile a chi lo usa.",
     "cta": "Scopri di più su di me",
-    "factsTitle": "In",
-    "factsHighlight": "sintesi",
     "facts": [
       { "label": "Ruolo", "value": "Sviluppatore web FullStack (frontend e backend)", "icon": "code" },
       { "label": "Lingue", "value": "Spagnolo · Inglese · Italiano", "stat": "3", "icon": "globe" },
       { "label": "Modalità", "value": "Da remoto, con clienti in tutto il mondo", "stat": "100", "suffix": "%", "icon": "remote" },
       { "label": "Servizi", "value": "Landing · Siti web · Web su misura · Piattaforme", "icon": "layers" }
     ],
-    "stack": ["Astro", "Tailwind CSS", "GSAP", "Supabase", "Node.js", "TypeScript"],
-    "faqTitle": "Le domande",
-    "faqHighlight": "più frequenti",
-    "faq": [
-      { "q": "Quali servizi offri?", "a": "Realizzo landing, siti web, web su misura con backend (account utente, pannelli, pagamenti) e piattaforme più grandi. I prezzi di partenza sono nella sezione Soluzioni della home." },
-      { "q": "Lavori da remoto?", "a": "Sì, 100% da remoto. Lavoro con clienti di vari paesi, in spagnolo, inglese e italiano." },
-      { "q": "Quanto tempo richiede un progetto?", "a": "Una landing è di solito pronta in 1-2 settimane. Un sito con catalogo o ecommerce richiede 3-6 settimane, in base a portata e contenuti." },
-      { "q": "Quali tecnologie usi?", "a": "Soprattutto Astro, Tailwind CSS, GSAP, Supabase, Node.js e TypeScript. Ma la tecnologia la scelgo in base a ciò che serve a ogni progetto." },
-      { "q": "Posso modificare il sito da solo?", "a": "Sì. Se il progetto lo richiede, creo un pannello di amministrazione per modificare contenuti, prodotti o ordini senza dipendere da nessuno." },
-      { "q": "Come iniziamo?", "a": "Scrivimi su WhatsApp o via email raccontandomi la tua idea. Facciamo due chiacchiere per capire di cosa hai bisogno, ti mando una proposta con preventivo e partiamo." }
-    ],
-    "principlesTitle": "Ciò che",
-    "principlesHighlight": "conta per me",
     "principles": [
       { "title": "Che carichi veloce", "text": "Ogni sito è pensato per funzionare bene su qualsiasi telefono e con qualsiasi connessione. La velocità non è un extra: è ciò che fa restare le persone e ti fa posizionare meglio su Google." },
       { "title": "Cura dei dettagli", "text": "Tipografia, spaziature, animazioni e accessibilità: curo ogni aspetto. Un sito curato trasmette la stessa fiducia che vuoi trasmettere con il tuo brand." },
       { "title": "Contatto diretto", "text": "Parli con me, senza intermediari. Ti aggiorno su ogni fase, in spagnolo, inglese o italiano, e rispondo in fretta." }
-    ],
-    "closingTitle": "Hai un progetto",
-    "closingHighlight": "in mente?",
-    "closingText": "Raccontami la tua idea e ti rispondo con una proposta e un preventivo. Senza impegno.",
-    "closingWhatsapp": "Scrivimi su WhatsApp",
-    "closingEmail": "Invia un'email",
-    "backHome": "Torna alla home"
+    ]
   },
   "caseStudies": {
     "backLabel": "Torna ai progetti",
@@ -180,11 +144,6 @@
       "adminPanel": {
         "badges": ["Pannello admin", "Pannello abbonati", "Multilingue", "Autogestione totale", "Abbonamento multivaluta"]
       }
-    },
-    "sp-soluciones-textiles": {
-      "title": "SP Soluciones Textiles",
-      "description": "Landing page per un'impresa tessile con catalogo servizi, galleria lavori e connessione diretta a WhatsApp. Design pulito con identità di marca.",
-      "subtitle": "Landing page con catalogo servizi e connessione diretta a WhatsApp."
     },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
@@ -216,9 +175,7 @@
     }
   },
   "footer": {
-    "copyright": "© {year}",
-    "about": "Chi sono",
-    "loadTime": "Questa pagina si è caricata in {t} sul tuo dispositivo."
+    "copyright": "© {year}"
   },
   "layout": {
     "skipLink": "Vai al contenuto principale",
@@ -237,19 +194,38 @@
       "words": [
         "siti web",
         "landing page",
-        "web app su misura",
         "piattaforme"
       ],
-      "tail": "veloci che aiutano i clienti a contattarti."
+      "tails": [
+        "che ti fanno trovare e scegliere.",
+        "che trasformano le visite in richieste.",
+        "che organizzano il tuo lavoro."
+      ]
     },
-    "eyebrow": "Sviluppatore web FullStack",
+    "eyebrow": "Sviluppatore web",
+    "faq": {
+      "title": "Le domande",
+      "highlight": "più frequenti",
+      "items": [
+        { "q": "Quanto tempo richiede un progetto?", "a": "Una landing è di solito pronta in 1-2 settimane. Un sito con catalogo o ecommerce richiede 3-6 settimane, in base a portata e contenuti." },
+        { "q": "Posso modificare il sito da solo?", "a": "Sì. Se il progetto lo richiede, creo un pannello di amministrazione per modificare contenuti, prodotti o ordini senza dipendere da nessuno." },
+        { "q": "Lavori da remoto?", "a": "Sì, 100% da remoto. Lavoro con clienti di vari paesi, in spagnolo, inglese e italiano." },
+        { "q": "Come iniziamo?", "a": "Scrivimi su WhatsApp o via email raccontandomi la tua idea. Facciamo due chiacchiere per capire di cosa hai bisogno, ti mando una proposta con preventivo e partiamo." }
+      ]
+    },
+    "invite": {
+      "eyebrow": "Tocca a te",
+      "title": "La tua attività, dentro e fuori.",
+      "highlight": "La risolviamo sul web.",
+      "cta": "Iniziamo il tuo progetto"
+    },
     "scroll": "Scorri",
     "projects": {
-      "title": "Siti già al lavoro",
+      "title": "Siti già",
+      "highlight": "al lavoro",
       "nextTitle": "Il prossimo è il tuo?",
       "nextBody": "Raccontami cosa hai in mente e vediamo come portarlo sul web.",
-      "nextCta": "Raccontami la tua idea",
-      "pick": "Mostra"
+      "nextCta": "Raccontami la tua idea"
     },
     "closing": {
       "word": "Parliamone"
@@ -274,11 +250,8 @@
       }
     },
     "about": {
-      "cta": "Scopri di più su di me",
       "hi": "Sono Julián.",
       "lead": "Seguo ogni progetto dall'inizio alla fine: dalla prima chiacchierata fino a quando il tuo sito è online e funziona.",
-      "body": "Lavoro al 100% da remoto con aziende e brand di diversi paesi, in spagnolo, inglese e italiano. Parli direttamente con me, senza intermediari: ti aggiorno su ogni fase e rispondo in fretta.",
-      "photoAlt": "Julián al lavoro alla scrivania",
       "principlesLabel": "Cosa puoi aspettarti"
     }
   }

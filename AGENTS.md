@@ -8,10 +8,10 @@ Este archivo tiene **lo que hay que saber siempre**. El detalle está en `docs/`
 |---|---|
 | [docs/manual-de-marca.md](docs/manual-de-marca.md) | Identidad para humanos: esencia, voz, logo, color, tipografía, sí/no |
 | [docs/marca.md](docs/marca.md) | Paleta, contraste, `Button`, líneas/sombras/radios, roles tipográficos, carga de fuentes |
-| [docs/paginas.md](docs/paginas.md) | Anatomía y decisiones de Soluciones, `/sobre-mi`, SectionFade y case studies |
+| [docs/paginas.md](docs/paginas.md) | Anatomía y decisiones de Soluciones, SectionFade y case studies (`/sobre-mi` se eliminó) |
 | [docs/seo.md](docs/seo.md) | `llms.txt`, robots, JSON-LD, CSP, headers, GA4 y links de contacto |
 | [docs/pendientes.md](docs/pendientes.md) | Lo que queda de la revisión general: SEO de los case studies |
-| [docs/v2.md](docs/v2.md) | Home v2 experimental (`/[lang]/v2/`, rama `experimento/scroll-redesign`): recorrido, escenas, decisiones y pendientes |
+| [docs/v2.md](docs/v2.md) | Home v2 experimental (`/[lang]/v2/`, rama `experimento2`): recorrido, escenas, decisiones y pendientes (empezar por "Para retomar") |
 
 ## Comandos
 
@@ -33,13 +33,13 @@ src/
 ├── styles/       # globals.css (tokens, roles tipográficos, líneas)
 ├── assets/       # Imágenes (astro:assets)
 ├── layouts/      # Layout.astro (head, SEO, slots, scripts)
-├── pages/        # index.astro (redirect) · 404.astro · [lang]/index · [lang]/sobre-mi · [lang]/proyectos/[slug]
+├── pages/        # index.astro (redirect) · 404.astro · [lang]/index · [lang]/proyectos/[slug]
 └── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home, hoy /v2) · pixel-steps.ts (versiones pixeladas, al compilar)
 ```
 
 Alias: `@components/`, `@scripts/`, `@i18n/`, `@assets/`, `@layouts/`, `@styles/`, `@data/` → `src/<carpeta>/`.
 
-**Home** (`[lang]/index.astro`): `Layout` con slot `nav` (Nav), slot `hero` (Hero + SectionFade) y, por defecto, Waves, Soluciones, Projects, AboutTeaser, Testimonials, Contact y Footer. `/sobre-mi` y los case studies usan el mismo `Layout`.
+**Home** (`[lang]/index.astro`): `Layout` con slot `nav` (Nav), slot `hero` (Hero + SectionFade) y, por defecto, Waves, Soluciones, Projects, AboutTeaser, Testimonials, Contact y Footer. Los case studies usan el mismo `Layout`. `/sobre-mi` ya no existe: `vercel.json` la redirige a `/:lang/#sobre`.
 
 ## Convenciones
 
@@ -68,19 +68,19 @@ La API entre el HTML y el JS.
 |---|---|---|
 | `[data-reveal]` / `[data-reveal-stagger]` | reveal-observer.ts | Fade-in al entrar en viewport (stagger: cada hijo). Usarlo con criterio: si todo entra con fundido, nada se destaca |
 | `[data-reveal-heading]` | cine-text.ts | Reveal por letra, agrupado por palabra |
-| `[data-project-card]` / `[data-tilt]` + `[data-card-shine]` | card-tilt.ts | Tilt 3D y brillo con el mouse (cards de proyectos; en la v2, los mockups del Portfolio y del case study) |
+| `[data-project-card]` / `[data-tilt]` + `[data-card-shine]` | card-tilt.ts | Tilt 3D y brillo con el mouse (cards de proyectos; en la v2, el mockup del case study) |
 | `[data-hero-text]` / `[data-hero-image]` | hero-scroll.ts | Salida del hero de la home al scrollear |
 | `[data-zap-clone]` | hero-zap.ts | Glitch aleatorio en el rótulo del hero |
 | `[data-wave]` | waves.ts | Morph de las olas + parallax |
 | `[data-magnetic]` | magnetic.ts | Botón magnético (lo aplica `Button` por defecto) |
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
-| `[data-count-to]` | about-intro.ts | Contadores de /sobre-mi (0 → N al entrar) |
-| `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` / `[data-vt-back]` | view-morph.ts | La tarjeta del Portfolio v2 se transforma en el mockup del case study y vuelve (View Transitions) |
+| `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` / `[data-vt-back]` | view-morph.ts | El logo del Portfolio v2 se transforma en el mockup del case study y vuelve (View Transitions) |
+| `[data-reel]` / `[data-decode]` | v2-stages.ts (escena `reel`, en todo el body) + decode.ts | Entradas de marca de la v2: `.is-in` al entrar; el CSS anima por tiempo (imágenes `.focus-in`, paneles del Portfolio) y se rearma si sale por abajo. Con `data-decode`, el texto se descifra como la promesa del hero (`="num"`: signos numéricos). Vocabulario en `globals.css` › Movimiento de marca |
+| `[data-v2-screens]` / `[data-screen-work]` + `[data-screen]` | screens.ts (escena de v2-stages) | Portfolio v2: la pantalla de cada obra pasa del logo al sitio real por cuadros y lo recorre (cada una al llegar al centro de la pantalla). Capturas en `src/assets/images/screens/<slug>.webp` |
+| `[data-shape]` + `[data-shape-path]` / `[data-shape-body]` | work-shape.ts (escena de v2-stages) | Portfolio v2: cada obra es una sola forma (pantalla + ficha más ancha o más alta, con curvas cóncavas en la unión), dibujada como `<path>` SVG detrás y redibujada con `ResizeObserver`. Sin JS, el panel de siempre (`.work:not(.is-shaped)`) |
 | `[data-v2-pick]` | plan-picker.ts (escena de v2-stages) | Recomendador de planes en Soluciones v2: elige el plan y arma el mensaje de WhatsApp |
-| `[data-load-time]` | load-time.ts | "Esta página cargó en X": medido en el navegador, oculto si no hay medida |
-| `[data-lang-chip]` | CSS (`:has()`) | Bandera de la tarjeta "Idiomas" de /sobre-mi: entra desde la derecha con el hover (el toque en táctil) |
 
-Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text, soluciones-lines y about-intro (contadores).
+Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text y soluciones-lines.
 
 ## Problemas conocidos
 
@@ -126,4 +126,4 @@ Chrome deja de desenfocar lo que pasa por detrás si:
 - Targets táctiles ≥ 44px. Los puntos de los carruseles son `w-11 h-11 p-4` + `bg-clip-content`.
 - Carruseles: `aria-current` en los puntos. Las tarjetas no activas de Testimonios llevan `inert` + `aria-hidden`, y se navega con ← →.
 - Contraste AA en ambos temas (tabla en `docs/marca.md`). `dark.muted` = `#A8A8A8`.
-- Lo decorativo va `aria-hidden`, con su texto real en `sr-only` (stack de /sobre-mi).
+- Lo decorativo va `aria-hidden`, con su texto real en `sr-only` (p. ej. la palabra que rota en el hero v2).

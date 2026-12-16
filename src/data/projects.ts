@@ -1,5 +1,4 @@
 import type { ImageMetadata } from "astro";
-import logoSP from "@assets/images/logoSP.png";
 import tribaLogo from "@assets/images/logoTriba.svg";
 import logoMulti from "@assets/images/logoMultiservizi.png";
 import logoFer from "@assets/images/logoFer.webp";
@@ -21,6 +20,8 @@ export interface Project {
   liveUrl?: string;
   comingSoon?: boolean;
   image?: ImageMetadata;
+  /** El logo tiene letras oscuras y va sin fondo: en tema oscuro se invierte para que se lea. */
+  logoInvertDark?: boolean;
   mockup?: ImageMetadata;
   mockupMobile?: ImageMetadata;
   /** Autor del testimonio del cliente (`testimonials.items[].name`, igual en los tres idiomas). */
@@ -52,6 +53,7 @@ export const projects: Project[] = [
     quoteBy: "Gianluca Petrungaro",
     liveUrl: "https://www.multiservizifunerari.online/",
     image: logoMulti,
+    logoInvertDark: true,
     mockup: mockupDesktopMulti,
     style: "radial-gradient(circle at 25% 20%, rgba(128,0,32,0.35), transparent 50%), radial-gradient(circle at 75% 60%, rgba(180,65,85,0.25), transparent 50%), linear-gradient(135deg, rgba(200,140,150,0.15), rgba(245,225,225,0.1))",
   },
@@ -68,17 +70,6 @@ export const projects: Project[] = [
     mockup: mockupDesktopFerDelPino,
     mockupMobile: mockupMobileFer,
     style: "radial-gradient(circle at 25% 20%, rgba(26,79,208,0.28), transparent 50%), radial-gradient(circle at 75% 60%, rgba(116,172,223,0.25), transparent 50%), linear-gradient(135deg, rgba(201,214,245,0.18), rgba(240,245,255,0.1))",
-  },
-  {
-    title: "SP Soluciones Textiles",
-    slug: "sp-soluciones-textiles",
-    year: "2025",
-    stack: ["Astro", "Tailwind"],
-    accent: "#FF9C3A",
-    quoteBy: "Federico Pleitavino",
-    comingSoon: true,
-    image: logoSP,
-    style: "radial-gradient(circle at 30% 25%, rgba(255,156,58,0.4), transparent 50%), radial-gradient(circle at 70% 70%, rgba(255,185,110,0.3), transparent 50%), linear-gradient(135deg, rgba(255,220,170,0.2), rgba(255,245,230,0.15))",
   },
 ];
 

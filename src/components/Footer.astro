@@ -6,8 +6,6 @@ interface Props {
   lang: string;
   t: {
     copyright: string;
-    about: string;
-    loadTime?: string;
   };
 }
 
@@ -51,13 +49,6 @@ const socials = [
 
 <footer class="border-t line-hair py-8">
   <div class="max-w-7xl mx-auto px-6 flex flex-col items-center gap-5">
-    <a
-      href={`/${lang}/sobre-mi/`}
-      class="t-link font-medium text-copy/80 dark:text-dark-copy hover:text-accent-ink transition-colors duration-300"
-    >
-      {t.about}
-    </a>
-
     <ul class="flex items-center gap-3">
       {socials.map((social) => (
         <li>
@@ -83,14 +74,6 @@ const socials = [
         decoding="async"
       />
     </p>
-    <!-- Lo completa load-time.ts con lo que tardó de verdad; sin medida, no aparece. -->
-    {t.loadTime && <p data-load-time data-template={t.loadTime} hidden class="t-meta text-copy/70 dark:text-dark-muted"></p>}
   </div>
 </footer>
 
-<script>
-  import { createLifecycle } from "@scripts/lifecycle";
-  import { initLoadTime, destroyLoadTime } from "@scripts/load-time";
-
-  createLifecycle("load-time", initLoadTime, destroyLoadTime);
-</script>

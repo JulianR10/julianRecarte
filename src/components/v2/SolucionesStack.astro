@@ -1,5 +1,6 @@
 ---
 import Button from "@components/Button.astro";
+import PlanArt from "@components/v2/PlanArt.astro";
 import { waLink } from "@data/contact";
 
 interface Item {
@@ -12,7 +13,6 @@ interface Props {
   t: {
     title: string;
     highlight: string;
-    cta: string;
     hint: string;
     hintHighlight: string;
     from: string;
@@ -29,26 +29,23 @@ const { t, ask, interest, picker, waMessage } = Astro.props;
 // Plan mínimo (índice en t.items) que pide cada opción del recomendador, en el orden de picker.options:
 // contacto → Landing · catálogo o galería → Sitio web · autogestión y cuentas o pagos → Web a medida · algo grande → Plataforma.
 const LEVELS = [0, 1, 2, 2, 3];
-const total = String(t.items.length).padStart(2, "0");
 
-// Mini wireframes: crecen con el plan.
-const r = (x: number, y: number, w: number, h: number, rx = 4) => ({ x, y, w, h, rx });
-const pages = [
-  [r(60, 20, 120, 160, 6)],
-  [r(28, 34, 104, 140, 6), r(68, 26, 104, 140, 6), r(108, 18, 104, 140, 6)],
-  [r(36, 20, 120, 150, 6)],
-  [r(20, 22, 70, 70, 6), r(100, 22, 70, 70, 6), r(20, 102, 70, 70, 6), r(100, 102, 70, 70, 6)],
-];
+// Pixeles del tilde de las casillas (grilla de 10×10; el marco ocupa el borde), en el orden en
+// que se dibujan: baja por la izquierda y sube por la derecha.
+// Dos píxeles de grueso: con uno se leía como un garabato.
+const TICK = [[2, 5], [2, 6], [3, 6], [3, 7], [4, 6], [4, 7], [5, 5], [5, 6], [6, 4], [6, 5], [7, 3], [7, 4]];
 ---
 
 <!-- Primera sección de la hoja clara (beats en v2-stages.ts › stack): cada plan se apila sobre el anterior. -->
 <section id="soluciones" data-v2-stack class="px-6 pt-28 md:pt-40 pb-16 md:pb-24" aria-labelledby="v2-solu-title">
   <div class="max-w-7xl mx-auto">
     <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] gap-6 md:gap-16 md:items-end mb-12 md:mb-16">
-      <h2 id="v2-solu-title" class="t-display font-medium text-copy dark:text-dark-copy text-balance">
-        {t.title} <span class="text-accent-deep">{t.highlight}</span>
-      </h2>
-      <p class="t-body-lg text-copy/70 dark:text-dark-muted">
+      <div>
+        <h2 id="v2-solu-title" data-reel data-decode class="t-display font-medium text-copy dark:text-dark-copy text-balance">
+          {t.title} <span class="text-accent-deep">{t.highlight}</span>
+        </h2>
+      </div>
+      <p data-reveal class="t-body-lg text-copy/70 dark:text-dark-muted">
         {t.hint}<span class="text-copy dark:text-dark-copy">{t.hintHighlight}</span>
       </p>
     </div>
@@ -57,42 +54,22 @@ const pages = [
       {t.items.map((item, i) => (
         <li data-s-card class="stack-item" style={`--i: ${i}`}>
           <article class="card relative overflow-hidden rounded-lg bg-white dark:bg-dark-card border line-hair shadow-card">
-            <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-8 md:gap-12 p-6 md:p-12 h-full">
+            <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] gap-8 md:gap-12 p-6 md:p-10 h-full">
               <div class="flex flex-col">
-                <p class="t-index text-copy/70 dark:text-dark-muted" aria-hidden="true">0{i + 1} / {total}</p>
-                <h3 class="t-h3 font-bold text-accent-deep mt-4 md:mt-6">{item.title}</h3>
+                <h3 class="t-h3 font-bold text-accent-deep">{item.title}</h3>
                 <p class="t-body-lg text-copy/70 dark:text-dark-muted mt-4 max-w-md">{item.description}</p>
                 <div class="mt-auto pt-8 flex flex-wrap items-end justify-between gap-4">
                   <p>
                     <span class="block t-label text-copy/70 dark:text-dark-muted">{t.from}</span>
-                    <span class="block t-h2 font-medium text-copy dark:text-dark-copy whitespace-nowrap">{item.price}</span>
+                    <span data-reel data-decode="num" class="block t-h2 font-medium text-copy dark:text-dark-copy whitespace-nowrap">{item.price}</span>
                   </p>
                   <Button href={waLink(`${waMessage} ${interest} ${item.title}.`)} variant="accent" external>{ask}</Button>
                 </div>
               </div>
-              <div class="hidden md:flex items-center justify-center rounded-lg bg-copy/[0.04] dark:bg-white/[0.04]" aria-hidden="true">
-                <svg viewBox="0 0 240 200" class="w-3/4 max-w-[18rem] overflow-visible">
-                  {pages[i % pages.length].map((b, k) => (
-                    <g>
-                      <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.rx} class="pg" />
-                      <rect x={b.x + 10} y={b.y + 12} width={b.w * 0.45} height="6" rx="3" class="pg-line" />
-                      {b.h > 100 && <rect x={b.x + 10} y={b.y + 28} width={b.w - 20} height={b.h * 0.32} rx="4" class:list={["pg-block", { "pg-hot": k === pages[i % pages.length].length - 1 }]} />}
-                      {b.h <= 100 && <rect x={b.x + 10} y={b.y + 26} width={b.w - 20} height={b.h - 40} rx="4" class:list={["pg-block", { "pg-hot": k === 0 }]} />}
-                    </g>
-                  ))}
-                  {/* Web a medida: cuentas de usuario y pagos, con símbolos que reconoce cualquiera
-                      (antes era una base de datos, que solo entiende quien programa). */}
-                  {i === 2 && (
-                    <g class="extra">
-                      <circle cx="190" cy="56" r="26" />
-                      <circle cx="190" cy="50" r="8" class="extra-ink" />
-                      <path d="M177 75a13 12 0 0 1 26 0z" class="extra-ink" />
-                      <rect x="144" y="106" width="82" height="54" rx="7" />
-                      <rect x="144" y="118" width="82" height="10" class="extra-ink" />
-                      <rect x="154" y="138" width="16" height="12" rx="2" />
-                    </g>
-                  )}
-                </svg>
+              <!-- El dibujo llega a los bordes de la tarjeta (sin caja propia) y se abre hacia ellos con
+                   la curva cóncava del Portfolio (.plan-art). -->
+              <div class="plan-art hidden md:flex items-center justify-center" aria-hidden="true">
+                <PlanArt i={i} class="w-3/4 max-w-[18rem]" />
               </div>
             </div>
             <div data-s-dim class="absolute inset-0 bg-copy opacity-0 pointer-events-none" aria-hidden="true"></div>
@@ -101,109 +78,160 @@ const pages = [
       ))}
     </ol>
 
-    <!-- Recomendador (plan-picker.ts): lo marcado elige el plan y arma el mensaje de WhatsApp. -->
+    <!-- Recomendador (plan-picker.ts): lo marcado elige el plan y arma el mensaje de WhatsApp.
+         Misma superficie y tipografía que las tarjetas de planes; las casillas son de la marca (un
+         tilde que se dibuja en píxeles; debajo siguen las casillas reales, para teclado y lector de
+         pantalla) y el plan y su precio se descifran cada vez que cambia lo marcado. -->
     <div
       data-v2-pick
       data-plans={JSON.stringify(t.items.map((i) => [i.title, i.price]))}
       data-msg={waMessage}
       data-interest={interest}
       data-need-label={picker.need}
-      class="card-lift rounded-lg mt-16 md:mt-24 p-6 md:p-10 grid gap-8 md:grid-cols-12 md:gap-12"
+      data-reveal
+      class="rounded-lg bg-white dark:bg-dark-card border line-hair shadow-card mt-16 md:mt-24 p-6 md:p-12 grid gap-10 md:grid-cols-12 md:gap-12"
     >
       <fieldset class="md:col-span-7">
-        <legend class="t-h3 font-medium text-copy dark:text-dark-copy">{picker.title}</legend>
-        <p class="t-body text-copy/70 dark:text-dark-muted mt-3">{picker.lead}</p>
+        <legend class="t-h3 font-bold text-copy dark:text-dark-copy">{picker.title}</legend>
+        <div class="flex items-baseline justify-between gap-4 mt-3">
+          <p class="t-body text-copy/70 dark:text-dark-muted">{picker.lead}</p>
+          <p class="t-index text-copy/70 dark:text-dark-muted flex-none" aria-hidden="true"><span data-pick-count>00</span> / {String(picker.options.length).padStart(2, "0")}</p>
+        </div>
         <div class="mt-6 border-t line-hair">
           {picker.options.map((o, i) => (
             <label class="opt flex items-center gap-4 border-b line-hair py-3 cursor-pointer">
-              <input type="checkbox" class="opt-box" data-level={LEVELS[i] ?? 0} data-need={o} />
-              <span class="t-body text-copy dark:text-dark-copy">{o}</span>
+              <input type="checkbox" class="opt-input sr-only" data-level={LEVELS[i] ?? 0} data-need={o} />
+              <svg class="opt-box" viewBox="0 0 10 10" width="24" height="24" shape-rendering="crispEdges" aria-hidden="true">
+                <path class="opt-frame" d="M0 0h10v10H0zM1 1v8h8V1z" fill-rule="evenodd" />
+                {TICK.map(([x, y], k) => <rect class="opt-tick" x={x} y={y} width="1" height="1" style={`--d: ${k}`} />)}
+              </svg>
+              <span class="opt-text t-body text-copy dark:text-dark-copy">{o}</span>
             </label>
           ))}
         </div>
       </fieldset>
-      <div class="md:col-span-5 flex flex-col justify-end gap-6" aria-live="polite">
-        <p data-pick-empty class="t-body text-copy/70 dark:text-dark-muted">{picker.empty}</p>
-        <div data-pick-result hidden>
-          <p class="t-label text-copy/70 dark:text-dark-muted">{picker.result}</p>
-          <p data-pick-plan class="t-h2 font-medium text-accent-deep mt-1"></p>
-          <p class="t-body text-copy/70 dark:text-dark-muted mt-1">{t.from} <span data-pick-price class="text-copy dark:text-dark-copy font-medium"></span></p>
+      <div class="md:col-span-5 flex flex-col">
+        <div aria-live="polite">
+          <p class="t-eyebrow text-accent-ink">{picker.result}</p>
+          <p class="t-h2 font-bold mt-3">
+            <span data-pick-plan class="text-accent-deep"></span><span data-pick-dash class="text-copy/20 dark:text-dark-copy/20" aria-hidden="true">— — —</span>
+          </p>
+          <p data-pick-empty class="t-body text-copy/70 dark:text-dark-muted mt-2">{picker.empty}</p>
+          <p data-pick-price-line class="t-body-lg text-copy/70 dark:text-dark-muted mt-2" hidden>{t.from} <span data-pick-price class="text-copy dark:text-dark-copy font-medium"></span></p>
         </div>
-        <div data-pick-cta>
+        <div class="pick-art mt-6 mb-8 hidden md:block" aria-hidden="true">
+          {t.items.map((_, k) => <PlanArt i={k} class="pick-art-svg" />)}
+        </div>
+        <div data-pick-cta class="mt-auto pt-8 md:pt-0">
           <Button href={waLink(waMessage)} external>{picker.cta}</Button>
         </div>
       </div>
     </div>
 
-    <div class="mt-10 md:mt-14 flex flex-col md:flex-row md:items-center justify-between gap-6">
-      <p class="t-meta text-copy/70 dark:text-dark-muted max-w-xl">{t.currencyNote}</p>
-      <Button href="#contacto" class="self-start md:self-auto">{t.cta}</Button>
-    </div>
+    <p data-reveal class="mt-10 md:mt-14 t-meta text-copy/70 dark:text-dark-muted max-w-xl">{t.currencyNote}</p>
   </div>
 </section>
 
 <style>
-  .opt-box {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    accent-color: theme("colors.accent.ink");
+  /* La mitad del dibujo, a sangre: cubre el padding de la tarjeta (md:p-10) hasta sus bordes de
+     arriba, derecha y abajo, y donde toca el borde de arriba y el de abajo se abre con una curva
+     cóncava (el mismo gesto que la unión pantalla-ficha del Portfolio, aquí hacia adentro: el
+     contorno de la tarjeta sigue rectangular, porque las tarjetas se apilan y un entrante dejaría
+     ver la de abajo). Antes: un recuadro gris dentro de la tarjeta, una caja en otra caja. */
+  .plan-art {
+    --r: 1.25rem;
+    --tint: theme("colors.copy / 4%");
+    position: relative;
+    margin: -2.5rem -2.5rem -2.5rem 0;
+    background: var(--tint);
   }
+  :global(.dark) .plan-art {
+    --tint: theme("colors.white / 4%");
+  }
+  .plan-art::before,
+  .plan-art::after {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--r));
+    width: var(--r);
+    height: var(--r);
+  }
+  .plan-art::before {
+    top: 0;
+    background: radial-gradient(circle at 0 100%, transparent calc(var(--r) - 0.5px), var(--tint) var(--r));
+  }
+  .plan-art::after {
+    bottom: 0;
+    background: radial-gradient(circle at 0 0, transparent calc(var(--r) - 0.5px), var(--tint) var(--r));
+  }
+  /* Casillas de la marca: un marco y un tilde de píxeles (2.2px cada uno) que se dibuja de a un
+     cuadro al marcar y se borra al revés al desmarcar (transiciones de 0s con retraso). */
   .opt {
     min-height: 3rem;
   }
+  .opt-box {
+    flex: none;
+  }
+  .opt-frame {
+    fill: theme("colors.copy / 35%");
+    transition: fill 0.2s ease;
+  }
+  :global(.dark) .opt-frame {
+    fill: theme("colors.dark.muted / 60%");
+  }
+  .opt-tick {
+    fill: var(--clr-accent-deep);
+    opacity: 0;
+    transition: opacity 0s linear calc((11 - var(--d)) * 18ms);
+  }
+  .opt-input:checked + .opt-box .opt-frame {
+    fill: var(--clr-accent-deep);
+  }
+  .opt-input:checked + .opt-box .opt-tick {
+    opacity: 1;
+    transition-delay: calc(var(--d) * 26ms);
+  }
+  .opt-input:focus-visible + .opt-box {
+    outline: 2px solid var(--focus-ring, theme("colors.accent.orange"));
+    outline-offset: 3px;
+  }
   @media (hover: hover) {
-    .opt:hover span {
-      color: theme("colors.accent.ink");
+    .opt:hover .opt-frame {
+      fill: var(--clr-accent-deep);
     }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .opt-tick {
+      transition-delay: 0s !important;
+    }
+  }
+  /* El dibujo del plan elegido (el mismo de su tarjeta): llega enfocándose cuando cambia. */
+  .pick-art {
+    height: 8.5rem;
+  }
+  .pick-art :global(.pick-art-svg) {
+    display: none;
+    height: 100%;
+    width: auto;
+  }
+  .pick-art :global(.pick-art-svg.is-on) {
+    display: block;
+    animation: focus-in 0.8s var(--ease-brand) backwards;
   }
   .stack-item {
     position: sticky;
     top: calc(var(--navbar-h) + 1.25rem + var(--i) * 0.85rem);
   }
   .stack-item + .stack-item {
-    margin-top: 14svh;
+    margin-top: 10svh;
   }
+  /* Compacta (antes 30rem): con 4 planes y el recomendador, Soluciones ocupaba casi tres pantallas. */
   .card {
-    min-height: min(30rem, 66svh);
+    min-height: min(22rem, 60svh);
     transform-origin: 50% 0;
     will-change: transform;
   }
   .card > .grid {
     min-height: inherit;
-  }
-  .pg {
-    fill: theme("colors.white");
-    stroke: theme("colors.copy / 18%");
-    stroke-width: 1.5;
-  }
-  .pg-line {
-    fill: theme("colors.copy / 15%");
-  }
-  .pg-block {
-    fill: theme("colors.copy / 7%");
-  }
-  .pg-hot {
-    fill: theme("colors.accent.orange");
-  }
-  .extra {
-    fill: theme("colors.white");
-    stroke: theme("colors.accent.orange");
-    stroke-width: 2;
-  }
-  .extra .extra-ink {
-    fill: theme("colors.accent.orange");
-    stroke: none;
-  }
-  :global(.dark) .pg,
-  :global(.dark) .extra {
-    fill: theme("colors.dark.card");
-  }
-  :global(.dark) .pg {
-    stroke: theme("colors.dark.muted / 35%");
-  }
-  :global(.dark) .pg-line,
-  :global(.dark) .pg-block:not(.pg-hot) {
-    fill: theme("colors.dark.muted / 20%");
   }
 </style>

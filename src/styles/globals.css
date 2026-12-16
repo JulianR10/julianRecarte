@@ -41,6 +41,8 @@
    CSS Custom Properties
    ============================================ */
 :root {
+  /* La curva de todo el movimiento suave del sitio (entradas, escenas, transiciones). */
+  --ease-brand: cubic-bezier(0.16, 1, 0.3, 1);
   --bg-hex: #E8E0D0;
   --copy: #1A1613;
   --theme-dur: 0.6s;
@@ -117,6 +119,18 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   transition: background-color var(--theme-dur) ease, color var(--theme-dur) ease;
+  /* Se hereda: ningún párrafo, label o botón termina con una sola palabra en la última línea. */
+  text-wrap: pretty;
+}
+
+/* Títulos de varias líneas, parejos. */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
 }
 
 /* ============================================
@@ -322,27 +336,101 @@ h6 {
 }
 
 /* ============================================
-   Reveal Animations
+   Movimiento de marca: un solo vocabulario para todo el sitio. Lo define el hero de la v2
+   (la promesa se descifra en la invitación y la foto se aleja desenfocándose) y lo repite
+   cada sección, así todas se sienten parte de la misma película:
+   · Títulos, capítulos y cifras: se descifran al entrar ([data-reel][data-decode], decode.ts).
+   · Imágenes: llegan enfocándose (.focus-in + [data-reel]).
+   · Bloques: aparecen subiendo 24px ([data-reveal], [data-reveal-stagger] de a uno).
+   · Acentos: el chispazo eléctrico de la palabra que rota y el barrido por cuadros de los botones.
+   Todo por tiempo, nada atado al scroll: siempre termina entero. Todo lo suave usa
+   --ease-brand; todo lo que va por cuadros, steps().
    ============================================ */
 @keyframes fade-in-up {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
 }
 
 [data-reveal]:not(.revealed),
 [data-reveal-heading]:not(.revealed) {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translate3d(0, 24px, 0);
 }
 
 [data-reveal-stagger] > :not(.revealed) {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translate3d(0, 24px, 0);
 }
 
 .revealed {
-  animation: fade-in-up 0.6s ease-out forwards;
-  transform: translateY(0);
+  animation: fade-in-up 0.8s var(--ease-brand) backwards;
+}
+/* Los hijos de un grupo entran escalonados aunque se revelen a la vez. */
+[data-reveal-stagger] > :nth-child(2) { animation-delay: 0.09s; }
+[data-reveal-stagger] > :nth-child(3) { animation-delay: 0.18s; }
+[data-reveal-stagger] > :nth-child(4) { animation-delay: 0.27s; }
+[data-reveal-stagger] > :nth-child(n + 5) { animation-delay: 0.36s; }
+
+/* Títulos que se descifran (decode.ts): cada letra es un span.dc; la letra real queda (transparente)
+   y el signo que titila va encima. El texto alternativo vacío (`/ ""`) evita que el lector de
+   pantalla lea el signo; la primera declaración es para navegadores sin esa sintaxis.
+   v2-stages.ts › reel pone .reel en el body y .is-in en cada [data-reel] al entrar; lo que ya
+   estaba en pantalla al llegar lleva .seen y no se anima. Sin .reel (sin JS o con movimiento
+   reducido) todo queda quieto y visible. */
+.dc {
+  position: relative;
+}
+.dc-h,
+.dc-s {
+  color: transparent;
+}
+.dc-s::after {
+  content: attr(data-g);
+  content: attr(data-g) / "";
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  color: var(--clr-accent-deep);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--clr-accent-deep) 55%, transparent);
+}
+
+/* Palabras que suben desde abajo de su línea (.tw, @components/v2/Words.astro): la entrada al
+   cargar de la promesa del hero. */
+.tw {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-bottom: 0.14em; /* la q, la y y la g no se cortan */
+  margin-bottom: -0.14em;
+}
+.tw > span {
+  display: inline-block;
+}
+@keyframes word-up {
+  from {
+    transform: translate3d(0, 115%, 0);
+  }
+}
+
+/* Imágenes: llegan enfocándose, como la invitación del hero (profundidad). Termina en el filtro
+   propio del elemento (`none`), nunca en blur(0px): ver "backdrop-filter del nav" en AGENTS.md. */
+.reel .focus-in[data-reel]:not(.is-in) {
+  opacity: 0;
+}
+.reel .focus-in[data-reel].is-in {
+  animation: focus-in 1.1s var(--ease-brand) var(--focus-at, 0s) backwards;
+}
+.reel .focus-in[data-reel].seen {
+  animation: none;
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    scale: 0.92;
+  }
 }
 
 .cine-text-processed.revealed {
@@ -370,7 +458,7 @@ h6 {
 }
 
 /* ============================================
-   Firma (Footer + /sobre-mi/)
+   Firma (Footer)
    brightness(0) → tinta plana; en oscuro se invierte.
    ============================================ */
 .signature {
@@ -403,16 +491,6 @@ h6 {
    display: inline-block;
    transition: transform 0.6s ease-out;
  }
-
-/* ============================================
-     WhatsApp Button
-     ============================================ */
-  .wa-btn {
-    border: 2px solid transparent;
-    background-image: linear-gradient(var(--bg-hex), var(--bg-hex)), linear-gradient(to right, var(--clr-accent-orange), var(--clr-accent-pastel));
-    background-origin: border-box;
-    background-clip: padding-box, border-box;
-  }
 
 /* ============================================
      Section Edge Fades — structural system
@@ -486,7 +564,7 @@ h6 {
      fondo de una sección entera, encandilaba. Encima, todo en beige y sin transparencia: 4.54:1
      (AA); el beige al 85% ya no llega. Es el tono más claro que lo permite. El foco, las líneas
      y la selección también van en beige. */
-  /* --panel-*: tarjetas sobre la hoja naranja, un poco más oscuras (Portfolio, /sobre-mi). El beige pasa AA. */
+  /* --panel-*: tarjetas sobre la hoja naranja, un poco más oscuras (Portfolio). El beige pasa AA. */
   .sheet-brand {
     --sheet-bg: theme("colors.accent.burnt");
     --panel-bg: color-mix(in oklab, var(--sheet-bg) 88%, theme("colors.copy"));
@@ -541,13 +619,15 @@ h6 {
 }
 
 /* Capas pixeladas de una foto (@data/pixel-steps): cada una se apaga en su `--at`, de la más
-   gruesa a la más fina, con `steps` y no fundido. Hero de la v2 y /sobre-mi. */
+   gruesa a la más fina, con `steps` y no fundido. Hero de la v2. */
 .px-step {
   image-rendering: pixelated;
   animation: px-off 1ms steps(1, end) var(--at) forwards;
 }
+/* Oculta en toda la animación (no solo al final): con `to` y steps(1, end), un retraso como
+   calc(.45s + .56s) terminaba una fracción de ms antes por redondeo y la capa quedaba visible. */
 @keyframes px-off {
-  to { visibility: hidden; }
+  from, to { visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .px-step {
@@ -555,7 +635,7 @@ h6 {
   }
 }
 
-/* Grilla de plano (portadas de case study, /sobre-mi y 404): cada uso pone su máscara.
+/* Grilla de plano (portadas de case study y 404): cada uso pone su máscara.
    .blueprint-corner: la de las portadas, más presente arriba a la derecha. */
 .blueprint {
   background-image:
@@ -631,4 +711,68 @@ h6 {
   #hero {
     position: relative;
   }
+}
+
+/* "Volver arriba" a toda velocidad (back-to-top.ts crea las capas por viaje y las anima por
+   opacidad). Como en un juego de carreras a fondo: el centro queda nítido y todo lo demás se
+   barre; el desenfoque crece hacia los bordes en dos capas, los rayos apuntan al centro y titilan,
+   y las estelas bajan porque la página sube. Debajo del nav (z-50), que no se desenfoca. */
+.warp,
+.warp-blur {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+}
+.warp-blur {
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-mask-image: radial-gradient(ellipse 55% 50% at 50% 50%, transparent 35%, black 95%);
+  mask-image: radial-gradient(ellipse 55% 50% at 50% 50%, transparent 35%, black 95%);
+}
+.warp-blur.is-soft {
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+  -webkit-mask-image: radial-gradient(ellipse 40% 36% at 50% 50%, transparent 25%, black 80%);
+  mask-image: radial-gradient(ellipse 40% 36% at 50% 50%, transparent 25%, black 80%);
+}
+.warp {
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, transparent 35%, color-mix(in srgb, var(--copy) 40%, transparent));
+}
+/* Rayos hacia el centro: dos tramas de distinto paso (se ven irregulares) que saltan de ángulo
+   cada pocos cuadros. Más grandes que la pantalla para que al girar no se vean las esquinas. */
+.warp-rays {
+  position: absolute;
+  inset: -50%;
+  background:
+    repeating-conic-gradient(from 0deg, transparent 0deg 2.3deg, color-mix(in srgb, var(--copy) 55%, transparent) 2.3deg 2.6deg),
+    repeating-conic-gradient(from 1deg, transparent 0deg 3.7deg, rgba(var(--rgb-accent-orange), 0.6) 3.7deg 3.9deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 14%, black 42%);
+  mask-image: radial-gradient(circle, transparent 14%, black 42%);
+  animation: warp-rays 0.24s steps(1, end) infinite;
+}
+@keyframes warp-rays {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(1.3deg) scale(1.03); }
+  50% { transform: rotate(-0.8deg) scale(0.98); }
+  75% { transform: rotate(2.1deg) scale(1.05); }
+}
+.warp-streak {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--copy) 60%, transparent), transparent);
+  animation: warp-streak var(--d) linear var(--delay) infinite;
+}
+.warp-streak.is-accent {
+  background: linear-gradient(to bottom, transparent, rgba(var(--rgb-accent-orange), 0.9), transparent);
+}
+@keyframes warp-streak {
+  from { transform: translate3d(0, -80vh, 0); }
+  to { transform: translate3d(0, 110vh, 0); }
 }

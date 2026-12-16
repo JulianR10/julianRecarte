@@ -1,0 +1,66 @@
+---
+interface Props {
+  t: { title: string; highlight: string; items: { q: string; a: string }[] };
+}
+
+const { t } = Astro.props;
+---
+
+<!--
+  Preguntas frecuentes, justo antes del cierre: contesta lo que frena a alguien antes de escribir
+  (plazos, si puede editarlo, cómo se arranca). Son las mismas que publica faqSchema en el JSON-LD.
+  <details> nativo: funciona sin JS y con teclado; la altura se anima con ::details-content.
+-->
+<section id="preguntas" class="px-6 pt-20 md:pt-32 pb-24 md:pb-36" aria-labelledby="v2-faq-title">
+  <div class="max-w-7xl mx-auto grid gap-10 lg:grid-cols-12 lg:gap-16">
+    <h2 id="v2-faq-title" data-reel data-decode class="t-h1 font-medium text-copy dark:text-dark-copy lg:col-span-4 text-balance">
+      {t.title} <span class="text-accent-deep">{t.highlight}</span>
+    </h2>
+    <div class="faq border-t line-hair lg:col-span-8">
+      {t.items.map((item) => (
+        <details class="group border-b line-hair">
+          <summary class="flex items-start gap-4 md:gap-6 cursor-pointer list-none py-6 t-body-lg font-medium text-copy dark:text-dark-copy hover:text-accent-ink transition-colors duration-300">
+            <span class="flex-1">{item.q}</span>
+            <span aria-hidden="true" class="flex items-center justify-center w-8 h-8 -mt-0.5 shrink-0 rounded-full border border-accent-orange/30 text-accent-ink transition-[transform,background-color,color] duration-300 group-open:rotate-45 group-open:bg-accent-orange group-open:text-copy">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+          </summary>
+          <p class="faq-answer t-body pb-7 pr-12 max-w-2xl text-copy/70 dark:text-dark-muted">{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Altura animada (mejora progresiva: sin soporte abre en seco). */
+  .faq details {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 0.45s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    block-size: auto;
+  }
+  .faq-answer {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.4s ease 0.05s,
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s;
+  }
+  .faq details[open] .faq-answer {
+    opacity: 1;
+    transform: none;
+  }
+</style>

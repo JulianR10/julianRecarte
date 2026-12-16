@@ -1,7 +1,7 @@
 import { defineAnimation } from "@scripts/gsap-factory";
 
 export const cardTilt = defineAnimation((gsap) => {
-  // Cards de proyectos + cualquier superficie con [data-tilt] (p. ej. el disco de /sobre-mi).
+  // Cards de proyectos + cualquier superficie con [data-tilt].
   const cards = document.querySelectorAll<HTMLElement>("[data-project-card], [data-tilt]");
   if (!cards.length) return;
   if (window.matchMedia("(hover: none)").matches) return;

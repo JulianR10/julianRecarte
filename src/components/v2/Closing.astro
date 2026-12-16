@@ -5,41 +5,40 @@ import { pixelArrow } from "@data/pixel-arrow";
 
 interface Props {
   word: string;
-  eyebrow: string;
   /** `about.facts` del idioma: se muestran los que tienen cifra (idiomas, remoto). */
   facts: { value: string; stat?: string }[];
   t: { description: string; whatsapp: string; instagram: string; email: string; emailSubject: string };
   waMessage: string;
 }
 
-const { word, eyebrow, t, waMessage } = Astro.props;
+const { word, t, waMessage } = Astro.props;
 const facts = Astro.props.facts.filter((f) => f.stat).map((f) => f.value);
 const arrow = pixelArrow(true);
 ---
 
-<!-- Cierre (beats en v2-stages.ts › closing): la palabra final sube desde abajo de su línea al entrar la hoja.
+<!-- Cierre (v2-stages.ts › closing y reel): la palabra final ocupa el ancho de la hoja y entra
+     descifrándose, como la promesa del hero: el sitio termina con el mismo gesto con que empieza.
      La palabra es un link a WhatsApp y se presenta como un botón más: flecha ↗ en píxeles y, al
      hover o con foco, el barrido por cuadros de Button.astro, que la entinta. -->
-<section id="contacto" data-v2-closing class="sheet-paper relative z-[5] px-6 pt-20 md:pt-28" aria-labelledby="v2-closing-title">
+<section id="contacto" data-v2-closing class="sheet-paper relative z-[5] -mt-8 md:-mt-10 px-6 pt-20 md:pt-28" aria-labelledby="v2-closing-title">
   <div class="max-w-7xl mx-auto">
-    <p class="t-eyebrow text-accent-ink mb-8">{eyebrow}</p>
-    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+    <div data-reveal class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
       <p class="t-lead text-copy/70 dark:text-dark-muted max-w-xl">{t.description}</p>
-      <div class="flex flex-wrap gap-3">
+      <div class="contact-btns flex gap-2 sm:flex-wrap sm:gap-3">
         <Button href={waLink(waMessage)} external>{t.whatsapp}</Button>
         <Button href="https://instagram.com/julianrecarte.dev" variant="outline" external>{t.instagram}</Button>
         <Button href={mailtoLink(t.emailSubject)} variant="outline">{t.email}</Button>
       </div>
     </div>
 
-    <p class="mt-14 md:mt-20 pt-5 border-t line-hair flex flex-wrap gap-x-6 gap-y-1 t-index text-copy/70 dark:text-dark-muted">
+    <p data-reveal class="mt-14 md:mt-20 pt-5 border-t line-hair flex flex-wrap gap-x-6 gap-y-1 t-index text-copy/70 dark:text-dark-muted">
       {facts.map((f) => <span>{f}</span>)}
     </p>
 
     <h2 id="v2-closing-title" class="word-line mt-4 md:mt-6">
       <a href={waLink(waMessage)} target="_blank" rel="noopener noreferrer" class="word-link block text-accent-deep">
         <span data-c-word class="word">
-          <span class="word-face">{word}<svg class="word-arrow" viewBox={arrow.box} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg></span>
+          <span data-reel data-decode class="word-face">{word}<svg class="word-arrow" viewBox={arrow.box} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg></span>
           <span class="word-wipe" aria-hidden="true">
             <span class="word-face">{word}<svg class="word-arrow" viewBox={arrow.box} shape-rendering="crispEdges"><path d={arrow.d} /></svg></span>
           </span>
@@ -59,6 +58,20 @@ const arrow = pixelArrow(true);
 </script>
 
 <style>
+  /* Celular: los tres botones en una fila siempre (hasta 320px de ancho): menos aire y sin flecha. */
+  @media (max-width: 639px) {
+    .contact-btns :global(.btn) {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding-inline: 0.75rem;
+    }
+    .contact-btns :global(.btn-wipe) {
+      justify-content: center;
+    }
+    .contact-btns :global(.btn-arrow) {
+      display: none;
+    }
+  }
   /* Recorta solo por abajo: la palabra sube desde ahí (8px de margen para el anillo de foco). */
   .word-line {
     clip-path: inset(-1rem -1rem -8px -1rem);

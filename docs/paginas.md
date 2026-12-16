@@ -9,21 +9,9 @@
 - **4 niveles con precio "Desde"** (USD, iguales en es/en/it): Landing 200 · Sitio web 400 · Web a medida 800 · Plataforma 1.300. El monto va a la derecha de la descripción (debajo en mobile) y una nota chica (`currencyNote`, `t-meta`) aclara que otra moneda usa el cambio del momento. Al cambiar un precio hay que tocar los 3 JSON **y** `public/llms.txt`; el JSON-LD no lleva precios.
 - El `id="soluciones"` está en el `IntersectionObserver` de `nav.ts`.
 
-## /sobre-mi
+## /sobre-mi (eliminada)
 
-> **En la rama `experimento2` está rehecha con las hojas de la v2.** Orden: portada (eyebrow, H1 "Sobre **mí**", textos, botones, stack como lista quieta y la foto que aparece por cuadros con `pixelSteps`) → "En resumen" sobre la hoja naranja con dither (tarjetas en panel más oscuro, texto beige; es una `<ul>`: el `<dl>` fallaba en Lighthouse) → "Lo que me importa" en pasos numerados (papel) → preguntas (hoja clara) → HABLEMOS (`v2/Closing.astro`). Nav con `home` (todo lleva a la v2). Se fueron la banda de stack en movimiento, el wash, `about-parallax` y la banda invertida. Lo de abajo describe la versión de `main`.
-
-Solo su propio contenido; para el resto se vuelve a la home.
-
-- **No tiene** Servicios, Proceso ni `<Contact />`: duplicaban la home. Cierra con una banda CTA **sin `id="contacto"`**, para que el nav no le robe el `active` a "Sobre mí" (`nav.ts` lo marca por ruta).
-- **Orden:** Hero → banda de stack → En resumen (bento) → Cómo trabajo → FAQ → Cierre.
-- **Hero:** solo texto, centrado (`max-w-3xl`), sobre el wash `about-wash`. De fondo, `fondoSobreMi.webp` como pixel art (`<Image width={56}>` estirada con `image-rendering: pixelated`, ~1 KB), monocroma cálida (`grayscale` + `sepia`) y al 22 % (14 % en oscuro). Centrada al 75 % del contenedor, con los lados y la base desvanecidos (el izquierdo corto, para que se vea la laptop); `data-about-portrait` va en su capa, no en la `<img>`, porque GSAP pisaría el `-translate-x-1/2`. Sin eyebrow: el rol va en un `<p class="sr-only">`. H1 "Sobre **mí**" sin el nombre: el `<title>` ya lo trae.
-- **Consistencia con el resto del sitio:** las tarjetas del bento usan lo mismo que `ProjectCard` (`bg-white/50 dark:bg-dark-card/50`, `line-hair`, `shadow-card` → `hover:shadow-card-hover`), sin tintes por tarjeta; "Lo que me importa" repite el patrón de Soluciones (`t-h3 font-bold text-accent-deep`, `grid-cols-[300px_1fr]`); `SectionHeader` va alineado a la izquierda y sin eyebrow; solo se centra en los cierres (Contact, cierre de /sobre-mi, AboutTeaser, Testimonios). El cierre de /sobre-mi conserva un glow sutil que `Contact` ya no tiene. Sin numeritos en Soluciones ni orbes en el hero.
-- **Banda de stack:** ticker CSS con dos grupos idénticos y `translateX(-50%)`. El espaciado va como `px-3` en cada `<li>` y **no** como `gap`, porque si no el −50% no coincide y el loop salta. `about-intro.ts` acelera la animación con la velocidad del scroll.
-- **Bento:** las tarjetas 1 y 4 son `md:col-span-2`. Todas comparten anatomía (cabecera arriba, `dd` con `mt-auto`), así que en cada fila arrancan y cierran a la misma altura. Los tintes alternan para que dos vecinas no repitan tono.
-- **Banderas de Idiomas:** solo CSS (`:has()`). Una sola tela por idioma, decorativa: entra desde la derecha, queda pegada al borde (40% del ancho, todo el alto, ~50% de opacidad, difuminada a la izquierda con `mask-image`) y flamea con un balanceo más bandas de luz que viajan. El globo se corre a la izquierda (`cqw` sobre `.about-head`) y rueda una vuelta. Desktop: solo `:hover`, chips sin selección ni parada de Tab (`tabindex="-1"`). Táctil (`hover: none`): el toque enfoca y activa la bandera. Las imágenes se estiran (`preserveAspectRatio='none'`). Los chips se asocian a es/en/it por índice, así que el orden tiene que ser el mismo en los 3 JSON. Español = Argentina.
-- **Cómo trabajo:** banda invertida `.about-band surface-ink`, con los hijos en colores fijos del tema oscuro.
-- **FAQ:** `<details>` con altura animada por `::details-content` + `interpolate-size`. Es mejora progresiva: sin soporte, abre en seco.
+Se eliminó el 2026-12-15, a pedido: todo el "Sobre mí" vive en la sección `#sobre` del inicio (`v2/Statement.astro`). `vercel.json` redirige `/:lang/sobre-mi/*` a `/:lang/#sobre` (permanente). Con ella se fueron `about-intro.ts` (contadores), los esquemas `AboutPage` y `FAQPage`, y las claves de `about` que solo usaba (intro, stack, FAQ…). Quedan `about.facts` (cierre) y `about.principles` ("Qué podés esperar").
 
 ## SectionFade
 

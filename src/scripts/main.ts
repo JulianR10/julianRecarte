@@ -14,7 +14,6 @@ import { backToTop } from "@scripts/back-to-top";
 import { testimonialsCarousel } from "@scripts/testimonials-carousel";
 import { projectsCarousel } from "@scripts/projects-carousel";
 import { solucionesLines } from "@scripts/soluciones-lines";
-import { aboutIntro } from "@scripts/about-intro";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,7 +27,6 @@ const animations = [
   progressAnimations,
   cineText,
   solucionesLines,
-  aboutIntro,
 ];
 
 // Cede el hilo principal entre paso y paso: así ninguna tarea del init pasa

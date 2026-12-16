@@ -3,7 +3,7 @@ import sharp from "sharp";
 /**
  * Versiones diminutas de una imagen, como data URI, de la más gruesa a la más fina. Estiradas
  * con `image-rendering: pixelated` se ven como pixel art: el retrato del hero (v2/HeroStage.astro)
- * y la foto de /sobre-mi aparecen por cuadros hasta quedar nítidos. Van inline (unos pocos KB) para
+ * y las pantallas del Portfolio aparecen por cuadros hasta quedar nítidos. Van inline (unos pocos KB) para
  * que estén desde el primer pintado; la CSP ya permite `img-src data:`. `file` es relativo a la raíz
  * del proyecto. Se calculan una vez por build (la misma foto sale en las páginas de los tres idiomas).
  */

@@ -3,7 +3,7 @@ import { defineAnimation } from "@scripts/gsap-factory";
 /**
  * Separadores editoriales (scaleX 0→1). Cada `<section>` que contenga
  * `[data-solu-line]` dispara los suyos al entrar en viewport: lo usan
- * Soluciones (home) y "Cómo trabajo" (/sobre-mi/).
+ * Soluciones (home).
  */
 export const solucionesLines = defineAnimation((gsap) => {
   const lines = document.querySelectorAll<HTMLElement>("[data-solu-line]");

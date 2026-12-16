@@ -62,7 +62,9 @@ export function destroyLenis(): void {
   instance = null;
 }
 
-export function scrollToTop(duration: number = 1.2): void {
-  if (instance) instance.scrollTo(0, { duration });
-  else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+/** Scroll animado con curva propia. Sin Lenis (movimiento reducido) salta directo y llama a `onComplete`. */
+export function scrollToY(y: number, opts: { duration: number; easing: (t: number) => number; onComplete?: () => void }): void {
+  if (instance) return instance.scrollTo(y, { ...opts, lock: true, force: true, onComplete: () => opts.onComplete?.() });
+  window.scrollTo({ top: y, behavior: "auto" });
+  opts.onComplete?.();
 }

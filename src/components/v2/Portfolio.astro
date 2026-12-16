@@ -5,11 +5,12 @@ import { projects, type Quote } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
 import { waLink } from "@data/contact";
 import { pixelArrow } from "@data/pixel-arrow";
-import Dither from "@components/v2/Dither.astro";
+import { pixelSteps } from "@data/pixel-steps";
+import type { ImageMetadata } from "astro";
 
 interface Props {
   lang: string;
-  t: { title: string; nextTitle: string; nextBody: string; nextCta: string; pick: string };
+  t: { title: string; highlight: string; nextTitle: string; nextBody: string; nextCta: string };
   tp: { comingSoon: string; caseStudy: string; viewSite: string };
   quotes: Record<string, Quote>;
   waMessage: string;
@@ -19,106 +20,116 @@ const { lang, t, tp, quotes, waMessage } = Astro.props;
 const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang), quote: quotes[p.slug] }));
 const live = items.filter(({ p }) => !p.comingSoon);
 const soon = items.filter(({ p }) => p.comingSoon);
+// Captura de página completa de cada sitio (1280 de ancho), por slug. Se sacan con Playwright
+// (docs/v2.md › Portfolio): al cambiar un sitio, volver a sacarla.
+const screenFiles = import.meta.glob<{ default: ImageMetadata }>("../../assets/images/screens/*.webp", { eager: true });
+const screenOf = (slug: string) => screenFiles[`../../assets/images/screens/${slug}.webp`]?.default;
+// Los cuadros del encendido: la captura en 8, 16, 32 y 64 pixeles de ancho (se ve solo el tope).
+const pxOf = Object.fromEntries(
+  await Promise.all(live.filter(({ p }) => screenOf(p.slug)).map(async ({ p }) => [p.slug, await pixelSteps(`src/assets/images/screens/${p.slug}.webp`, [8, 16, 32, 64])] as const)),
+);
 const toCase = pixelArrow(false);
 const toSite = pixelArrow(true);
-
-// Lugar de cada obra en el abanico del celular, con la primera al frente: 0 = frente,
-// 1 / -1 = asoman a la derecha / izquierda, back = detrás de todo. v2-stages.ts › deck lo
-// recalcula al tocar una (mismo cálculo).
-const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length - 1 ? "-1" : "back");
 ---
 
 <!--
-  Portfolio en vitrina, sobre la hoja naranja quemado de la marca (v2.astro › .sheet-brand): los
-  sitios publicados, cada uno como su mockup real en una tarjeta beige con el logo del cliente, y
-  debajo la ficha (qué se hizo, año y stack, la cita del cliente y los links). En celular las
-  tarjetas van en abanico y se elige una. Lo que está por salir va en un bloque aparte, en un
-  naranja apenas más oscuro, y cierra la invitación a ser el próximo.
-  Texto en beige y siempre entero: sobre la hoja da 4.54:1 (AA); con transparencia ya no llega,
-  así que la jerarquía la dan el tamaño y el peso.
+  Portfolio en vitrina, sobre la hoja clara (v2.astro › .sheet). Cada sitio publicado es una
+  "pantalla" con el logo del cliente suelto (sin caja); al encenderse aparece el sitio real por
+  cuadros y baja solo (scripts/screens.ts). La primera obra es la destacada: ancha, con la ficha al
+  costado, y se enciende sola al llegar al centro; las otras dos van debajo, con el mouse encima (en
+  táctil, al pasar por el centro). La pantalla se transforma en el mockup del case study al entrar
+  (view-morph.ts). Lo que está por salir va en un bloque aparte y cierra la invitación a ser el próximo.
+  Antes: tres columnas iguales con solo el logo ("demasiado simple"); mockups en cajas con sombra,
+  abanico en celular y las tecnologías ("a nadie le interesa"); hoja naranja y oscura (competían).
 -->
-<section id="proyectos" class="relative px-6 pt-28 md:pt-40 pb-24 md:pb-36" aria-labelledby="v2-projects-title">
-  <!-- Textura: bandas de pixeles (dither) que se ralean desde el borde de la hoja, como un
-       degradé de pixel art. Mismo lenguaje por cuadros que los botones. -->
-  <Dither />
+<section id="proyectos" data-v2-screens class="relative px-6 pt-28 md:pt-40 pb-24 md:pb-36" aria-labelledby="v2-projects-title">
   <div class="relative max-w-7xl mx-auto">
-    <h2 id="v2-projects-title" class="t-display font-medium text-beige text-balance max-w-4xl">{t.title}</h2>
+    <h2 id="v2-projects-title" data-reel data-decode class="t-display font-medium text-copy dark:text-dark-copy text-balance max-w-4xl">{t.title} <span class="text-accent-deep">{t.highlight}</span></h2>
 
-    <ul class="shelf mt-12 md:mt-20" role="list" data-v2-deck>
+    <ul class="shelf mt-12 md:mt-20" role="list">
       {live.map(({ p, copy, quote }, i) => {
         const caseHref = `/${lang}/proyectos/${p.slug}/`;
-        const shot = p.mockup ?? p.image;
+        const shot = screenOf(p.slug);
         return (
-          <li class="work" data-side={sideOf(i)} data-vt-card style={`--accent: ${p.accent}`}>
-            <div class="card">
-              {/* El mismo destino que "Caso de estudio": fuera del orden de tabulación y del árbol accesible. */}
-              <a href={caseHref} class="shot card-lift" tabindex="-1" aria-hidden="true" data-tilt data-vt-mock={p.slug}>
-                {shot && (
+          <li class:list={["work", { "is-featured": i === 0 }]} data-reel data-vt-card data-screen-work data-shape data-featured={i === 0 || undefined} style={`--accent: ${p.accent}; --i: ${i}`}>
+            <svg class="work-shape" aria-hidden="true" preserveAspectRatio="none"><path data-shape-path /></svg>
+            {/* El mismo destino que "Caso de estudio": fuera del orden de tabulación y del árbol accesible. */}
+            <a href={caseHref} class="screen" tabindex="-1" aria-hidden="true" data-screen data-vt-mock={p.slug}>
+              <span class="screen-layer screen-logo is-shown" data-screen-logo>
+                {p.image && (
+                  <Image
+                    src={p.image}
+                    alt=""
+                    widths={[240, 480]}
+                    sizes="(min-width: 768px) 14rem, 60vw"
+                    loading="lazy"
+                    class:list={["logo-img", { "invert-dark": p.logoInvertDark }]}
+                  />
+                )}
+              </span>
+              {(pxOf[p.slug] ?? []).map((src) => (
+                <img src={src} alt="" class="screen-layer screen-px" data-screen-px />
+              ))}
+              {shot && (
+                <span class="screen-layer screen-site" data-screen-site>
                   <Image
                     src={shot}
                     alt=""
-                    widths={[420, 640, 900]}
-                    sizes="(min-width: 1024px) 24rem, (min-width: 768px) 38vw, 74vw"
+                    widths={[640, 960, 1280]}
+                    sizes={i === 0 ? "(min-width: 1024px) 46rem, 92vw" : "(min-width: 1024px) 38rem, 92vw"}
                     loading="lazy"
-                    class="shot-img"
+                    class="screen-img"
+                    data-screen-img
                   />
-                )}
-                {p.image && (
-                  <span class="client-logo">
-                    <Image src={p.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="lazy" class="client-logo-img" />
-                  </span>
-                )}
-              </a>
-              <button type="button" class="pick" aria-label={`${t.pick} ${copy.title}`}></button>
-            </div>
-            <h3 class="work-title t-h3 font-medium text-beige" tabindex="-1">{copy.title}</h3>
-            <p class="work-what t-body text-beige text-pretty">{copy.subtitle}</p>
-            <p class="work-meta t-meta text-beige">{p.year} · {p.stack.join(" · ")}</p>
-            {quote && (
-              <figure class="work-quote border-t line-hair">
-                <blockquote class="t-body-lg text-beige text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
-                <figcaption class="t-meta text-beige mt-3">{quote.name} · {quote.role}</figcaption>
-              </figure>
-            )}
-            <p class="work-links">
-              <a href={caseHref} class="plink plink-case t-link-quiet font-medium text-beige">
-                <span class="plink-label">{tp.caseStudy}</span>
-                <svg class="plink-arrow" viewBox={toCase.box} width={toCase.w} height={toCase.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toCase.d} /></svg>
-              </a>
-              {p.liveUrl && (
-                <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" class="plink plink-site t-link-quiet text-beige">
-                  <span class="plink-label">{tp.viewSite}</span>
-                  <svg class="plink-arrow" viewBox={toSite.box} width={toSite.w} height={toSite.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toSite.d} /></svg>
-                </a>
+                </span>
               )}
-            </p>
+            </a>
+            <div class="work-body" data-shape-body>
+              <h3 class="work-title t-h3 font-medium text-copy dark:text-dark-copy">{copy.title}</h3>
+              <p class="work-what t-body text-copy/70 dark:text-dark-muted text-pretty">{copy.subtitle}</p>
+              <p class="work-meta t-meta text-copy/70 dark:text-dark-muted">{p.year}</p>
+              {quote && (
+                <figure class="work-quote border-t line-hair">
+                  <blockquote class="t-body-lg text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
+                  <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-3">{quote.name} · {quote.role}</figcaption>
+                </figure>
+              )}
+              <p class="work-links">
+                <a href={caseHref} class="plink plink-case t-link-quiet font-medium text-copy dark:text-dark-copy">
+                  <span class="plink-label">{tp.caseStudy}</span>
+                  <svg class="plink-arrow" viewBox={toCase.box} width={toCase.w} height={toCase.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toCase.d} /></svg>
+                </a>
+                {p.liveUrl && (
+                  <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" class="plink plink-site t-link-quiet text-copy/70 dark:text-dark-muted">
+                    <span class="plink-label">{tp.viewSite}</span>
+                    <svg class="plink-arrow" viewBox={toSite.box} width={toSite.w} height={toSite.h} shape-rendering="crispEdges" aria-hidden="true"><path d={toSite.d} /></svg>
+                  </a>
+                )}
+              </p>
+            </div>
           </li>
         );
       })}
     </ul>
 
     {soon.length > 0 && (
-      <ul class="mt-14 md:mt-28 grid gap-4" role="list">
+      <ul data-reveal class="mt-14 md:mt-28 grid gap-4" role="list">
         {soon.map(({ p, copy, quote }) => (
           <li class="next rounded-lg p-6 md:p-10 grid gap-6 md:grid-cols-12 md:gap-x-10">
             <div class="md:col-span-5">
-              <div class="flex items-center gap-4">
+              <p class="t-badge text-accent-ink">{tp.comingSoon}</p>
+              <div class="flex items-center gap-4 mt-4">
                 {p.image && (
-                  <span class="client-logo flex-none">
-                    <Image src={p.image} alt="" widths={[96, 192]} sizes="2.5rem" class="client-logo-img" />
-                  </span>
+                  <Image src={p.image} alt="" widths={[96, 192]} sizes="3rem" class:list={["h-12 w-12 flex-none object-contain", { "invert-dark": p.logoInvertDark }]} />
                 )}
-                <div>
-                  <h3 class="t-h4 font-medium text-beige">{copy.title}</h3>
-                  <p class="t-badge text-beige mt-1">{tp.comingSoon}</p>
-                </div>
+                <h3 class="t-h4 font-medium text-copy dark:text-dark-copy">{copy.title}</h3>
               </div>
-              <p class="t-body text-beige text-pretty mt-4 max-w-md">{copy.subtitle}</p>
+              <p class="t-body text-copy/70 dark:text-dark-muted text-pretty mt-4 max-w-md">{copy.subtitle}</p>
             </div>
             {quote && (
               <figure class="md:col-span-7 lg:col-span-6 lg:col-start-7">
-                <blockquote class="t-body text-beige text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
-                <figcaption class="t-meta text-beige mt-2">{quote.name} · {quote.role}</figcaption>
+                <blockquote class="t-body text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
+                <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-2">{quote.name} · {quote.role}</figcaption>
               </figure>
             )}
           </li>
@@ -126,25 +137,76 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
       </ul>
     )}
 
-    <div class="mt-10 md:mt-14 border-t line-hair pt-8 md:pt-10 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
-      <p class="t-lead max-w-2xl text-pretty">
-        <span class="font-medium text-beige">{t.nextTitle}</span>{" "}
-        <span class="text-beige">{t.nextBody}</span>
+    <div data-reveal class="mt-14 md:mt-20 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
+      <p class="t-lead max-w-2xl text-balance">
+        <span class="font-medium text-copy dark:text-dark-copy">{t.nextTitle}</span>{" "}
+        <span class="text-copy/70 dark:text-dark-muted">{t.nextBody}</span>
       </p>
-      <Button href={waLink(waMessage)} variant="paper" external class="self-start md:self-auto">{t.nextCta}</Button>
+      <Button href={waLink(waMessage)} variant="primary" external class="self-start md:self-auto">{t.nextCta}</Button>
     </div>
   </div>
 </section>
 
 <style>
-  /* Celular: abanico (una obra al frente; las otras asoman detrás y se tocan para traerlas).
-     Tablet: tarjeta a la izquierda, ficha a la derecha. Escritorio: las tres lado a lado;
-     subgrid alinea título, cita y links entre columnas. */
+  /* Celular y tablet: una obra debajo de la otra, pantalla arriba y ficha abajo.
+     Escritorio: la destacada a todo el ancho (pantalla 7/12, ficha al costado) y las otras dos
+     lado a lado debajo.
+     Cada obra es una sola forma (2026-12-15, pedido: "salir de la clásica card que contiene algo y
+     tiene un border radius"): la pantalla ocupa su parte de borde a borde, sin marco, y la superficie
+     crece donde empieza la ficha, con curvas cóncavas en la unión. El contorno lo dibuja
+     scripts/work-shape.ts (.work-shape); sin JS, el panel de antes. --neck: cuánto más ancha (o alta,
+     en la destacada) es la ficha que la pantalla de cada lado. */
   .shelf {
     display: grid;
+    gap: 1.25rem;
   }
-  .work-title {
-    margin-top: 1.5rem;
+  .work {
+    --shape-r: 1.25rem; /* = R de work-shape.ts */
+    --neck: 1.25rem;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+  }
+  .work:not(.is-shaped) {
+    border-radius: var(--shape-r);
+    background-color: var(--panel-bg);
+    box-shadow: var(--panel-shadow);
+    border: 1px solid var(--panel-line);
+  }
+  .work-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: visible;
+    pointer-events: none;
+    filter: var(--shape-shadow);
+  }
+  .work:not(.is-shaped) .work-shape {
+    display: none;
+  }
+  .work-shape path {
+    fill: var(--panel-bg);
+    stroke: var(--panel-line);
+    stroke-width: 1;
+  }
+  .work .screen {
+    margin-inline: var(--neck);
+    border-radius: var(--shape-r) var(--shape-r) 0 0;
+  }
+  /* El sitio se funde con la ficha: el borde que la toca se desvanece hacia la superficie (el logo
+     apagado queda entero). En la destacada, hacia la derecha. */
+  .work .screen-site,
+  .work .screen-px {
+    mask-image: linear-gradient(to var(--fade-to, bottom), black 72%, transparent);
+  }
+  .work-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem calc(var(--neck) + 0.25rem) 1.5rem;
   }
   .work-what {
     margin-top: 0.5rem;
@@ -152,235 +214,157 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
   .work-meta {
     margin-top: 0.75rem;
   }
-  .work-quote,
-  .work-links {
-    margin-top: 1.5rem;
-  }
-  /* La cita, separada de la ficha por una línea: son dos voces distintas (lo que hice / lo que dice el cliente). */
   .work-quote {
+    margin-top: 1.5rem;
     padding-top: 1.25rem;
   }
+  /* Los links al pie: entre las dos obras de abajo quedan a la misma altura. */
+  .work-links {
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+  /* La cita, separada de la ficha por una línea: son dos voces distintas (lo que hice / lo que dice el cliente). */
   .work-quote blockquote {
     text-indent: -0.4em; /* comilla colgada: el texto queda alineado con el título */
   }
 
-  @media (max-width: 767px) {
-    /* Todas las obras en la misma celda, que toma el alto de la ficha más larga: la página no
-       salta al cambiar de obra. La ficha de las de atrás queda invisible. */
+  @media (min-width: 768px) {
+    .shelf {
+      gap: 2rem;
+    }
     .work {
-      grid-area: 1 / 1;
-      pointer-events: none; /* se superponen: cada una atrapa toques solo con sus piezas */
+      --neck: 1.5rem;
     }
-    .work > * {
-      pointer-events: auto;
+  }
+  @media (min-width: 1024px) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
     }
-    .work:not([data-side="0"]) > :not(.card) {
-      visibility: hidden;
+    .work.is-featured {
+      --neck: 2.5rem;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     }
-    .work[data-side="0"] {
-      z-index: 3;
+    /* La destacada: la pantalla a la izquierda y la ficha, más alta, a la derecha. */
+    .work.is-featured .screen {
+      align-self: center;
+      margin: var(--neck) 0;
+      border-radius: var(--shape-r) 0 0 var(--shape-r);
+      --fade-to: right;
     }
-    .work[data-side="1"],
-    .work[data-side="-1"] {
-      z-index: 2;
+    .work.is-featured .work-body {
+      padding: 2.5rem 2.5rem 2.5rem 2.75rem;
+      justify-content: center;
     }
-    .card {
-      width: 74%;
-      margin-inline: auto;
-      transform-origin: 50% 100%;
-      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    .work.is-featured .work-links {
+      margin-top: 0;
     }
-    .work[data-side="1"] .card {
-      transform: translate3d(24%, 0, 0) rotate(5deg) scale(0.86);
-    }
-    .work[data-side="-1"] .card {
-      transform: translate3d(-24%, 0, 0) rotate(-5deg) scale(0.86);
-    }
-    .work[data-side="back"] .card {
-      transform: scale(0.8);
-    }
-    .work[data-side="0"] .pick {
-      display: none;
-    }
-    /* La ficha de la obra que pasa al frente entra con ella. */
-    .work[data-side="0"] > :not(.card) {
-      animation: pj-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-    }
+  }
+
+  /* Entrada (marca: globals.css › Movimiento de marca): el panel sube y el logo llega enfocándose,
+     escalonados. */
+  :global(.reel) .work:not(.is-in) {
+    opacity: 0;
+  }
+  :global(.reel) .work.is-in {
+    animation: pj-in 0.8s var(--ease-brand) calc(var(--i) * 0.14s) backwards;
+  }
+  :global(.reel) .work.is-in .logo-img {
+    animation: focus-in 1.1s var(--ease-brand) calc(0.15s + var(--i) * 0.14s) backwards;
+  }
+  :global(.reel) .work.seen,
+  :global(.reel) .work.seen .logo-img {
+    animation: none;
   }
   @keyframes pj-in {
     from {
       opacity: 0;
-      transform: translate3d(0, 0.5rem, 0);
+      transform: translate3d(0, 1.5rem, 0);
     }
   }
 
-  @media (min-width: 768px) {
-    .shelf {
-      row-gap: 4.5rem;
-    }
-    .work {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      grid-template-rows: repeat(5, auto) 1fr; /* lo que sobra de la tarjeta va a la última fila, no entre líneas */
-      column-gap: 2.5rem;
-    }
-    .card {
-      grid-column: 1;
-      grid-row: 1 / span 6;
-      align-self: start;
-    }
-    .work > :not(.card) {
-      grid-column: 2;
-    }
-    .work-title {
-      margin-top: 0;
-    }
-    .pick {
-      display: none;
-    }
-    /* Cada obra es una pieza: panel un tono más oscuro que la hoja (como Próximamente; el beige
-       sube a 5.3:1) con sombra, así la tarjeta y su ficha se leen juntas y separadas de las demás.
-       En celular no: el abanico ya muestra una sola y el panel taparía las de atrás. */
-    .work {
-      padding: 0.75rem 0.75rem 1.75rem;
-      border-radius: calc(theme("borderRadius.lg") + 0.75rem); /* radio de la tarjeta + el margen */
-      background-color: var(--panel-bg);
-      box-shadow: var(--panel-shadow);
-    }
-    .work > :not(.card) {
-      padding-inline: 0.75rem;
-    }
-    .work-title {
-      padding-top: 0.75rem;
-    }
+  /* Paneles (cada obra y Próximamente): papel sobre la hoja clara; en oscuro, un tono más claro. */
+  #proyectos {
+    --panel-bg: var(--bg-hex);
+    --panel-line: theme("colors.copy / 8%");
+    --panel-shadow: 0 1px 2px theme("colors.copy / 6%"), 0 24px 48px -32px theme("colors.copy / 30%");
+    --shape-shadow: drop-shadow(0 1px 1px theme("colors.copy / 6%")) drop-shadow(0 18px 22px theme("colors.copy / 10%"));
+  }
+  :global(.dark) #proyectos {
+    --panel-bg: color-mix(in oklab, theme("colors.dark.card") 92%, white);
+    --panel-line: theme("colors.white / 6%");
+    --panel-shadow: 0 24px 48px -32px theme("colors.black / 60%");
+    --shape-shadow: drop-shadow(0 18px 22px theme("colors.black / 35%"));
   }
 
-  @media (min-width: 1024px) {
-    .shelf {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: 2.5rem;
-      row-gap: 0;
-    }
-    .work {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: subgrid;
-      grid-row: span 6;
-    }
-    /* Mismo selector que en tablet, así le gana por orden (con `> *` la ficha seguía en la columna 2). */
-    .work > :not(.card) {
-      grid-column: 1;
-    }
-    .card {
-      grid-row: 1;
-    }
-    .work-title {
-      grid-row: 2;
-      margin-top: 1.75rem;
-    }
-    .work-what {
-      grid-row: 3;
-    }
-    .work-meta {
-      grid-row: 4;
-    }
-    .work-quote {
-      grid-row: 5;
-    }
-    .work-links {
-      grid-row: 6;
-    }
-    .work:nth-child(n + 4) .card {
-      margin-top: 4.5rem;
-    }
-  }
-
-  /* Tarjeta: el mockup sobre el beige de la marca (en oscuro, el fondo oscuro). */
-  .card {
-    position: relative;
-  }
-  .shot {
+  /* La pantalla (screens.ts): capas apiladas y una sola a la vista (.is-shown). Apagada es solo el
+     logo, suelto, sin caja ("que donde está el logo no sea otro div más con fondo y sombra"); al
+     encenderse, el sitio ocupa el mismo lugar con sus esquinas redondeadas. */
+  .screen {
     position: relative;
     display: block;
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 16 / 10;
     border-radius: theme("borderRadius.lg");
     overflow: hidden;
     isolation: isolate;
   }
-  @media (min-width: 768px) {
-    .shot {
-      aspect-ratio: 1;
-    }
-  }
-  .shot-img {
-    position: relative;
+  .screen-layer {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    padding: 3%; /* los mockups ya traen su propio margen transparente */
+    visibility: hidden;
+  }
+  .screen-layer.is-shown {
+    visibility: visible;
+  }
+  .screen-logo {
+    display: grid;
+    place-items: center;
+    padding: 1.5rem 22%;
+  }
+  .logo-img {
+    width: 100%;
+    height: 100%;
     object-fit: contain;
-    transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: scale 0.7s var(--ease-brand);
+  }
+  /* Los cuadros: la captura diminuta estirada, mostrando solo su tope, como pixel art. */
+  .screen-px {
+    object-fit: cover;
+    object-position: top;
+    image-rendering: pixelated;
+  }
+  .screen-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* El recorrido: baja todo el sitio, arranca y frena suave. Al apagarse vuelve arriba sin transición. */
+  .screen.is-scrolling .screen-img {
+    transform: translate3d(0, calc(-1 * var(--dist)), 0);
+    transition: transform var(--dur) cubic-bezier(0.45, 0, 0.55, 1) 0.5s;
+  }
+  /* El logo vuelve con un glitch corto: dos tirones y un corte, por cuadros. */
+  .work .screen-logo.is-glitch .logo-img { /* .work: le gana a la entrada (focus-in) */
+    animation: screen-glitch 0.32s steps(1, end);
+  }
+  @keyframes screen-glitch {
+    0% { transform: translate3d(-6px, 0, 0); clip-path: inset(0 0 55% 0); }
+    25% { transform: translate3d(5px, 0, 0); clip-path: inset(40% 0 0 0); }
+    50% { transform: translate3d(-2px, 0, 0); clip-path: inset(20% 0 30% 0); }
+    75% { transform: none; clip-path: none; opacity: 0.6; }
+  }
+  /* Logos con letras oscuras: en oscuro se invierten (el giro de tono conserva su color). */
+  :global(.dark) .invert-dark {
+    filter: invert(1) hue-rotate(180deg);
   }
 
-  /* Logo del cliente. Base blanca fija: hay logos con texto oscuro que en oscuro no se leerían. */
-  .shot .client-logo {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-  }
-  @media (max-width: 767px) {
-    .shot .client-logo {
-      top: 0.5rem;
-      left: 0.5rem;
-      height: 2.25rem;
-    }
-  }
-
-  /* Próximamente: la hoja apenas más oscura, para que el beige siga pasando AA (5.3:1). */
   .next {
     background-color: var(--panel-bg);
-  }
-
-  /* Celular: tapa entera la tarjeta de atrás (la oscurece apenas) y la trae al frente. */
-  .pick {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: theme("borderRadius.lg");
-    background-color: theme("colors.copy / 12%");
-    cursor: pointer;
-  }
-  :global(.dark) .pick {
-    background-color: theme("colors.black / 35%");
-  }
-
-  /* Hover: el color del cliente barre la tarjeta en 8 cuadros, con el frente dentado de
-     Button.astro (--sweep = posición del frente; en reposo queda fuera). */
-  .shot::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
-    clip-path: polygon(
-      -1px 0,
-      calc(var(--sweep) + 0px) 0,
-      calc(var(--sweep) + 0px) 25%,
-      calc(var(--sweep) + 16px) 25%,
-      calc(var(--sweep) + 16px) 50%,
-      calc(var(--sweep) + 8px) 50%,
-      calc(var(--sweep) + 8px) 75%,
-      calc(var(--sweep) + 24px) 75%,
-      calc(var(--sweep) + 24px) 100%,
-      -1px 100%
-    );
-    transition: --sweep 0.36s steps(8, end);
-  }
-  :global(.dark) .shot::before {
-    background-color: color-mix(in srgb, var(--accent) 26%, transparent);
-  }
-  @property --sweep {
-    syntax: "<length-percentage>";
-    inherits: false;
-    initial-value: -28px;
+    border: 1px solid var(--panel-line);
   }
 
   .work-links {
@@ -406,19 +390,13 @@ const sideOf = (i: number) => (i === 0 ? "0" : i === 1 ? "1" : i === live.length
   }
 
   @media (hover: hover) {
-    .shot:hover::before {
-      --sweep: 100%;
-    }
-    .shot:hover .shot-img {
-      transform: translate3d(0, -2%, 0);
-    }
-    /* El mockup lleva al caso de estudio: al pasar por él, ese link avisa. */
+    /* La pantalla lleva al caso de estudio: al pasar por ella, ese link avisa. */
     .plink:hover .plink-label,
-    .work:has(.shot:hover) .plink-case .plink-label {
+    .work:has(.screen:hover) .plink-case .plink-label {
       text-decoration-color: currentColor;
     }
     .plink:hover .plink-arrow,
-    .work:has(.shot:hover) .plink-case .plink-arrow {
+    .work:has(.screen:hover) .plink-case .plink-arrow {
       animation: pj-nudge 0.5s steps(1, end) infinite;
     }
     .plink-site:hover .plink-arrow {

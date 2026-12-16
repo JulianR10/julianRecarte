@@ -1,58 +1,56 @@
 ---
-import { Image } from "astro:assets";
-import Button from "@components/Button.astro";
-import photo from "@assets/images/fondoSobreMi.webp";
+import { getImage } from "astro:assets";
+// Retrato de cuerpo entero como fondo de la sección: tenue y granulado, secundario.
+// Va como fondo y máscara CSS (la silueta recorta el grano): sin srcset.
+import photo from "@assets/images/fotoSobreMi.webp";
 
 interface Props {
-  lang: string;
-  eyebrow: string;
-  t: { cta: string; hi: string; lead: string; body: string; photoAlt: string; principlesLabel: string };
+  t: { hi: string; lead: string; principlesLabel: string };
   about: { principles: { title: string; text: string }[] };
 }
 
-const { lang, eyebrow, t, about } = Astro.props;
-const hi = t.hi.split(" ");
-const lead = t.lead.split(" ");
+const { t, about } = Astro.props;
+const bg = await getImage({ src: photo, format: "webp" });
+
+
+// Un ícono en píxeles por principio (rápido, detalles, trato directo), en el orden en que se dibuja: [x, y, ancho, alto].
+const icons: { box: string; px: number[][] }[] = [
+  { box: "0 0 7 9", px: [[4, 0, 2, 1], [3, 1, 2, 1], [2, 2, 2, 1], [1, 3, 6, 1], [0, 4, 6, 1], [3, 5, 2, 1], [2, 6, 2, 1], [1, 7, 2, 1], [1, 8, 1, 1]] },
+  { box: "0 0 9 9", px: [[2, 0, 1, 1], [3, 0, 1, 1], [4, 0, 1, 1], [5, 1, 1, 1], [6, 2, 1, 1], [6, 3, 1, 1], [6, 4, 1, 1], [5, 5, 1, 1], [4, 6, 1, 1], [3, 6, 1, 1], [2, 6, 1, 1], [1, 5, 1, 1], [0, 4, 1, 1], [0, 3, 1, 1], [0, 2, 1, 1], [1, 1, 1, 1], [6, 6, 1, 1], [7, 6, 1, 1], [7, 7, 1, 1], [8, 7, 1, 1], [8, 8, 1, 1], [2, 2, 1, 1]] },
+  { box: "0 0 9 7", px: [[0, 1, 1, 3], [1, 0, 7, 1], [8, 1, 1, 3], [1, 4, 7, 1], [2, 5, 1, 1], [1, 6, 1, 1], [2, 2, 1, 1], [4, 2, 1, 1], [6, 2, 1, 1]] },
+];
 ---
 
 <!--
-  Sobre mí (v2-stages.ts › statement): la frase se enciende palabra por palabra y la foto se
-  descubre de abajo hacia arriba con su propio parallax. Cierra con lo que el cliente puede
-  esperar (los principios de /sobre-mi).
+  Sobre mí: la frase se descifra al entrar y, de fondo, el retrato grande y granulado (de la altura
+  de la frase hasta abajo). Cierra con lo que el cliente puede esperar.
+  Es todo el "Sobre mí" del sitio: la página /sobre-mi se eliminó el 2026-12-15 (redirige acá).
 -->
 <!-- id="sobre": el nav marca "Sobre mí" mientras se lee esta sección (si no, quedaba marcado "Soluciones"). -->
-<section id="sobre" data-v2-statement class="pt-28 md:pt-40" aria-labelledby="v2-statement-title">
-  <div class="max-w-7xl mx-auto px-6">
-    <p class="t-eyebrow text-accent-ink mb-8 md:mb-10">{eyebrow}</p>
-    <h2 id="v2-statement-title" class="t-display font-medium text-copy dark:text-dark-copy max-w-5xl text-balance">
-      {hi.map((w) => <><span data-w class="text-accent-deep">{w}</span>{" "}</>)}
-      {lead.map((w, i) => <><span data-w>{w}</span>{i < lead.length - 1 ? " " : ""}</>)}
-    </h2>
-
-    <div class="mt-16 md:mt-24 grid md:grid-cols-12 gap-10 md:gap-16 md:items-center">
-      <figure data-a-photo class="photo relative md:col-span-5 rounded-xl overflow-hidden bg-copy/5 dark:bg-dark-copy/5">
-        <Image
-          data-a-img
-          src={photo}
-          alt={t.photoAlt}
-          widths={[400, 576]}
-          sizes="(min-width: 768px) 40vw, 100vw"
-          class="absolute inset-x-0 -top-[8%] w-full h-[116%] object-cover"
-        />
-      </figure>
-
-      <div class="md:col-span-7 md:pl-4">
-        <p class="t-lead text-copy dark:text-dark-copy max-w-xl text-pretty">{t.body}</p>
-        <Button href={`/${lang}/sobre-mi/`} variant="outline" class="mt-10">{t.cta}</Button>
-      </div>
+<section id="sobre" class="relative overflow-clip pt-28 md:pt-40" aria-labelledby="v2-statement-title">
+  <div class="bg-portrait" aria-hidden="true" style={`--photo: url(${bg.src})`}></div>
+  <div class="relative max-w-7xl mx-auto px-6">
+    <!-- Escritorio (≥ 1024): la frase a la izquierda; a la derecha, el retrato de fondo. -->
+    <div class="grid lg:grid-cols-12 lg:gap-x-16">
+      <h2 id="v2-statement-title" data-reel data-decode class="t-display font-medium text-copy dark:text-dark-copy text-balance lg:col-span-6">
+        <span class="text-accent-deep">{t.hi}</span> {t.lead}
+      </h2>
     </div>
 
     <div class="mt-20 md:mt-28">
-      <h3 class="t-eyebrow text-copy/70 dark:text-dark-muted mb-6">{t.principlesLabel}</h3>
+      <h3 data-reveal class="t-eyebrow text-copy/70 dark:text-dark-muted mb-6">{t.principlesLabel}</h3>
       <ol data-reveal-stagger class="grid md:grid-cols-3 border-t line-hair">
         {about.principles.map((p, i) => (
           <li class="py-6 md:py-8 md:pr-10 border-b md:border-b-0 line-hair">
-            <span class="t-index text-accent-ink">0{i + 1}</span>
+            <!-- El ícono, chico al lado del número: 2px por pixel del dibujo (entero, así queda nítido). -->
+            <div class="flex items-center gap-2.5">
+              <span class="t-index text-accent-ink">0{i + 1}</span>
+              {icons[i] && (
+                <svg class="pix text-accent-ink" viewBox={icons[i].box} width={+icons[i].box.split(" ")[2] * 2} height={+icons[i].box.split(" ")[3] * 2} shape-rendering="crispEdges" aria-hidden="true">
+                  {icons[i].px.map(([x, y, w, h], j) => <rect x={x} y={y} width={w} height={h} fill="currentColor" style={`--d: ${i * 6 + j}`} />)}
+                </svg>
+              )}
+            </div>
             <h4 class="t-h4 font-medium text-copy dark:text-dark-copy mt-3">{p.title}</h4>
             <p class="t-body text-copy/70 dark:text-dark-muted mt-3 text-pretty">{p.text}</p>
           </li>
@@ -65,15 +63,71 @@ const lead = t.lead.split(" ");
 </section>
 
 <style>
-  .photo {
-    aspect-ratio: 4 / 4.6;
+  /* El retrato de fondo: todo el alto de la sección, a la derecha, tenue. Encima, grano recortado por
+     la silueta (::after con la misma foto como máscara): se lee como una impresión granulada, no
+     como una foto más. */
+  /* Desde abajo de todo hasta la altura donde empieza la frase (el padding de arriba de la sección).
+     La silueta ocupa del 5.1% al 100% del alto del archivo (arriba es transparente). Con 30% de zoom
+     la foto mide 1.3/0.949 ≈ 1.37 del alto de la caja; con top 18.9% (= 0.051 × 1.37 / 0.37) el pelo
+     queda en el borde de arriba y lo que sobra se corta abajo. Corrida a la derecha un 25% de su
+     propio ancho: 0.25 × 1.37 × 0.75 (proporción del archivo) ≈ 25.7cqh. */
+  .bg-portrait {
+    --size: auto calc(130% / 0.949);
+    --pos: right calc(4% - 25.7cqh) top 18.9%;
+    container-type: size;
+    position: absolute;
+    inset: 7rem 0 0;
+    pointer-events: none;
   }
   @media (min-width: 768px) {
-    .photo {
-      aspect-ratio: 4 / 5;
+    .bg-portrait {
+      top: 10rem;
     }
   }
-  [data-a-img] {
-    will-change: transform;
+  .bg-portrait::before,
+  .bg-portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .bg-portrait::before {
+    background: var(--photo) var(--pos) / var(--size) no-repeat;
+    opacity: 0.16;
+    filter: grayscale(0.6);
+  }
+  .bg-portrait::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .086 0 0 0 0 .075 0 0 0 1.6 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask: var(--photo) var(--pos) / var(--size) no-repeat;
+    opacity: 0.35;
+  }
+  :global(.dark) .bg-portrait::before {
+    opacity: 0.12;
+  }
+  :global(.dark) .bg-portrait::after {
+    filter: invert(1);
+    opacity: 0.25;
+  }
+  /* Celular y tablet: la sección es muy alta y a todo el alto la cara quedaría gigante. El tamaño va por
+     el ancho (115% × 1.3 × 1.3 de zoom) y se corta en el pecho (55% del alto del archivo): lo que queda
+     bajo el borde mide 0.45 × 194.35% × 1152/864 ≈ 116.6cqw. Corrida un 25% de su ancho (0.25 × 194.35%). */
+  @media (max-width: 1023px) {
+    .bg-portrait {
+      --size: 194.35% auto;
+      --pos: left calc(50% + 48.6cqw) bottom -116.6cqw;
+    }
+  }
+  /* Cada ícono se dibuja cuadro a cuadro una sola vez, cuando su fila entra (reveal-observer › .revealed). */
+  .revealed .pix rect {
+    animation: pix-on 1ms steps(1, end) calc(300ms + var(--d) * 55ms) backwards;
+  }
+  @keyframes pix-on {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .revealed .pix rect {
+      animation: none;
+    }
   }
 </style>

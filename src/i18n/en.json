@@ -87,14 +87,7 @@
         "company": "Triba"
       },
       {
-        "quote": "We're really happy with Julián's work. You can already feel the quality and the care he's putting into our website, and we can't wait to see the project live. We're in very good hands.",
-        "initials": "FP",
-        "name": "Federico Pleitavino",
-        "role": "Owner",
-        "company": "SP Estampados"
-      },
-      {
-        "quote": "Julián is bringing our website to life with a just, professional tone that reflects our seriousness and respect. We're thrilled with the progress and can't wait to see the project go online.",
+        "quote": "Julián brought our website to life with a just, professional tone that reflects our seriousness and respect. We're thrilled with the result.",
         "initials": "GP",
         "name": "Gianluca Petrungaro",
         "role": "Owner",
@@ -112,57 +105,28 @@
   "contact": {
     "title": "Let's work",
     "highlight": "together",
-    "description": "Do you have a project in mind? I'm open to new opportunities and collaborations. Let's talk.",
+    "description": "Tell me what your business needs and I'll get back to you with a proposal and a quote, no strings attached.",
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "Email",
     "emailSubject": "Enquiry about a web project"
   },
   "about": {
-    "label": "FullStack Web Developer",
-    "title": "About",
-    "highlight": "me",
-    "introLead": "I build websites that look good, load fast and help people get in touch.",
-    "intro": "I'm Julián Recarte, a FullStack web developer. I work with businesses and brands that need a landing page, a website, a custom web app or a larger platform. I make sure it loads fast, makes sense at first glance and is easy to find, for people as well as search engines and AI tools.",
-    "ctaPrimary": "Let's talk about your project",
-    "ctaSecondary": "View projects",
-    "metaDescription": "Julián Recarte, FullStack web developer. Landing pages, websites, custom web apps and platforms. 100% remote, in Spanish, English and Italian.",
     "teaserTitle": "Behind",
     "teaserHighlight": "every project",
     "teaserText": "I'm a FullStack web developer working 100% remotely with clients worldwide, in Spanish, English and Italian. I like every site to be fast, tidy and genuinely useful to whoever owns it.",
     "cta": "More about me",
-    "factsTitle": "At a",
-    "factsHighlight": "glance",
     "facts": [
       { "label": "Role", "value": "FullStack web developer (frontend and backend)", "icon": "code" },
       { "label": "Languages", "value": "Spanish · English · Italian", "stat": "3", "icon": "globe" },
       { "label": "Work style", "value": "Remote, with clients worldwide", "stat": "100", "suffix": "%", "icon": "remote" },
       { "label": "Services", "value": "Landing pages · Websites · Custom web apps · Platforms", "icon": "layers" }
     ],
-    "stack": ["Astro", "Tailwind CSS", "GSAP", "Supabase", "Node.js", "TypeScript"],
-    "faqTitle": "Frequently asked",
-    "faqHighlight": "questions",
-    "faq": [
-      { "q": "What services do you offer?", "a": "I make landing pages, websites, custom web apps with a backend (user accounts, dashboards, payments) and larger platforms. Starting prices are in the Solutions section on the home page." },
-      { "q": "Do you work remotely?", "a": "Yes, 100% remote. I work with clients from different countries, in Spanish, English and Italian." },
-      { "q": "How long does a project take?", "a": "A landing page is usually ready in 1 to 2 weeks. A site with a catalog or ecommerce takes 3 to 6 weeks, depending on scope and content." },
-      { "q": "What technologies do you use?", "a": "Mostly Astro, Tailwind CSS, GSAP, Supabase, Node.js and TypeScript. But I pick the technology based on what each project needs." },
-      { "q": "Can I edit the site myself?", "a": "Yes. If the project calls for it, I build an admin panel so you can change content, products or orders without depending on anyone." },
-      { "q": "How do we start?", "a": "Message me on WhatsApp or by email with your idea. We chat to understand what you need, I send you a proposal with a quote, and we get going." }
-    ],
-    "principlesTitle": "What I",
-    "principlesHighlight": "care about",
     "principles": [
       { "title": "Fast loading", "text": "Every site is built to run well on any phone and any connection. Speed isn't an extra: it's what makes people stay and helps you rank better on Google." },
       { "title": "Attention to detail", "text": "Typography, spacing, animations and accessibility: I care about all of it. A polished site conveys the same trust you want your brand to convey." },
       { "title": "Direct contact", "text": "You talk to me, no middlemen. I keep you posted on every stage, in Spanish, English or Italian, and I reply fast." }
-    ],
-    "closingTitle": "Got a project",
-    "closingHighlight": "in mind?",
-    "closingText": "Tell me your idea and I'll get back to you with a proposal and a quote. No strings attached.",
-    "closingWhatsapp": "Message me on WhatsApp",
-    "closingEmail": "Send an email",
-    "backHome": "Back to home"
+    ]
   },
   "caseStudies": {
     "backLabel": "Back to projects",
@@ -180,11 +144,6 @@
       "adminPanel": {
         "badges": ["Admin panel", "Subscribers panel", "Multilanguage", "Full self-management", "Multicurrency subscription"]
       }
-    },
-    "sp-soluciones-textiles": {
-      "title": "SP Soluciones Textiles",
-      "description": "Landing page for a textile business with service catalog, work gallery, and direct WhatsApp connection. Clean design with brand identity.",
-      "subtitle": "Landing page with service catalog and direct WhatsApp connection."
     },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
@@ -216,9 +175,7 @@
     }
   },
   "footer": {
-    "copyright": "© {year}",
-    "about": "About",
-    "loadTime": "This page loaded in {t} on your device."
+    "copyright": "© {year}"
   },
   "layout": {
     "skipLink": "Skip to main content",
@@ -237,19 +194,38 @@
       "words": [
         "websites",
         "landing pages",
-        "custom web apps",
         "platforms"
       ],
-      "tail": "that load fast and help people get in touch."
+      "tails": [
+        "that get you found and chosen.",
+        "that turn visits into inquiries.",
+        "that organize your work."
+      ]
     },
-    "eyebrow": "FullStack web developer",
+    "eyebrow": "Web developer",
+    "faq": {
+      "title": "Frequently asked",
+      "highlight": "questions",
+      "items": [
+        { "q": "How long does a project take?", "a": "A landing page is usually ready in 1 to 2 weeks. A site with a catalog or ecommerce takes 3 to 6 weeks, depending on scope and content." },
+        { "q": "Can I edit the site myself?", "a": "Yes. If the project calls for it, I build an admin panel so you can change content, products or orders without depending on anyone." },
+        { "q": "Do you work remotely?", "a": "Yes, 100% remote. I work with clients from different countries, in Spanish, English and Italian." },
+        { "q": "How do we start?", "a": "Message me on WhatsApp or by email with your idea. We chat to understand what you need, I send you a proposal with a quote, and we get going." }
+      ]
+    },
+    "invite": {
+      "eyebrow": "Your turn",
+      "title": "Your business, inside and out.",
+      "highlight": "We sort it out on the web.",
+      "cta": "Let’s start your project"
+    },
     "scroll": "Scroll",
     "projects": {
-      "title": "Sites already at work",
+      "title": "Sites already",
+      "highlight": "at work",
       "nextTitle": "Is the next one yours?",
       "nextBody": "Tell me what you have in mind and we will work out how to bring it to the web.",
-      "nextCta": "Tell me your idea",
-      "pick": "Show"
+      "nextCta": "Tell me your idea"
     },
     "closing": {
       "word": "Let's talk"
@@ -274,11 +250,8 @@
       }
     },
     "about": {
-      "cta": "More about me",
       "hi": "I'm Julián.",
       "lead": "I see every project through from start to finish: from the first conversation until your site is live and working.",
-      "body": "I work 100% remotely with businesses and brands from different countries, in Spanish, English and Italian. You talk directly to me, with no middlemen: I keep you posted at every stage and reply quickly.",
-      "photoAlt": "Julián working at a desk",
       "principlesLabel": "What you can expect"
     }
   }

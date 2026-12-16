@@ -4,7 +4,6 @@ import type { ImageMetadata } from "astro";
 import SectionHeader from "./SectionHeader.astro";
 import logoTriba from "@assets/images/logoTriba.svg";
 import logoFer from "@assets/images/logoFer.webp";
-import logoSP from "@assets/images/logoSP.png";
 import logoMultiservizi from "@assets/images/logoMultiservizi.png";
 
 interface TestimonialItem {
@@ -34,7 +33,6 @@ const companyLogos: { match: RegExp; logo: ImageMetadata }[] = [
   { match: /triba/i, logo: logoTriba },
   { match: /multiservizi/i, logo: logoMultiservizi },
   { match: /pino/i, logo: logoFer },
-  { match: /sp|estampado/i, logo: logoSP },
 ];
 
 function logoFor(company: string): ImageMetadata | null {

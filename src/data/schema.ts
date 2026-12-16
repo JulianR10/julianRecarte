@@ -37,32 +37,6 @@ export function websiteSchema(lang: string) {
   };
 }
 
-/** Página "Sobre mí" como AboutPage, ligada a la entidad Person por @id. */
-export function aboutPageSchema({
-  lang,
-  name,
-  description,
-  path,
-}: {
-  lang: string;
-  name: string;
-  description: string;
-  path: string;
-}) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    "@id": `${SITE}${path}#about`,
-    url: `${SITE}${path}`,
-    name,
-    description,
-    inLanguage: lang,
-    isPartOf: { "@id": `${SITE}/${lang}/#website` },
-    mainEntity: { "@id": `${SITE}/#person` },
-    about: { "@id": `${SITE}/#person` },
-  };
-}
-
 /** Servicio profesional (freelance remoto) con las soluciones ofrecidas. */
 export function professionalServiceSchema({
   lang,
@@ -133,19 +107,6 @@ export function reviewsSchema(items: { quote: string; name: string }[]) {
   }));
 }
 
-/** FAQPage a partir de preguntas visibles en la página. */
-export function faqSchema(items: FaqItem[]) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: items.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
-  };
-}
-
 /** BreadcrumbList simple de dos niveles (Inicio → página). */
 export function breadcrumbSchema({
   lang,
@@ -175,5 +136,18 @@ export function breadcrumbSchema({
         item: `${SITE}${path}`,
       },
     ],
+  };
+}
+
+/** FAQPage a partir de preguntas visibles en la página. */
+export function faqSchema(items: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
   };
 }

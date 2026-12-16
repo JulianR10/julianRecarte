@@ -4,9 +4,8 @@
 //
 // Recorrido, en el orden de las preguntas de un cliente (¿qué hace? ¿es bueno? ¿cuánto
 // cuesta? ¿quién es?): hero → Portfolio (con el testimonio de cada cliente) · Soluciones
-// · Sobre mí · cierre. Una hoja por sección: el Portfolio en el naranja de la marca
-// (.sheet-brand) y después, alternando, superficie clara (.sheet) y papel (.sheet-paper).
-// Las hojas siguen el tema (claro u oscuro), salvo la naranja. La que sigue al hero (escena fija) sube por
+// · Sobre mí · cierre. Una hoja por sección, alternando superficie clara (.sheet) y papel
+// (.sheet-paper); siguen el tema (claro u oscuro). La que sigue al hero (escena fija) sube por
 // encima de él (margen negativo de 100lvh, el alto de su escenario), así no hay pantallas vacías entre escenas; las
 // demás solo montan sus esquinas sobre la anterior.
 import Layout from "@layouts/Layout.astro";
@@ -16,6 +15,7 @@ import Nav from "@components/Nav.astro";
 import Footer from "@components/Footer.astro";
 import HeroStage from "@components/v2/HeroStage.astro";
 import Statement from "@components/v2/Statement.astro";
+import Faq from "@components/v2/Faq.astro";
 import Portfolio from "@components/v2/Portfolio.astro";
 import SolucionesStack from "@components/v2/SolucionesStack.astro";
 import Closing from "@components/v2/Closing.astro";
@@ -28,7 +28,7 @@ import { V2_HERO_WIDTHS, V2_HERO_SIZES } from "@data/v2-hero";
 import { homePath } from "@data/home";
 import { projects, quoteFor, type Quote } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
-import { websiteSchema, professionalServiceSchema, projectsItemList, reviewsSchema } from "@data/schema";
+import { websiteSchema, professionalServiceSchema, projectsItemList, reviewsSchema, faqSchema } from "@data/schema";
 
 export async function getStaticPaths() {
   return ["es", "en", "it"].map((lang) => ({ params: { lang } }));
@@ -59,6 +59,7 @@ const schema = [
   professionalServiceSchema({ lang, jobTitle: t.layout.jobTitle, bio: t.layout.bio, services: t.soluciones.items }),
   projectsItemList(lang, publicProjects),
   ...reviewsSchema(Object.values(quotes)), // solo las reseñas que se ven en la página
+  faqSchema(t.v2.faq.items),
 ];
 
 // Mismos parámetros que el <Image> del hero: si no, el navegador baja el retrato dos veces.
@@ -72,7 +73,7 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
 
   <HeroStage t={t.v2} promise={t.v2.promise} name={t.hero.greetingName} cta={t.hero.cta} waMessage={t.layout.whatsappMessage} />
 
-  <div class="sheet-brand relative z-[1] -mt-[100lvh]">
+  <div class="sheet relative z-[1] -mt-[100lvh]">
     <Portfolio lang={lang} t={t.v2.projects} tp={t.projects} quotes={quotes} waMessage={t.layout.whatsappMessage} />
   </div>
 
@@ -83,9 +84,13 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
   </div>
 
   <div class="sheet relative z-[3] -mt-8 md:-mt-10">
-    <Statement lang={lang} eyebrow={t.nav.about} t={t.v2.about} about={t.about} />
+    <Statement t={t.v2.about} about={t.about} />
   </div>
 
-  <Closing word={t.v2.closing.word} eyebrow={t.nav.contact} facts={t.about.facts} t={t.contact} waMessage={t.layout.whatsappMessage} />
+  <div class="sheet-paper relative z-[4] -mt-8 md:-mt-10">
+    <Faq t={t.v2.faq} />
+  </div>
+
+  <Closing word={t.v2.closing.word} facts={t.about.facts} t={t.contact} waMessage={t.layout.whatsappMessage} />
   <Footer slot="footer" lang={lang} t={t.footer} />
 </Layout>

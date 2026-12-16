@@ -1,0 +1,15 @@
+---
+/**
+ * Un título partido en palabras para la entrada de marca (globals.css › .tw): cada palabra sube
+ * desde abajo de su línea. `start` continúa el escalonado si el título tiene más de un tramo.
+ */
+interface Props {
+  text: string;
+  start?: number;
+}
+
+const { text, start = 0 } = Astro.props;
+const words = text.split(" ");
+---
+
+{words.map((w, i) => <><span class="tw"><span style={`--i: ${start + i}`}>{w}</span></span>{i < words.length - 1 ? " " : ""}</>)}

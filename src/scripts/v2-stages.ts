@@ -1,5 +1,8 @@
 import { onScroll } from "@scripts/scroll-source";
 import { planPicker } from "@scripts/plan-picker";
+import { screens } from "@scripts/screens";
+import { workShapes } from "@scripts/work-shape";
+import { charify, decode, DIGITS, type Run } from "@scripts/decode";
 
 // Escenas de /v2. Cada sección alta lleva un hijo `sticky`, lee su propio progreso
 // (0–1) y escribe estilos directo. Sin GSAP: el scroll lo mueve Lenis (o el scroll
@@ -7,10 +10,8 @@ import { planPicker } from "@scripts/plan-picker";
 // conserva el mapeo (lo maneja la barra de scroll), pero sin blur ni derivas.
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Dónde cae v entre a y b, recortado a 0–1. La unidad de cada "beat". */
 const range = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
-const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 /** 0 cuando el tope de la sección toca el del viewport, 1 cuando el hijo sticky se suelta. */
 function pinProgress(rect: { top: number; height: number }, vh: number): number {
@@ -98,55 +99,102 @@ function fitText(els: HTMLElement[], max?: () => number, onFit?: (size: number) 
 }
 
 /* ---------------------------------------------------------------- hero */
-// Pin de 220svh (sección de 320svh). La intro ocupa la primera pantalla de scroll con una
-// curva suave (arranca y termina despacio): con easeOut en 45svh, dos ruedazos la vaciaban.
-// La promesa entra mientras el nombre todavía se abre: antes había un tramo con la pantalla vacía.
-// 0.00–0.14  el eyebrow se va
-// 0.00–0.32  el nombre se abre hacia los costados; el retrato baja (0.02–0.36)
-// 0.05–0.35  el brillo sube y la grilla aparece detrás
-// 0.10–0.75  las tarjetas suben, cada una a su profundidad (visibles 0.14–0.72)
-// 0.16–0.39  la promesa entra palabra por palabra; el botón aparece en 0.30–0.40
-// 0.38–0.54  la pastilla recorre lo que vendo y vuelve a la primera (por tramos: cada palabra rueda sola)
-// 0.545–1    la hoja siguiente sube (coverStart): la escena se aleja y se oscurece
-const smooth = (t: number) => t * t * (3 - 2 * t);
+// Pin de 184svh (sección de 284svh). El primer cuadro ya está completo (promesa y botón).
+// La palabra naranja no depende del scroll: rota sola cada ROT_MS con un chispazo.
+// Todo lo que cambia de cuadro va por tiempo, con clases (el CSS en HeroStage.astro): así nunca
+// queda a medias si el scroll frena, y al volver arriba se rearma por el mismo camino.
+// 0.04       la promesa se descifra y se va, y la invitación se descifra en su lugar (decode.ts);
+//            .first-out: el retrato se aleja desenfocándose, la firma y el botón se apagan;
+//            .invite-on: "Tu turno" y el botón llegan enfocándose
+// 0.457–1    la hoja siguiente sube (coverStart): la escena se aleja y se oscurece
+const FIRST_OUT = 0.04;
+// Tiempos del descifrado (ms). Ida: la promesa se va rápido y la invitación entra encima, sin
+// pantalla vacía. Vuelta: más corta. Todo cabe en ~1s.
+const PROMISE_OUT: Run = { spread: 320, hold: 140 };
+const INVITE_IN: Run = { delay: 240, spread: 560, hold: 260 };
+const INVITE_OUT: Run = { spread: 220, hold: 110 };
+const PROMISE_IN: Run = { delay: 160, spread: 420, hold: 220 };
+// Cada par (palabra + final) queda 5s: ahora cambia la frase entera y tiene que dar tiempo a leerla.
+const ROT_MS = 5000;
+// El final viejo se descifra y se va (~0.3s) y el nuevo entra junto con la palabra.
+const TAIL_OUT: Run = { spread: 180, hold: 110 };
+const TAIL_IN: Run = { spread: 380, hold: 200 };
+const SWAP_MS = 300;
+
+/**
+ * Rota la palabra del hero y su final: la palabra vieja se apaga titilando (.is-off) y la nueva entra
+ * con un chispazo (.is-zap); el final se descifra (decode.ts). Solo mientras el hero está en
+ * pantalla, la pestaña visible y el cursor fuera de la frase (para poder leerla).
+ */
+function rotator(root: HTMLElement, tail: HTMLElement, paused: () => boolean, visible: () => boolean) {
+  const words: string[] = JSON.parse(root.dataset.words ?? "[]");
+  const tails: string[] = JSON.parse(root.dataset.tails ?? "[]");
+  const text = q(root, "[data-rot-text]");
+  const zaps = qa(root, "[data-rot-zap]");
+  if (words.length < 2) return { stop: () => {}, settle: () => {} };
+  let i = 0;
+  let swap = 0;
+  let stopTail = () => {};
+  const tick = () => {
+    if (paused() || document.hidden) return;
+    root.classList.remove("is-zap");
+    root.classList.add("is-off");
+    stopTail();
+    stopTail = decode(charify(tail), "out", TAIL_OUT);
+    swap = window.setTimeout(() => {
+      // Si la promesa empezó a irse en este rato, no reescribir: borraría sus letras partidas.
+      // El final a medio irse lo recupera el descifrado de vuelta de la promesa.
+      if (!visible()) return root.classList.remove("is-off");
+      i = (i + 1) % words.length;
+      [text, ...zaps].forEach((el) => (el.textContent = words[i]));
+      tail.textContent = tails[i] ?? "";
+      const chars = charify(tail);
+      chars.forEach((c) => c.classList.add("dc-h"));
+      stopTail = decode(chars, "in", TAIL_IN);
+      root.classList.remove("is-off");
+      void root.offsetWidth; // reinicia las animaciones del chispazo
+      root.classList.add("is-zap");
+    }, SWAP_MS);
+  };
+  const timer = window.setInterval(tick, ROT_MS);
+  return {
+    stop: () => {
+      window.clearInterval(timer);
+      window.clearTimeout(swap);
+      stopTail();
+    },
+    /** Corta el descifrado del final en curso: si no, pelea con el de la promesa por las mismas letras. */
+    settle: () => stopTail(),
+  };
+}
 
 function hero(section: HTMLElement): () => void {
-  const lefts = qa(section, "[data-h-left]");
-  const rights = qa(section, "[data-h-right]");
-  const portrait = q(section, "[data-h-portrait]");
-  const glow = q(section, "[data-h-glow]");
-  const grid = q(section, "[data-h-grid]");
-  const tiles = qa(section, "[data-h-tile]").map((el, i) => ({ el, i, depth: Number(el.dataset.depth) || 1, dir: i % 2 ? 1 : -1 }));
   const still = reduced();
-  const chunks = qa(section, "[data-h-chunk]");
-  const chipWords = q(section, "[data-h-words]");
-  const wordEls = qa(chipWords, ".chip-word");
-  const ui = qa(section, "[data-h-ui]");
-  const cta = q(section, "[data-h-cta]");
   const scene = q(section, "[data-h-scene]");
   const dim = q(section, "[data-h-dim]");
   let lastP = 0;
-  let shown = -1; // palabra de la pastilla que está a la vista
+  const promise = q(section, "#v2-promise");
+  // La palabra y su final rotan mientras la promesa está a la vista (antes de que se vaya).
+  const visible = () => lastP < FIRST_OUT;
+  const rot = still
+    ? { stop: () => {}, settle: () => {} }
+    : rotator(q(section, "[data-h-rot]"), q(section, "[data-rot-tail]"), () => !visible() || promise.matches(":hover"), visible);
 
-  // Las dos líneas no pasan de ~55% del alto: en apaisado (celular acostado) no tapan todo.
-  // El eyebrow arranca donde arranca el trazo de la R: el lado izquierdo de la letra
-  // (side bearing) se mide con canvas, que da la caja real del glifo.
-  const role = q(section, ".role");
-  const ctx = document.createElement("canvas").getContext("2d");
-  const alignRole = (size: number) => {
-    if (!ctx) return;
-    const cs = getComputedStyle(rights[0]);
-    ctx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
-    const letter = (rights[0].textContent ?? "").trim().charAt(0).toUpperCase() || "R";
-    role.style.setProperty("--r-lsb", `${Math.max(0, -ctx.measureText(letter).actualBoundingBoxLeft)}px`);
-  };
-  const stopFit = fitText([...lefts, ...rights], () => (window.innerHeight * 0.55) / (2 * 0.86), alignRole);
-
-  // Ancho de cada palabra de la pastilla: la pastilla se estira de una a otra.
-  let widths: number[] = [];
-  const measure = () => {
-    chipWords.style.width = "";
-    widths = wordEls.map((w) => w.getBoundingClientRect().width);
+  // Descifrado: la invitación empieza oculta, letra por letra. La promesa se parte recién al irse
+  // (la palabra y el final que rotan reescriben su texto; charify solo parte lo nuevo).
+  const inviteChars = charify(q(section, "[data-h-inv-text]"));
+  inviteChars.forEach((c) => c.classList.add("dc-h"));
+  let isOut = false;
+  let stopDecode: (() => void)[] = [];
+  const flip = (out: boolean) => {
+    isOut = out;
+    stopDecode.forEach((stop) => stop());
+    rot.settle();
+    const promiseChars = charify(promise);
+    const run = (r: Run) => ({ ...r, instant: still });
+    stopDecode = out
+      ? [decode(promiseChars, "out", run(PROMISE_OUT)), decode(inviteChars, "in", run(INVITE_IN))]
+      : [decode(inviteChars, "out", run(INVITE_OUT)), decode(promiseChars, "in", run(PROMISE_IN))];
   };
 
   // El escenario sticky mide 100lvh (el alto con la barra de URL escondida): así no queda una franja
@@ -157,159 +205,46 @@ function hero(section: HTMLElement): () => void {
   const render = (p: number) => {
     lastP = p;
 
-    const spread = smooth(range(p, 0, 0.32));
-    lefts.forEach((el) => (el.style.transform = `translate3d(${-spread * 105}vw, 0, 0)`));
-    rights.forEach((el) => (el.style.transform = `translate3d(${spread * 105}vw, 0, 0)`));
-
-    const sink = smooth(range(p, 0.02, 0.36));
-    portrait.style.transform = `translate3d(0, ${sink * 80}svh, 0) scale(${lerp(1, 0.86, sink)})`; // sale entero: no se cruza con las tarjetas
-
-    const g = easeOut(range(p, 0.05, 0.35));
-    glow.style.transform = `translate3d(-50%, ${lerp(-15, -50, g)}%, 0) scale(${lerp(0.8, 1.1, g)})`;
-    glow.style.opacity = String(lerp(0.35, 1, g));
-    const gr = easeOut(range(p, 0.08, 0.35));
-    grid.style.opacity = String(gr);
-    grid.style.transform = `scale(${lerp(1.15, 1, gr)})`;
-
-    // Tarjetas: entran de a una girando desde el fondo, suben cada una a su profundidad
-    // y se van antes de llegar arriba (en celular el nav es transparente).
-    const drift = range(p, 0.1, 0.75);
-    const tileOut = 1 - range(p, 0.6, 0.72);
-    const from = window.innerWidth < 768 ? 30 : 48;
-    tiles.forEach(({ el, i, depth, dir }) => {
-      const k = easeOut(range(p, 0.14 + i * 0.025, 0.3 + i * 0.025));
-      const turn = still ? 0 : 1 - k;
-      el.style.transform =
-        `translate3d(0, ${lerp(from, -22, drift) * depth}svh, 0) perspective(900px) ` +
-        `rotateX(${turn * 40}deg) rotateY(${dir * turn * -32}deg) rotate(${dir * lerp(-3, 3, drift)}deg) scale(${lerp(0.72, 1, k)})`;
-      el.style.opacity = String(Math.min(k, tileOut));
-    });
-
-    chunks.forEach((el, i) => {
-      const k = easeOut(range(p, 0.16 + i * 0.012, 0.28 + i * 0.012));
-      el.style.opacity = String(k);
-      el.style.transform = k < 1 ? `translate3d(0, ${(1 - k) * 0.35}em, 0)` : "none";
-    });
-
-    // Por tramos, no atada al scroll: el tramo elige la palabra y la transición CSS la hace
-    // rodar. Si la pastilla siguiera al scroll, al frenar quedaba a mitad de camino.
-    if (widths.length > 1) {
-      const i = Math.round(range(p, 0.38, 0.54) * (widths.length - 1));
-      if (i !== shown) {
-        shown = i;
-        chipWords.style.transform = `translate3d(0, calc(${-i} * var(--h)), 0)`;
-        chipWords.style.width = `${widths[i]}px`;
-      }
-    }
-
-    const c = easeOut(range(p, 0.3, 0.4));
-    cta.style.opacity = String(c);
-    cta.style.transform = `translate3d(0, ${(1 - c) * 16}px, 0)`;
-    cta.style.visibility = c === 0 ? "hidden" : "visible";
-
-    const uiOut = 1 - range(p, 0, 0.14);
-    ui.forEach((el) => {
-      el.style.opacity = String(uiOut);
-      el.style.visibility = uiOut === 0 ? "hidden" : "";
-    });
+    const out = p >= FIRST_OUT;
+    if (out !== isOut) flip(out);
+    section.classList.toggle("first-out", out);
+    section.classList.toggle("invite-on", out);
 
     const recede = range(p, coverStart(sectionH, stageH), 1);
     scene.style.transform = recede > 0 ? `translate3d(0, ${-recede * 12}svh, 0) scale(${1 - recede * 0.04})` : "";
     dim.style.opacity = String(recede * 0.55);
   };
 
-  // Las tarjetas siguen al mouse (solo puntero fino; la suavidad la pone la transición CSS).
-  const onPointer = (e: PointerEvent) => {
-    if (lastP > 0.8) return;
-    const mx = ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3);
-    const my = ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3);
-    tiles.forEach(({ el }) => {
-      el.style.setProperty("--mx", mx);
-      el.style.setProperty("--my", my);
-    });
-  };
   const follow = !still && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (follow) window.addEventListener("pointermove", onPointer, { passive: true });
 
-  // Halo en dither detrás de la grilla (hero-dither.ts): fuera del camino crítico, en un momento ocioso.
+  // Halo en dither detrás del contenido (hero-dither.ts), solo con puntero fino: fuera del camino
+  // crítico, en un momento ocioso.
   let stopDither = () => {};
   let alive = true;
   const idle = window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200));
   if (follow)
     idle(() =>
       import("@scripts/hero-dither").then((m) => {
-        if (alive && m.canRun()) stopDither = m.heroDither(scene, grid);
+        if (alive && m.canRun()) stopDither = m.heroDither(scene, q(section, "[data-h-glow]").nextElementSibling);
       }),
     );
 
-  measure();
-  const remeasure = () => {
-    measure();
-    shown = -1; // measure() borró el ancho: hay que volver a escribirlo
-    render(lastP);
-  };
-  // En celular, la barra de URL dispara `resize` al entrar y salir: solo cambia el alto, así que las
-  // palabras de la pastilla se vuelven a medir únicamente si cambió el ancho.
-  let lastW = window.innerWidth;
+  // En celular, la barra de URL dispara `resize` al entrar y salir: solo cambia el alto.
   const onResize = () => {
     stageH = stage.offsetHeight;
     sectionH = section.offsetHeight;
-    if (window.innerWidth !== lastW) {
-      lastW = window.innerWidth;
-      remeasure();
-    }
   };
-  document.fonts?.ready.then(remeasure);
   window.addEventListener("resize", onResize);
   const stop = drive(section, () => stageH, (p) => render(p));
 
   return () => {
     stop();
-    stopFit();
+    rot.stop();
+    stopDecode.forEach((s) => s());
     window.removeEventListener("resize", onResize);
-    window.removeEventListener("pointermove", onPointer);
     alive = false;
     stopDither();
   };
-}
-
-/* ----------------------------------------------------------- statement */
-// Sobre mí, sin pin: todo se mide contra la posición de cada pieza en la pantalla.
-// · frase: las palabras se encienden de a una (de su borde de arriba al 85% del alto
-//   hasta el de abajo al 50%)
-// · foto: se descubre de abajo hacia arriba al entrar y la imagen se desplaza adentro del marco
-// Con movimiento reducido, la foto se muestra entera desde el principio.
-function statement(section: HTMLElement): () => void {
-  const heading = q(section, "h2");
-  const words = qa(section, "[data-w]");
-  const photo = section.querySelector<HTMLElement>("[data-a-photo]");
-  const img = section.querySelector<HTMLElement>("[data-a-img]");
-  const last = words.map(() => -1);
-  const N = words.length;
-  const still = reduced();
-
-  return watch(section, (_rect, vh) => {
-    // Primero leer, después escribir.
-    const r = heading.getBoundingClientRect();
-    const pr = photo?.getBoundingClientRect();
-
-    if (!still && photo && img && pr) {
-      const through = clamp((vh - pr.top) / (vh + pr.height)); // 0 entra por abajo → 1 sale por arriba
-      const open = easeOut(range(vh - pr.top, 0, pr.height * 0.85));
-      photo.style.clipPath = open < 1 ? `inset(${(1 - open) * 100}% 0 0 0 round 0.75rem)` : "";
-      img.style.transform = `translate3d(0, ${lerp(-6, 6, through)}%, 0) scale(${lerp(1.12, 1, open)})`;
-    }
-
-    const t = range(vh * 0.85 - r.top, 0, r.height + vh * 0.35);
-    words.forEach((w, i) => {
-      const k = clamp((t * (N + 2) - i) / 2); // borde suave de dos palabras
-      const o = Math.round((0.2 + 0.8 * k) * 100) / 100;
-      if (o !== last[i]) {
-        last[i] = o;
-        w.style.opacity = String(o);
-      }
-    });
-  });
 }
 
 /* --------------------------------------------------------------- stack */
@@ -331,50 +266,87 @@ function stack(section: HTMLElement): () => void {
   });
 }
 
-/* ---------------------------------------------------------------- deck */
-// Portfolio en celular: las obras en abanico (el CSS está en Portfolio.astro). Tocar una de las
-// de atrás la trae al frente; el foco pasa a su título, así el lector de pantalla la anuncia.
-// Mismo cálculo que sideOf en Portfolio.astro, que dibuja el estado inicial.
-const fanSide = (i: number, front: number, n: number) => {
-  const k = (i - front + n) % n;
-  return k === 0 ? "0" : k === 1 ? "1" : k === n - 1 ? "-1" : "back";
-};
+/* ---------------------------------------------------------------- reel */
+// Entradas de marca en toda la página: cada pieza [data-reel] recibe .is-in al entrar en pantalla y
+// el CSS la anima por tiempo (imágenes que se enfocan, el Portfolio), así siempre termina entera.
+// Las que llevan [data-decode] (títulos, capítulos, cifras) además se descifran como la invitación
+// del hero: la firma que une las secciones. Si salen por abajo se rearman y vuelven a entrar al
+// bajar otra vez. Con movimiento reducido no corre: todo quieto y visible.
+/** Cuánto tarda en descifrarse un texto según su largo: corto y rápido, largo sin eternizarse. */
+const decodeRun = (el: HTMLElement, n: number): Run => ({
+  spread: clamp(n * 16, 220, 650),
+  hold: 220,
+  glyphs: el.dataset.decode === "num" ? DIGITS : undefined,
+});
 
-function deck(shelf: HTMLElement): () => void {
-  const works = qa(shelf, ":scope > .work");
-  const onClick = (e: Event) => {
-    const work = (e.target as Element).closest(".pick")?.closest<HTMLElement>(".work");
-    if (!work) return;
-    const front = works.indexOf(work);
-    works.forEach((w, i) => (w.dataset.side = fanSide(i, front, works.length)));
-    q(work, "h3").focus({ preventScroll: true });
+function reel(section: HTMLElement): () => void {
+  if (reduced()) return () => {};
+  const items = qa(section, "[data-reel]");
+  // Lo que ya está en pantalla al llegar (p. ej. al volver de un case study, con la tarjeta que se
+  // transforma) queda quieto y visible: .seen apaga la entrada.
+  const vh = window.innerHeight;
+  items.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < vh * 0.88 && r.bottom > 0) el.classList.add("is-in", "seen");
+  });
+  const letters = new Map<Element, HTMLElement[]>();
+  const stops = new Map<Element, () => void>();
+  const hide = (el: Element) => {
+    stops.get(el)?.();
+    letters.get(el)!.forEach((c) => {
+      c.classList.remove("dc-s");
+      c.classList.add("dc-h");
+    });
   };
-  shelf.addEventListener("click", onClick);
-  return () => shelf.removeEventListener("click", onClick);
+  items
+    .filter((el) => el.hasAttribute("data-decode"))
+    .forEach((el) => {
+      letters.set(el, charify(el));
+      if (!el.classList.contains("seen")) hide(el);
+    });
+  section.classList.add("reel");
+  const io = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        const chars = letters.get(e.target);
+        if (e.isIntersecting) {
+          if (chars && !e.target.classList.contains("is-in")) {
+            stops.get(e.target)?.();
+            stops.set(e.target, decode(chars, "in", decodeRun(e.target as HTMLElement, chars.length)));
+          }
+          e.target.classList.add("is-in");
+        } else if (e.boundingClientRect.top > 0) {
+          e.target.classList.remove("is-in", "seen");
+          if (chars) hide(e.target);
+        }
+      }),
+    { rootMargin: "0px 0px -12% 0px" },
+  );
+  items.forEach((el) => io.observe(el));
+  return () => {
+    io.disconnect();
+    stops.forEach((stop) => stop());
+    letters.forEach((chars) => chars.forEach((c) => c.classList.remove("dc-h", "dc-s")));
+    section.classList.remove("reel");
+    items.forEach((el) => el.classList.remove("is-in", "seen"));
+  };
 }
 
 /* ------------------------------------------------------------- closing */
-// La palabra final sube desde abajo de su línea mientras la hoja entra en pantalla.
+// La palabra final ocupa el ancho de la hoja (fitText); entra descifrándose como los títulos
+// ([data-decode], escena reel): el cierre repite el gesto del hero.
 function closing(section: HTMLElement): () => void {
-  const word = q(section, "[data-c-word]");
-  const stopFit = fitText([word]);
-  const stop = watch(section, (rect, vh) => {
-    const k = easeOut(range(vh - rect.top, vh * 0.1, vh * 0.95));
-    word.style.transform = `translate3d(0, ${(1 - k) * 70}%, 0)`;
-  });
-  return () => {
-    stop();
-    stopFit();
-  };
+  return fitText([q(section, "[data-c-word]")]);
 }
 
 const SCENES: [string, (el: HTMLElement) => () => void][] = [
   ["[data-v2-hero]", hero],
-  ["[data-v2-statement]", statement],
   ["[data-v2-stack]", stack],
-  ["[data-v2-deck]", deck],
+  ["body", reel],
   ["[data-v2-closing]", closing],
   ["[data-v2-pick]", planPicker],
+  ["[data-v2-screens]", screens],
+  ["[data-v2-screens]", workShapes],
 ];
 
 let stops: (() => void)[] = [];

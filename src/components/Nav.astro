@@ -33,9 +33,10 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { id: "soluciones", label: t.solutions },
+  // En el orden de la página (v2): primero el Portfolio y después Soluciones.
   { id: "proyectos", label: t.projects },
-  { id: "sobre", label: t.about, href: home ? undefined : `/${lang}/sobre-mi/` },
+  { id: "soluciones", label: t.solutions },
+  { id: "sobre", label: t.about },
   { id: "contacto", label: t.contact },
 ];
 

@@ -13,11 +13,10 @@
 
 - `Layout` siempre emite `Person` (`@id` = `/#person`, con `sameAs` sin `wa.me`). Cada página suma nodos con la prop `schema`.
 - Case studies: `Article` con `datePublished` desde `projects.ts` y `dateModified` = fecha de build.
-- `/sobre-mi`: `AboutPage`, `FAQPage` (FAQ visible), `ProfessionalService` y `BreadcrumbList`.
 
 ## Meta description
 
-`layout.description` (home) y `about.metaDescription`. **Empiezan con "Julián Recarte"** y tienen ~140–160 caracteres con rol, servicios y stack. Si no contiene lo que se buscó, Google la reemplaza: con la anterior mostraba un testimonio al buscar el nombre. Después de cambiarla, pedir reindexación en Search Console.
+`layout.description` (home; `/sobre-mi` y su `about.metaDescription` ya no existen). **Empiezan con "Julián Recarte"** y tienen ~140–160 caracteres con rol, servicios y stack. Si no contiene lo que se buscó, Google la reemplaza: con la anterior mostraba un testimonio al buscar el nombre. Después de cambiarla, pedir reindexación en Search Console.
 
 ## Headers y CSP (`vercel.json`)
 
