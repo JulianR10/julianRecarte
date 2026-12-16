@@ -222,6 +222,13 @@ const TICK = [[2, 5], [2, 6], [3, 6], [3, 7], [4, 6], [4, 7], [5, 5], [5, 6], [6
     position: sticky;
     top: calc(var(--navbar-h) + 1.25rem + var(--i) * 0.85rem);
   }
+  /* Un tramo después de la última: sin él, Plataforma llegaba a su lugar justo cuando la lista
+     terminaba y el mazo se iba entero sin que se viera apilada. */
+  .stack::after {
+    content: "";
+    display: block;
+    height: 25svh; /* padding no sirve: el sticky se frena en la caja de contenido */
+  }
   .stack-item + .stack-item {
     margin-top: 10svh;
   }
