@@ -158,9 +158,12 @@ const toSite = pixelArrow(true);
      en la destacada) es la ficha que la pantalla de cada lado. */
   .shelf {
     display: grid;
+    /* minmax(0, …): la columna nunca crece con el contenido (en iPhone las obras pasaban el ancho). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
   }
   .work {
+    min-width: 0;
     --shape-r: 1.25rem; /* = R de work-shape.ts */
     --neck: 1.25rem;
     position: relative;

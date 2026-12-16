@@ -202,6 +202,8 @@ function hero(section: HTMLElement): () => void {
   const stage = section.firstElementChild as HTMLElement;
   let stageH = stage.offsetHeight;
   let sectionH = section.offsetHeight;
+  // El alejamiento lo hace el CSS con animación de scroll si el navegador la tiene (HeroStage.astro).
+  const cssRecede = CSS.supports("animation-timeline: view()");
   const render = (p: number) => {
     lastP = p;
 
@@ -210,6 +212,7 @@ function hero(section: HTMLElement): () => void {
     section.classList.toggle("first-out", out);
     section.classList.toggle("invite-on", out);
 
+    if (cssRecede) return;
     const recede = range(p, coverStart(sectionH, stageH), 1);
     scene.style.transform = recede > 0 ? `translate3d(0, ${-recede * 12}svh, 0) scale(${1 - recede * 0.04})` : "";
     dim.style.opacity = String(recede * 0.55);

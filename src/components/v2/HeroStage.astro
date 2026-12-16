@@ -162,6 +162,17 @@ const invite = t.invite;
     .copy {
       padding-bottom: calc(100lvh - 100svh);
     }
+    /* Todo centrado: la firma, la promesa (con "Hago" en su renglón) y el botón. */
+    .copy-col {
+      text-align: center;
+    }
+    .copy-col > .fade-up:first-child {
+      justify-content: center;
+      text-align: start;
+    }
+    .lead > :first-child {
+      margin-inline: auto;
+    }
     /* El botón: centrado, del ancho de su texto y más alto (blanco fácil para el pulgar). */
     .cta :global(.btn) {
       display: flex;
@@ -253,6 +264,38 @@ const invite = t.invite;
   [data-h-portrait],
   [data-h-scene] {
     will-change: transform;
+  }
+
+  /* Cuando la hoja siguiente sube (el último viewport del pin), la escena se aleja y se oscurece.
+     Con animación de scroll la mueve el compositor: escrita desde JS en cada scroll, en Safari de
+     iPhone iba un cuadro atrás del dedo y el zoom salía a los tirones. Sin soporte, v2-stages.ts
+     › hero hace lo mismo a mano. `contain` = el tramo del pin (la sección mide más que la pantalla). */
+  @supports (animation-timeline: view()) {
+    [data-v2-hero] {
+      view-timeline: --hero block;
+    }
+    [data-h-scene],
+    [data-h-dim] {
+      animation: h-recede linear both;
+      animation-timeline: --hero;
+      animation-range: contain calc(100% - 100lvh) contain 100%;
+    }
+    [data-h-dim] {
+      animation-name: h-dim;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      /* La regla global acorta las duraciones; acá la duración es el scroll. */
+      [data-h-scene],
+      [data-h-dim] {
+        animation-duration: auto !important;
+      }
+    }
+  }
+  @keyframes h-recede {
+    to { transform: translate3d(0, -12svh, 0) scale(0.96); }
+  }
+  @keyframes h-dim {
+    to { opacity: 0.55; }
   }
 
   /* Como t-display, pero también limitado por el alto: el primer cuadro (firma, promesa y botón)
