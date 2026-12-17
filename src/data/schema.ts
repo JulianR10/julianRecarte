@@ -95,18 +95,6 @@ export function projectsItemList(
   };
 }
 
-/** Reseñas reales mostradas en el sitio (sin agregado inventado). */
-export function reviewsSchema(items: { quote: string; name: string }[]) {
-  return items.map((t) => ({
-    "@context": "https://schema.org",
-    "@type": "Review",
-    author: { "@type": "Person", name: t.name },
-    reviewBody: t.quote,
-    itemReviewed: { "@id": `${SITE}/#service` },
-    reviewRating: { "@type": "Rating", ratingValue: 5, bestRating: 5 },
-  }));
-}
-
 /** BreadcrumbList simple de dos niveles (Inicio → página). */
 export function breadcrumbSchema({
   lang,

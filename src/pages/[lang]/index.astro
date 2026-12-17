@@ -1,43 +1,43 @@
 ---
+// Home rehecha alrededor de escenas que mueve el scroll.
+//
+// Recorrido, en el orden de las preguntas de un cliente (¿qué hace? ¿es bueno? ¿cuánto
+// cuesta? ¿quién es?): hero → Portfolio (con el testimonio de cada cliente) · Soluciones
+// · Sobre mí · cierre. Una hoja por sección, alternando superficie clara (.sheet) y papel
+// (.sheet-paper); siguen el tema (claro u oscuro). La que sigue al hero (escena fija) sube por
+// encima de él (margen negativo de 100lvh, el alto de su escenario), así no hay pantallas vacías entre escenas; las
+// demás solo montan sus esquinas sobre la anterior.
 import Layout from "@layouts/Layout.astro";
 import { getImage } from "astro:assets";
 import heroImg from "@assets/images/yo.webp";
-import Waves from "@components/Waves.astro";
 import Nav from "@components/Nav.astro";
-import Hero from "@components/Hero.astro";
-import Soluciones from "@components/Soluciones.astro";
-import Projects from "@components/Projects.astro";
-import AboutTeaser from "@components/AboutTeaser.astro";
-import Contact from "@components/Contact.astro";
-import Testimonials from "@components/Testimonials.astro";
 import Footer from "@components/Footer.astro";
+import HeroStage from "@components/v2/HeroStage.astro";
+import Statement from "@components/v2/Statement.astro";
+import Faq from "@components/v2/Faq.astro";
+import Portfolio from "@components/v2/Portfolio.astro";
+import SolucionesStack from "@components/v2/SolucionesStack.astro";
+import Closing from "@components/v2/Closing.astro";
 
 import es from "@i18n/es.json";
 import en from "@i18n/en.json";
 import it from "@i18n/it.json";
 import { safeT } from "@i18n/safe-t";
-import { HERO_WIDTHS, HERO_SIZES_MOBILE, HERO_SIZES_DESKTOP, HERO_MEDIA_MOBILE, HERO_MEDIA_DESKTOP } from "@data/hero-image";
-import { projects } from "@data/projects";
+import { V2_HERO_WIDTHS, V2_HERO_SIZES } from "@data/v2-hero";
+import { homePath } from "@data/home";
+import { projects, quoteFor, type Quote } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
-import {
-  websiteSchema,
-  professionalServiceSchema,
-  projectsItemList,
-  reviewsSchema,
-} from "@data/schema";
+import { websiteSchema, professionalServiceSchema, projectsItemList, faqSchema } from "@data/schema";
 
 export async function getStaticPaths() {
-  const langs = ["es", "en", "it"];
-  return langs.map((lang) => ({ params: { lang } }));
+  return ["es", "en", "it"].map((lang) => ({ params: { lang } }));
 }
 
 const { lang } = Astro.params as { lang: string };
-const translations = { es, en, it };
-const raw = translations[lang as keyof typeof translations];
+const raw = { es, en, it }[lang as "es" | "en" | "it"];
 if (!raw) return Astro.redirect("/es/");
 const t = safeT(raw);
 
-// Solo los proyectos con página de caso de estudio entran al ItemList.
 const publicProjects = projects
   .filter((p) => !p.comingSoon)
   .map((p) => {
@@ -45,33 +45,50 @@ const publicProjects = projects
     return { title: copy.title, slug: p.slug, description: copy.description };
   });
 
+// Un testimonio por proyecto, en su tarjeta del portfolio (por autor: el nombre no cambia con el idioma).
+const quotes = Object.fromEntries(
+  projects.flatMap((p) => {
+    const q = quoteFor(p, t.testimonials.items as Quote[]);
+    return q ? [[p.slug, q]] : [];
+  }),
+) as Record<string, Quote>;
+
 const schema = [
   websiteSchema(lang),
-  professionalServiceSchema({
-    lang,
-    jobTitle: t.layout.jobTitle,
-    bio: t.layout.bio,
-    services: t.soluciones.items,
-  }),
+  professionalServiceSchema({ lang, jobTitle: t.layout.jobTitle, bio: t.layout.bio, services: t.soluciones.items }),
   projectsItemList(lang, publicProjects),
-  ...reviewsSchema(t.testimonials.items),
+  faqSchema(t.v2.faq.items),
 ];
 
-// Preload de la imagen LCP (retrato del hero) con la misma optimización que
-// usa <Image> en Hero.astro, para que el navegador la descubra antes.
-const heroPreload = await getImage({ src: heroImg, width: 1024, height: 1536, widths: HERO_WIDTHS });
+// Mismos parámetros que el <Image> del hero: si no, el navegador baja el retrato dos veces.
+const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
+
 ---
 
 <Layout title={t.layout.title} description={t.layout.description} jobTitle={t.layout.jobTitle} lang={lang} personBio={t.layout.bio} schema={schema} t={t.layout}>
-  <link slot="head" rel="preload" as="image" imagesrcset={heroPreload.srcSet.attribute} imagesizes={HERO_SIZES_MOBILE} media={HERO_MEDIA_MOBILE} fetchpriority="high" />
-  <link slot="head" rel="preload" as="image" imagesrcset={heroPreload.srcSet.attribute} imagesizes={HERO_SIZES_DESKTOP} media={HERO_MEDIA_DESKTOP} fetchpriority="high" />
-  <Waves />
-  <Nav slot="nav" lang={lang} t={t.nav} />
-  <Hero slot="hero" t={t.hero} waMessage={t.layout.whatsappMessage} />
-  <Soluciones t={t.soluciones} />
-  <Projects lang={lang} t={t.projects} />
-  <AboutTeaser lang={lang} t={t.about} />
-  <Testimonials t={t.testimonials} />
-  <Contact t={t.contact} waMessage={t.layout.whatsappMessage} />
+  <link slot="head" rel="preload" as="image" imagesrcset={heroPreload.srcSet.attribute} imagesizes={V2_HERO_SIZES} fetchpriority="high" />
+  <Nav slot="nav" lang={lang} t={t.nav} home={homePath(lang)} />
+
+  <HeroStage t={t.v2} promise={t.v2.promise} name={t.hero.greetingName} cta={t.hero.cta} waMessage={t.layout.whatsappMessage} />
+
+  <div class="sheet relative z-[1] -mt-[100lvh]">
+    <Portfolio lang={lang} t={t.v2.projects} tp={t.projects} quotes={quotes} waMessage={t.layout.whatsappMessage} />
+  </div>
+
+  <!-- Portfolio y Soluciones están en flujo normal: cada hoja solo monta sus esquinas sobre el final de la anterior. -->
+  <div class="sheet-paper relative z-[2] -mt-8 md:-mt-10">
+    <SolucionesStack t={t.soluciones} ask={t.v2.soluciones.ask} interest={t.v2.soluciones.interest} picker={t.v2.soluciones.picker} waMessage={t.layout.whatsappMessage} />
+    <div class="h-16 md:h-24" aria-hidden="true"></div>
+  </div>
+
+  <div class="sheet relative z-[3] -mt-8 md:-mt-10">
+    <Statement t={t.v2.about} about={t.about} />
+  </div>
+
+  <div class="sheet-paper relative z-[4] -mt-8 md:-mt-10">
+    <Faq t={t.v2.faq} />
+  </div>
+
+  <Closing word={t.v2.closing.word} facts={t.about.facts} t={t.contact} waMessage={t.layout.whatsappMessage} />
   <Footer slot="footer" lang={lang} t={t.footer} />
 </Layout>
