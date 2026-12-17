@@ -133,6 +133,8 @@
     "next": "Próximo proyecto",
     "triba": {
       "title": "Triba",
+      "seoTitle": "Triba: revista digital con suscripciones",
+      "seoDescription": "Caso de estudio de Triba: revista digital con suscripciones multimoneda, newsletter automática y panel de administración a medida, con Astro y Supabase.",
       "description": "Desarrollo de una revista digital completa: sistema de suscripción, newsletter automática, catálogo de ediciones y programa de colaboradores con formulario de postulación. Diseño editorial responsive con navegación fluida y lectura cómoda en cualquier dispositivo.",
       "subtitle": "Revista digital con sistema de suscripción, newsletter automática y programa de colaboradores.",
       "challengeTitle": "El desafío",
@@ -147,6 +149,8 @@
     },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
+      "seoTitle": "Fernando Del Pino: web para profe de tenis",
+      "seoDescription": "Caso de estudio: web de una página para Fernando Del Pino, profe de tenis en Laguna Larga, con días, lugar y contacto directo por WhatsApp desde el celular.",
       "description": "Landing page para Fernando, profesor de tenis. Días, lugar de entrenamiento y contacto directo a su WhatsApp.",
       "subtitle": "Sitio de una página para un profe de tenis, con contacto directo por WhatsApp.",
       "challengeTitle": "El desafío",
@@ -161,6 +165,8 @@
     },
     "multiservizi": {
       "title": "Multiservizi SRL",
+      "seoTitle": "Multiservizi: plataforma mayorista",
+      "seoDescription": "Caso de estudio de Multiservizi SRL: plataforma mayorista para funerarias en Calabria con catálogo digital, pedidos de clientes y estadísticas de ventas.",
       "description": "Funeraria italiana con venta mayorista de artículos: cerámicas, ataúdes, adornos y más. Catálogo digital completo con navegación fluida.",
       "subtitle": "Plataforma mayorista para funeraria en Calabria: catálogo digital, panel cliente y panel admin con estadísticas de ventas.",
       "challengeTitle": "El desafío",
@@ -231,7 +237,7 @@
       "text": "Uso Google Analytics para saber cuántas personas visitan la web y qué secciones ven. Solo se activa si aceptás; podés cambiarlo cuando quieras.",
       "accept": "Aceptar",
       "reject": "Rechazar",
-      "more": "Más información",
+      "more": "Ver la política de privacidad",
       "label": "Aviso de cookies"
     },
     "skipLink": "Ir al contenido principal",

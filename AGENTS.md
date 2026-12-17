@@ -8,10 +8,10 @@ Este archivo tiene **lo que hay que saber siempre**. El detalle está en `docs/`
 |---|---|
 | [docs/manual-de-marca.md](docs/manual-de-marca.md) | Identidad para humanos: esencia, voz, logo, color, tipografía, sí/no |
 | [docs/marca.md](docs/marca.md) | Paleta, contraste, `Button`, líneas/sombras/radios, roles tipográficos, carga de fuentes |
-| [docs/paginas.md](docs/paginas.md) | Anatomía y decisiones de Soluciones, SectionFade y case studies (`/sobre-mi` se eliminó) |
+| [docs/paginas.md](docs/paginas.md) | Case studies y decisiones históricas de la home vieja (Soluciones, SectionFade: ya borrados) |
 | [docs/seo.md](docs/seo.md) | `llms.txt`, robots, JSON-LD, CSP, headers, GA4 y links de contacto |
 | [docs/pendientes.md](docs/pendientes.md) | Lo que queda de la revisión general: SEO de los case studies |
-| [docs/v2.md](docs/v2.md) | Home v2 experimental (`/[lang]/v2/`, rama `experimento2`): recorrido, escenas, decisiones y pendientes (empezar por "Para retomar") |
+| [docs/v2.md](docs/v2.md) | La home (ex v2, hoy en `/[lang]/`): recorrido, escenas, decisiones y pendientes |
 
 ## Comandos
 
@@ -33,13 +33,13 @@ src/
 ├── styles/       # globals.css (tokens, roles tipográficos, líneas)
 ├── assets/       # Imágenes (astro:assets)
 ├── layouts/      # Layout.astro (head, SEO, slots, scripts)
-├── pages/        # index.astro (redirect) · 404.astro · [lang]/index · [lang]/proyectos/[slug]
-└── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home, hoy /v2) · pixel-steps.ts (versiones pixeladas, al compilar)
+├── pages/        # index.astro (redirect) · 404.astro · [lang]/index · [lang]/privacidad · [lang]/proyectos/[slug]
+└── data/         # projects.ts · contact.ts · schema.ts · home.ts (ruta de la home: `/[lang]/`) · pixel-steps.ts (versiones pixeladas, al compilar)
 ```
 
 Alias: `@components/`, `@scripts/`, `@i18n/`, `@assets/`, `@layouts/`, `@styles/`, `@data/` → `src/<carpeta>/`.
 
-**Home** (`[lang]/index.astro`): `Layout` con slot `nav` (Nav), slot `hero` (Hero + SectionFade) y, por defecto, Waves, Soluciones, Projects, AboutTeaser, Testimonials, Contact y Footer. Los case studies usan el mismo `Layout`. `/sobre-mi` ya no existe: `vercel.json` la redirige a `/:lang/#sobre`.
+**Home** (`[lang]/index.astro`): `Layout` con Nav y las escenas de `components/v2/` en este orden: HeroStage, Portfolio, SolucionesStack, Statement (sobre mí), Faq y Closing, más Footer. Los case studies (`[lang]/proyectos/[slug]`) y `/[lang]/privacidad/` usan el mismo `Layout`. `/v2/` y `/sobre-mi/` redirigen a la home (`vercel.json`).
 
 ## Convenciones
 
@@ -69,9 +69,6 @@ La API entre el HTML y el JS.
 | `[data-reveal]` / `[data-reveal-stagger]` | reveal-observer.ts | Fade-in al entrar en viewport (stagger: cada hijo). Usarlo con criterio: si todo entra con fundido, nada se destaca |
 | `[data-reveal-heading]` | cine-text.ts | Reveal por letra, agrupado por palabra |
 | `[data-project-card]` / `[data-tilt]` + `[data-card-shine]` | card-tilt.ts | Tilt 3D y brillo con el mouse (cards de proyectos; en la v2, el mockup del case study) |
-| `[data-hero-text]` / `[data-hero-image]` | hero-scroll.ts | Salida del hero de la home al scrollear |
-| `[data-zap-clone]` | hero-zap.ts | Glitch aleatorio en el rótulo del hero |
-| `[data-wave]` | waves.ts | Morph de las olas + parallax |
 | `[data-magnetic]` | magnetic.ts | Botón magnético (lo aplica `Button` por defecto) |
 | `[data-solu-line]` | soluciones-lines.ts | Separadores que se dibujan (`scaleX`), agrupados por sección |
 | `[data-vt-card]` / `[data-vt-mock]` / `[data-vt-main]` / `[data-vt-back]` | view-morph.ts | El logo del Portfolio v2 se transforma en el mockup del case study y vuelve (View Transitions) |
@@ -80,7 +77,7 @@ La API entre el HTML y el JS.
 | `[data-shape]` + `[data-shape-path]` / `[data-shape-body]` | work-shape.ts (escena de v2-stages) | Portfolio v2: cada obra es una sola forma (pantalla + ficha más ancha o más alta, con curvas cóncavas en la unión), dibujada como `<path>` SVG detrás y redibujada con `ResizeObserver`. Sin JS, el panel de siempre (`.work:not(.is-shaped)`) |
 | `[data-v2-pick]` | plan-picker.ts (escena de v2-stages) | Recomendador de planes en Soluciones v2: elige el plan y arma el mensaje de WhatsApp |
 
-Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: hero-scroll, waves, animations (barra de progreso), cine-text y soluciones-lines.
+Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: animations (barra de progreso), cine-text y soluciones-lines. Las escenas de la home las mueve `v2-stages.ts`.
 
 ## Problemas conocidos
 
@@ -88,7 +85,6 @@ Todos los módulos GSAP tienen `destroy` (`ctx.kill()`). Los de ScrollTrigger: h
 
 - **La regla CSS no frena a GSAP.** `globals.css` acorta las animaciones y transiciones CSS, pero GSAP anima por rAF. El corte real está en `defineAnimation`, que no arranca con `prefers-reduced-motion`, así que los módulos no necesitan un guard propio. Solo `cine-text.ts` lo desactiva (`checkReducedMotion: false`), porque igual tiene que procesar el DOM.
 - **Contenido invisible:** `[data-reveal]` arranca en `opacity: 0`. Todo módulo que salga temprano tiene que añadir `.revealed`, como ya hacen `reveal-observer.ts` y `cine-text.ts`.
-- **Hero sticky:** con movimiento reducido `hero-scroll.ts` no corre, así que `globals.css` pasa `#hero` a `relative`. Si no, el hero queda clavado detrás de todas las secciones. Cualquier elemento `sticky`/`fixed` que dependa de GSAP para salir de pantalla necesita el mismo fallback.
 - **Lenis:** con movimiento reducido no se crea. Un listener de scroll nativo alimenta `onScroll()` + `ScrollTrigger.update()`; sin él, "volver arriba" y el resaltado del nav se congelan.
 
 ### `backdrop-filter` del nav
@@ -105,17 +101,16 @@ Chrome deja de desenfocar lo que pasa por detrás si:
 - **cine-text:** las letras van dentro de `.cine-word` (`inline-block` + `nowrap`) y los espacios quedan como texto. Si no, el título se parte en cualquier letra ("FULLSTAC / K"). No arreglarlo con `<br>` ni con `text-wrap`.
 - **Nada de `bg-clip-text` + `text-transparent` sobre colores que son variables** (`accent-ink`/`deep`): Chrome no repinta al cambiar de tema y el texto queda invisible pero seleccionable.
 - **`accent-ink`/`deep` son variables:** no aceptan modificador de opacidad (`/80` no genera nada).
-- **Hero en mobile:** mide `min-h-svh` (no `dvh`) para no cambiar de alto cuando el navegador esconde la barra de direcciones. Su fade (`hero-scroll.ts`) es corto, con `scrub: true` y `ease: "power2.out"`, porque ese primer tramo del gesto no mueve `scrollY`: con un fade lineal y largo se sentía "el hero sube y después se desvanece".
 - **GSAP pisa el `translate` de Tailwind:** si un elemento se centra con `-translate-*`, las animaciones van en una capa interna.
 
 ### Build y fuentes
 
 - **`manualChunks` como función**, no como objeto: Astro compara ids absolutos y la forma objeto nunca matchea.
 - **Fuentes self-hosted** en `public/fonts/` (`@font-face` en `globals.css`). Nada de CSS de Fontshare/Google Fonts: bloqueaba el render en mobile. Satoshi no tiene 600. Detalle en `docs/marca.md`.
-- **El JS pesado va fuera del camino crítico:** `@scripts/main` (GSAP + Lenis) se importa con `import()` después del primer frame (`Layout.astro`), y `gtag.js` se inyecta tras el `load`.
+- **El JS pesado va fuera del camino crítico:** `@scripts/main` (GSAP + Lenis) se importa con `import()` después del primer frame (`Layout.astro`), y `gtag.js` solo se baja si la persona acepta el aviso de cookies (`@scripts/consent`, ver `docs/seo.md`).
 - **`initAll` es async y cede el hilo entre módulo y módulo** (`scheduler.yield` / `setTimeout`). Como corre después del primer pintado, cae dentro de la ventana del TBT: en una sola tarea llegaba a ~740 ms en mobile y bajaba desktop de 97 a 85. Un módulo nuevo se suma como un paso más de `steps`, nunca como un bloque sincrónico grande. `destroyAll` corta un init a medio camino (contador `run`). No importar `gsap`/`lenis` de forma estática desde un `<script>` de componente: volvería al bundle inicial y retrasaría el LCP.
 - **CSS inline** (`build.inlineStylesheets: "always"`): evita el round-trip de los `<link>` bloqueantes.
-- **Imagen del hero:** `srcset` + `sizes` compartidos entre `<Image>` y el preload vía `@data/hero-image.ts`. Si cambia el tamaño o el `scale-*` del retrato, actualizar ahí. La foto pasa al costado desde `min-[900px]` (no `xl`): apilada, en un plegable o iPad en horizontal los CTA quedaban bajo el pliegue. Ese corte también está en los `sizes`/`media` de ese archivo.
+- **Imagen del hero:** `srcset` + `sizes` compartidos entre `<Image>` y el preload vía `@data/v2-hero.ts`: si difieren, el navegador baja el retrato dos veces.
 - **CSP con hashes:** el bootstrap de dark mode (`is:inline`) es el único script inline. Si se toca, el hash deja de valer y el script se bloquea en silencio. Hay que recalcularlo (`docs/seo.md`).
 - **`assetsInlineLimit: 0`** (`astro.config.mjs`): desde Astro 5, los `<script>` chicos salen inline en el HTML y la CSP los bloquearía (gtag, Speed Insights, el redirect de `/`). En 0 salen como archivos (`'self'`). No sacarlo.
 - **Tailwind 3 vía PostCSS** (`postcss.config.mjs`): `@astrojs/tailwind` no soporta Astro 7.

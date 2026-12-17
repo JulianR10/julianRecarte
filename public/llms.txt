@@ -42,3 +42,14 @@ Precios de referencia en USD (si se paga en otra moneda, se aplica el cambio del
 - **Sitio web** (desde USD 400) — Sitio institucional con varias secciones, galería, catálogo y formularios de consulta.
 - **Web a medida** (desde USD 800) — Proyecto con backend: cuentas de usuario, panel de administración, base de datos y pagos.
 - **Plataforma** (desde USD 1.300) — Desarrollo grande y personalizado: SaaS, marketplace, integraciones y flujos complejos.
+
+## Preguntas frecuentes
+
+- **¿Cuánto tarda un proyecto?** Una landing suele estar lista en 1 o 2 semanas. Un sitio con catálogo o ecommerce, entre 3 y 6 semanas, según el alcance y los contenidos.
+- **¿El cliente puede editar el sitio?** Sí. Si el proyecto lo pide, incluye un panel de administración para cambiar contenido, productos o pedidos sin depender de nadie.
+- **¿Trabaja de forma remota?** Sí, 100% remoto, con clientes de distintos países, en español, inglés e italiano.
+- **¿Cómo se empieza?** Escribiendo por WhatsApp o email con la idea. Después de una charla para entender la necesidad, envía una propuesta con presupuesto.
+
+## Otras páginas
+
+- Privacidad y cookies: https://julianrecarte.dev/es/privacidad/

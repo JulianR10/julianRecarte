@@ -70,6 +70,49 @@ function stopAnalytics(): void {
   clearAnalyticsCookies();
 }
 
+/**
+ * Qué clic de contacto es (para GA4). Devuelve null si el link no es de contacto.
+ * `link_location`: la sección donde está el link (o el pie, o el id del propio botón), para comparar CTAs.
+ */
+export function contactEvent(a: HTMLAnchorElement): { name: string; params: Record<string, string> } | null {
+  const href = a.getAttribute("href") ?? "";
+  const method = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? "whatsapp" : href.startsWith("mailto:") ? "email" : null;
+  if (!method) return null;
+  const section = a.closest("section[id]")?.id || (a.closest("footer") ? "footer" : "") || a.id || "otro";
+  const picker = a.closest("[data-v2-pick]");
+  if (picker) {
+    const plan = picker.querySelector("[data-pick-plan]")?.textContent?.trim() ?? "";
+    return { name: "plan_picker_contact", params: { method, plan: plan || "ninguno" } };
+  }
+  return { name: "contact_click", params: { method, link_location: section } };
+}
+
+/** Eventos de interacción. Solo se envían si GA ya está activo (con consentimiento). */
+function trackInteractions(): void {
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!started) return;
+      const a = (e.target as Element | null)?.closest<HTMLAnchorElement>("a[href]");
+      const ev = a && contactEvent(a);
+      if (ev) gtag("event", ev.name, ev.params);
+    },
+    { capture: true },
+  );
+  // Uso del recomendador: una vez por página, al marcar la primera opción.
+  let pickerUsed = false;
+  document.addEventListener("astro:page-load", () => {
+    pickerUsed = false;
+  });
+  document.addEventListener("change", (e) => {
+    if (!started || pickerUsed) return;
+    if ((e.target as Element | null)?.closest("[data-v2-pick]")) {
+      pickerUsed = true;
+      gtag("event", "plan_picker_use");
+    }
+  });
+}
+
 export function initConsent(): void {
   const banner = document.getElementById("consent-banner");
   if (!banner) return;
@@ -109,6 +152,8 @@ export function initConsent(): void {
       page_title: document.title,
     });
   });
+
+  trackInteractions();
 
   const stored = getChoice();
   if (stored === "granted") startAnalytics();

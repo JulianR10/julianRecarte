@@ -69,7 +69,7 @@
     "starRating": "5 su 5 stelle",
     "prev": "Testimonianza precedente",
     "next": "Testimonianza successiva",
-    "carouselLabel": "Carousel di testimonianze",
+    "carouselLabel": "Carosello di testimonianze",
     "gotoTestimonial": "Vai alla testimonianza",
     "items": [
       {
@@ -123,7 +123,7 @@
       { "label": "Servizi", "value": "Landing · Siti web · Web su misura · Piattaforme", "icon": "layers" }
     ],
     "principles": [
-      { "title": "Che carichi veloce", "text": "Ogni sito è pensato per funzionare bene su qualsiasi telefono e con qualsiasi connessione. La velocità non è un extra: è ciò che fa restare le persone e ti fa posizionare meglio su Google." },
+      { "title": "Caricamento veloce", "text": "Ogni sito è pensato per funzionare bene su qualsiasi telefono e con qualsiasi connessione. La velocità non è un extra: è ciò che fa restare le persone e ti fa posizionare meglio su Google." },
       { "title": "Cura dei dettagli", "text": "Tipografia, spaziature, animazioni e accessibilità: curo ogni aspetto. Un sito curato trasmette la stessa fiducia che vuoi trasmettere con il tuo brand." },
       { "title": "Contatto diretto", "text": "Parli con me, senza intermediari. Ti aggiorno su ogni fase, in spagnolo, inglese o italiano, e rispondo in fretta." }
     ]
@@ -133,6 +133,8 @@
     "next": "Prossimo progetto",
     "triba": {
       "title": "Triba",
+      "seoTitle": "Triba: rivista digitale con abbonamenti",
+      "seoDescription": "Caso di studio Triba: rivista digitale con abbonamenti multivaluta, newsletter automatica e pannello di amministrazione su misura, con Astro e Supabase.",
       "description": "Sviluppo di una rivista digitale completa: sistema di abbonamento, newsletter automatica, catalogo di edizioni e programma di collaboratori con modulo di candidatura. Design editoriale responsive con navigazione fluida e lettura comoda su qualsiasi dispositivo.",
       "subtitle": "Rivista digitale con sistema di abbonamento, newsletter automatica e programma di collaboratori.",
       "challengeTitle": "La sfida",
@@ -147,6 +149,8 @@
     },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
+      "seoTitle": "Fernando Del Pino: sito per maestro di tennis",
+      "seoDescription": "Caso di studio: sito di una pagina per Fernando Del Pino, maestro di tennis a Laguna Larga, con orari, luogo e contatto diretto su WhatsApp dal cellulare.",
       "description": "Landing page per Fernando, maestro di tennis. Giorni, luogo degli allenamenti e contatto diretto sul suo WhatsApp.",
       "subtitle": "Sito di una pagina per un maestro di tennis, con contatto diretto su WhatsApp.",
       "challengeTitle": "La sfida",
@@ -161,6 +165,8 @@
     },
     "multiservizi": {
       "title": "Multiservizi SRL",
+      "seoTitle": "Multiservizi: piattaforma all'ingrosso",
+      "seoDescription": "Caso di studio Multiservizi SRL: piattaforma all'ingrosso per imprese funebri in Calabria con catalogo digitale, ordini dei clienti e statistiche di vendita.",
       "description": "Impresa funebre italiana con vendita all'ingrosso di articoli: ceramiche, casse, addobbi e molto altro. Catalogo digitale completo con navigazione fluida.",
       "subtitle": "Piattaforma all'ingrosso per impresa funebre in Calabria: catalogo digitale, pannello cliente e pannello admin con statistiche di vendita.",
       "challengeTitle": "La sfida",
@@ -231,7 +237,7 @@
       "text": "Uso Google Analytics per capire quante persone visitano il sito e quali sezioni guardano. Si attiva solo se accetti e puoi cambiare idea in qualsiasi momento.",
       "accept": "Accetta",
       "reject": "Rifiuta",
-      "more": "Maggiori informazioni",
+      "more": "Leggi l'informativa privacy",
       "label": "Avviso sui cookie"
     },
     "skipLink": "Vai al contenuto principale",
@@ -271,14 +277,14 @@
     },
     "invite": {
       "eyebrow": "Tocca a te",
-      "title": "La tua attività, dentro e fuori.",
-      "highlight": "La risolviamo sul web.",
+      "title": "La tua attività, fuori e dentro.",
+      "highlight": "Ce ne occupiamo sul web.",
       "cta": "Iniziamo il tuo progetto"
     },
     "scroll": "Scorri",
     "projects": {
       "title": "Siti già",
-      "highlight": "al lavoro",
+      "highlight": "operativi",
       "nextTitle": "Il prossimo è il tuo?",
       "nextBody": "Raccontami cosa hai in mente e vediamo come portarlo sul web.",
       "nextCta": "Raccontami la tua idea"

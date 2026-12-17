@@ -9,6 +9,9 @@ const translations: Record<Lang, typeof es> = { es, en, it };
 export interface ProjectCopy {
   title: string;
   subtitle: string;
+  /** Título y descripción para buscadores (title/meta). Si faltan, se usan title y subtitle. */
+  seoTitle?: string;
+  seoDescription?: string;
   description: string;
   challengeTitle: string;
   challenge: string;

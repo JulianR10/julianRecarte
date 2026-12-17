@@ -52,7 +52,7 @@ const hrefFor = (item: NavItem) => item.href ?? `${prefix}#${item.id}`;
 
     <div class="hidden md:flex flex-1 justify-center items-center gap-8">
       {navItems.map((item) => (
-        <a href={hrefFor(item)} data-nav-section={item.id} class="desktop-link t-link font-medium text-copy/80 dark:text-dark-copy hover:text-accent-ink hover:tracking-[0.15em] transition-all duration-300">
+        <a href={hrefFor(item)} data-nav-section={item.id} class="desktop-link inline-flex items-center min-h-[44px] -my-[11px] t-link font-medium text-copy/80 dark:text-dark-copy hover:text-accent-ink hover:tracking-[0.15em] transition-all duration-300">
           {item.label}
         </a>
       ))}

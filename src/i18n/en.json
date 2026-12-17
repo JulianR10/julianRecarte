@@ -87,7 +87,7 @@
         "company": "Triba"
       },
       {
-        "quote": "Julián brought our website to life with a just, professional tone that reflects our seriousness and respect. We're thrilled with the result.",
+        "quote": "Julián brought our website to life with the right professional tone, one that reflects our seriousness and respect. We're thrilled with the result.",
         "initials": "GP",
         "name": "Gianluca Petrungaro",
         "role": "Owner",
@@ -109,7 +109,7 @@
     "whatsapp": "WhatsApp",
     "instagram": "Instagram",
     "email": "Email",
-    "emailSubject": "Enquiry about a web project"
+    "emailSubject": "Inquiry about a web project"
   },
   "about": {
     "teaserTitle": "Behind",
@@ -133,6 +133,8 @@
     "next": "Next project",
     "triba": {
       "title": "Triba",
+      "seoTitle": "Triba: digital magazine with subscriptions",
+      "seoDescription": "Triba case study: a digital magazine with multi-currency subscriptions, an automated newsletter and a custom admin panel, built with Astro and Supabase.",
       "description": "Development of a complete digital magazine: subscription system, automated newsletter, editions catalog, and a contributor program with application form. Editorial design with smooth navigation and comfortable reading on any device.",
       "subtitle": "Digital magazine with subscription system, automated newsletter and contributor program.",
       "challengeTitle": "The challenge",
@@ -147,6 +149,8 @@
     },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
+      "seoTitle": "Fernando Del Pino: tennis coach website",
+      "seoDescription": "Case study: a one-page website for Fernando Del Pino, a tennis coach in Laguna Larga, with schedule, location and direct WhatsApp contact from mobile.",
       "description": "Landing page for Fernando, a tennis coach. Training days, location and direct contact via his WhatsApp.",
       "subtitle": "One-page site for a tennis coach, with direct WhatsApp contact.",
       "challengeTitle": "The challenge",
@@ -161,6 +165,8 @@
     },
     "multiservizi": {
       "title": "Multiservizi SRL",
+      "seoTitle": "Multiservizi: wholesale ordering platform",
+      "seoDescription": "Multiservizi SRL case study: a wholesale platform for funeral homes in Calabria, Italy, with a digital catalog, client ordering and sales statistics.",
       "description": "Italian funeral home offering wholesale products: ceramics, coffins, decorations and more. Complete digital catalog with smooth navigation.",
       "subtitle": "Wholesale platform for a funeral home in Calabria: digital catalog, client panel and admin panel with sales statistics.",
       "challengeTitle": "The challenge",
@@ -231,7 +237,7 @@
       "text": "I use Google Analytics to see how many people visit the site and which sections they view. It only turns on if you accept, and you can change your mind at any time.",
       "accept": "Accept",
       "reject": "Decline",
-      "more": "Learn more",
+      "more": "Read the privacy policy",
       "label": "Cookie notice"
     },
     "skipLink": "Skip to main content",
@@ -273,7 +279,7 @@
       "eyebrow": "Your turn",
       "title": "Your business, inside and out.",
       "highlight": "We sort it out on the web.",
-      "cta": "Let’s start your project"
+      "cta": "Let's start your project"
     },
     "scroll": "Scroll",
     "projects": {

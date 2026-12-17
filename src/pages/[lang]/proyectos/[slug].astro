@@ -59,8 +59,8 @@ const alternates = langs.map((l) => ({
   href: `https://julianrecarte.dev/${l}/proyectos/${project.slug}/`,
 }));
 
-const pageTitle = `${cs.title || project.title} | Julián Recarte`;
-const pageDescription = cs.subtitle || "";
+const pageTitle = `${cs.seoTitle || cs.title || project.title} | Julián Recarte`;
+const pageDescription = cs.seoDescription || cs.subtitle || "";
 
 const SITE = "https://julianrecarte.dev";
 const projectOg: Record<string, string> = {
