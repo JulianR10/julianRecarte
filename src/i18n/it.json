@@ -174,10 +174,66 @@
       }
     }
   },
+  "privacy": {
+    "title": "Privacy e cookie",
+    "description": "Quali dati raccoglie julianrecarte.dev, per cosa vengono usati, per quanto tempo si conservano e come esercitare i tuoi diritti.",
+    "updated": "Ultimo aggiornamento: 17 dicembre 2026",
+    "back": "Torna alla home",
+    "sections": [
+      {
+        "title": "Chi è il titolare",
+        "body": [
+          "Julián Recarte, sviluppatore web freelance. Per qualsiasi domanda sui tuoi dati, scrivi a julianrecarteweb@gmail.com."
+        ]
+      },
+      {
+        "title": "Quali dati si raccolgono e perché",
+        "body": [
+          "Contatto. Se mi scrivi su WhatsApp o via email, uso il tuo messaggio e i tuoi dati di contatto solo per risponderti e, se andiamo avanti, per preparare il preventivo e il progetto. Il sito non ha moduli: il messaggio passa direttamente da WhatsApp (Meta) o dal tuo client di posta, e quei servizi lo trattano secondo le proprie informative.",
+          "Statistiche di utilizzo (Google Analytics 4). Solo se le accetti nell'avviso. Misurano visualizzazioni di pagina e clic (ad esempio su WhatsApp o email) per migliorare il sito. Installano cookie propri (_ga e _ga_*) e inviano dati a Google, che può trattarli fuori dall'Unione Europea. Google li conserva per il periodo impostato nell'account Analytics.",
+          "Prestazioni (Vercel Speed Insights). Misura la velocità di caricamento in forma anonima e senza cookie.",
+          "Hosting (Vercel). Come ogni server, registra dati tecnici di ogni visita (come l'indirizzo IP) per sicurezza e per il funzionamento del sito."
+        ]
+      },
+      {
+        "title": "Cosa viene salvato nel tuo browser",
+        "body": [
+          "Senza il tuo consenso, il sito salva nel browser solo due preferenze proprie, necessarie al suo funzionamento: il tema chiaro o scuro e la tua scelta sui cookie. Non servono a identificarti né a fini pubblicitari."
+        ]
+      },
+      {
+        "title": "Base giuridica",
+        "body": [
+          "Le statistiche si basano sul tuo consenso. Rispondere ai tuoi messaggi si basa sulla tua richiesta e su misure precontrattuali."
+        ]
+      },
+      {
+        "title": "Come cambiare la tua scelta",
+        "body": [
+          "Puoi accettare o rifiutare le statistiche in qualsiasi momento con il pulsante «Cookie» nel piè di pagina. Rifiutarle non limita l'uso del sito. Puoi anche eliminare i cookie dal browser."
+        ]
+      },
+      {
+        "title": "I tuoi diritti",
+        "body": [
+          "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità od opposizione al trattamento dei tuoi dati, e revocare il consenso in qualsiasi momento, scrivendo all'email indicata sopra. Se ritieni che i tuoi diritti non siano rispettati, puoi presentare reclamo al Garante per la protezione dei dati personali (garanteprivacy.it)."
+        ]
+      }
+    ]
+  },
   "footer": {
-    "copyright": "© {year}"
+    "copyright": "© {year}",
+    "privacy": "Privacy",
+    "cookies": "Cookie"
   },
   "layout": {
+    "consent": {
+      "text": "Uso Google Analytics per capire quante persone visitano il sito e quali sezioni guardano. Si attiva solo se accetti e puoi cambiare idea in qualsiasi momento.",
+      "accept": "Accetta",
+      "reject": "Rifiuta",
+      "more": "Maggiori informazioni",
+      "label": "Avviso sui cookie"
+    },
     "skipLink": "Vai al contenuto principale",
     "backToTop": "Torna su",
     "whatsapp": "Contatta su WhatsApp",

@@ -1,0 +1,48 @@
+---
+// Aviso de cookies (GA4). Se muestra solo si todavía no hay una elección guardada; la lógica
+// vive en @scripts/consent. Aceptar y Rechazar pesan lo mismo (mismo tamaño y jerarquía).
+interface Props {
+  lang: string;
+  t: { text: string; accept: string; reject: string; more: string; label: string };
+}
+const { lang, t } = Astro.props;
+---
+
+<div
+  id="consent-banner"
+  hidden
+  role="dialog"
+  aria-label={t.label}
+  aria-describedby="consent-text"
+  data-lenis-prevent
+  transition:persist
+  class="consent fixed z-50 bottom-4 left-4 right-4 md:right-auto md:max-w-md p-5 rounded-lg bg-white dark:bg-dark-card border line-hair shadow-xl text-copy dark:text-dark-copy"
+>
+  <p id="consent-text" class="t-meta">
+    {t.text}{" "}
+    <a href={`/${lang}/privacidad/`} class="underline underline-offset-2 text-accent-ink">{t.more}</a>
+  </p>
+  <div class="mt-4 flex gap-3">
+    <button type="button" data-consent-reject class="consent-btn border line-control">{t.reject}</button>
+    <button type="button" data-consent-accept class="consent-btn bg-accent-orange text-copy">{t.accept}</button>
+  </div>
+</div>
+
+<style>
+  .consent[hidden] {
+    display: none;
+  }
+  .consent-btn {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  import { initConsent } from "@scripts/consent";
+  initConsent();
+</script>

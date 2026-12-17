@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import WhatsAppIcon from "@components/WhatsAppIcon.astro";
+import ConsentBanner from "@components/ConsentBanner.astro";
 import { waLink } from "@data/contact";
 import "@styles/globals.css";
 
@@ -36,6 +37,7 @@ interface Props {
     backToTop: string;
     whatsapp?: string;
     whatsappMessage?: string;
+    consent?: { text: string; accept: string; reject: string; more: string; label: string };
   };
 }
 
@@ -230,43 +232,6 @@ const pixelSwap = { forwards: pixelIn, backwards: pixelIn };
     </script>
     <noscript><style>[data-reveal],[data-reveal-heading],[data-reveal-stagger]{opacity:1!important;transform:none!important}</style></noscript>
     <SpeedInsights />
-    <!-- Google tag (gtag.js) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-R1ZPHT8LX2');
-
-      // gtag.js (~180 KB) se baja después del `load`, en un momento ocioso: no
-      // compite con el primer pintado. Los comandos de arriba quedan encolados
-      // en `dataLayer` y se procesan al llegar.
-      const loadGtag = () => {
-        const s = document.createElement("script");
-        s.async = true;
-        s.src = "https://www.googletagmanager.com/gtag/js?id=G-R1ZPHT8LX2";
-        document.head.appendChild(s);
-      };
-      const idle = (cb: () => void) =>
-        "requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 3000 }) : setTimeout(cb, 1);
-      if (document.readyState === "complete") idle(loadGtag);
-      else window.addEventListener("load", () => idle(loadGtag), { once: true });
-
-      // ViewTransitions: este módulo corre una sola vez (queda cacheado), así que
-      // las navegaciones cliente NO dispararían pageview. `astro:page-load` también
-      // se dispara en la carga inicial, y esa ya la cuenta `gtag('config')`.
-      let firstLoad = true;
-      document.addEventListener("astro:page-load", () => {
-        if (firstLoad) {
-          firstLoad = false;
-          return;
-        }
-        gtag("event", "page_view", {
-          page_location: window.location.href,
-          page_path: window.location.pathname,
-          page_title: document.title,
-        });
-      });
-    </script>
   </head>
   <body transition:animate={pixelSwap}>
     <a href="#main-content" class="skip-link">{t.skipLink}</a>
@@ -276,6 +241,7 @@ const pixelSwap = { forwards: pixelIn, backwards: pixelIn };
       <slot />
     </main>
     <slot name="footer" />
+    {t.consent && <ConsentBanner lang={lang} t={t.consent} />}
 
     <script>
       import { createLifecycle } from "@scripts/lifecycle";

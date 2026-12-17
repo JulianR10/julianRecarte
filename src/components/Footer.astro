@@ -6,6 +6,8 @@ interface Props {
   lang: string;
   t: {
     copyright: string;
+    privacy?: string;
+    cookies?: string;
   };
 }
 
@@ -74,6 +76,14 @@ const socials = [
         decoding="async"
       />
     </p>
+
+    {t.privacy && (
+      <p class="t-meta text-copy/70 dark:text-dark-muted flex items-center gap-2">
+        <a href={`/${lang}/privacidad/`} class="inline-flex items-center min-h-[44px] px-2 underline underline-offset-2">{t.privacy}</a>
+        <span aria-hidden="true">·</span>
+        <button type="button" data-consent-open class="inline-flex items-center min-h-[44px] px-2 underline underline-offset-2 cursor-pointer">{t.cookies}</button>
+      </p>
+    )}
   </div>
 </footer>
 

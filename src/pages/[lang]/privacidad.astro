@@ -1,0 +1,60 @@
+---
+// Política de privacidad y cookies. El texto vive en i18n (`privacy`), un bloque por idioma.
+import Layout from "@layouts/Layout.astro";
+import Nav from "@components/Nav.astro";
+import Footer from "@components/Footer.astro";
+import Button from "@components/Button.astro";
+import { homePath } from "@data/home";
+
+import es from "@i18n/es.json";
+import en from "@i18n/en.json";
+import it from "@i18n/it.json";
+import { safeT } from "@i18n/safe-t";
+
+export function getStaticPaths() {
+  return ["es", "en", "it"].map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: string };
+const langs = ["es", "en", "it"] as const;
+const raw = { es, en, it }[lang as (typeof langs)[number]];
+if (!raw) return Astro.redirect("/es/");
+const t = safeT(raw);
+const p = t.privacy;
+
+const SITE = "https://julianrecarte.dev";
+const canonical = `${SITE}/${lang}/privacidad/`;
+const alternates = langs.map((l) => ({ lang: l, href: `${SITE}/${l}/privacidad/` }));
+const home = homePath(lang);
+const sections = p.sections as { title: string; body: string[] }[];
+---
+
+<Layout
+  title={`${p.title} | Julián Recarte`}
+  description={p.description}
+  lang={lang}
+  canonical={canonical}
+  alternates={alternates}
+  personBio={t.layout.bio}
+  t={t.layout}
+>
+  <Nav slot="nav" lang={lang} t={t.nav} prefix={home} home={home} />
+
+  <article class="max-w-3xl mx-auto px-6 pt-32 md:pt-40 pb-20 text-copy dark:text-dark-copy">
+    <h1 class="t-h1 font-medium text-balance">{p.title}</h1>
+    <p class="t-meta text-copy/70 dark:text-dark-muted mt-4">{p.updated}</p>
+
+    {sections.map((s) => (
+      <section class="mt-10">
+        <h2 class="t-label font-medium">{s.title}</h2>
+        {s.body.map((para) => <p class="t-body text-copy/80 dark:text-dark-muted mt-3">{para}</p>)}
+      </section>
+    ))}
+
+    <div class="mt-14">
+      <Button href={home} variant="outline">{p.back}</Button>
+    </div>
+  </article>
+
+  <Footer slot="footer" lang={lang} t={t.footer} />
+</Layout>

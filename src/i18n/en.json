@@ -174,10 +174,66 @@
       }
     }
   },
+  "privacy": {
+    "title": "Privacy and cookies",
+    "description": "What data julianrecarte.dev collects, what it is used for, how long it is kept and how to exercise your rights.",
+    "updated": "Last updated: December 17, 2026",
+    "back": "Back to home",
+    "sections": [
+      {
+        "title": "Who is responsible",
+        "body": [
+          "Julián Recarte, freelance web developer. For any question about your data, write to julianrecarteweb@gmail.com."
+        ]
+      },
+      {
+        "title": "What data is collected and why",
+        "body": [
+          "Contact. If you message me on WhatsApp or by email, I use your message and contact details only to reply and, if we move forward, to prepare the quote and the project. The site has no forms: your message goes straight through WhatsApp (Meta) or your email client, and those services handle it under their own policies.",
+          "Usage statistics (Google Analytics 4). Only if you accept them in the notice. They measure page views and clicks (for example on WhatsApp or email) to improve the site. They set first-party cookies (_ga and _ga_*) and send data to Google, which may process it outside the European Union. Google keeps it for the period set in the Analytics account.",
+          "Performance (Vercel Speed Insights). Measures loading speed anonymously and without cookies.",
+          "Hosting (Vercel). Like any server, it logs technical data about each visit (such as the IP address) for security and to keep the site running."
+        ]
+      },
+      {
+        "title": "What is stored in your browser",
+        "body": [
+          "Without your consent, the site only stores two preferences of its own in your browser, needed for it to work: light or dark theme and your cookie choice. They are not used to identify you or for advertising."
+        ]
+      },
+      {
+        "title": "Legal basis",
+        "body": [
+          "Statistics rely on your consent. Replying to your messages relies on your request and on steps taken before a possible contract."
+        ]
+      },
+      {
+        "title": "How to change your choice",
+        "body": [
+          "You can accept or decline statistics at any time with the “Cookies” button in the footer. Declining does not limit your use of the site. You can also delete cookies from your browser."
+        ]
+      },
+      {
+        "title": "Your rights",
+        "body": [
+          "You can request access, rectification, erasure, restriction, portability or objection to the processing of your data, and withdraw your consent at any time, by writing to the email above. If you believe your rights are not being respected, you can file a complaint with the data protection authority in your country; in Italy, the Garante per la protezione dei dati personali (garanteprivacy.it)."
+        ]
+      }
+    ]
+  },
   "footer": {
-    "copyright": "© {year}"
+    "copyright": "© {year}",
+    "privacy": "Privacy",
+    "cookies": "Cookies"
   },
   "layout": {
+    "consent": {
+      "text": "I use Google Analytics to see how many people visit the site and which sections they view. It only turns on if you accept, and you can change your mind at any time.",
+      "accept": "Accept",
+      "reject": "Decline",
+      "more": "Learn more",
+      "label": "Cookie notice"
+    },
     "skipLink": "Skip to main content",
     "backToTop": "Back to top",
     "whatsapp": "Contact via WhatsApp",
