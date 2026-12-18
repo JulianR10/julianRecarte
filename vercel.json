@@ -6,12 +6,22 @@
       "permanent": true
     },
     {
-      "source": "/:lang(es|en|it)/v2/:rest*",
+      "source": "/:lang(es|en|it)/v2",
       "destination": "/:lang/",
       "permanent": true
     },
     {
-      "source": "/:lang(es|en|it)/sobre-mi/:rest*",
+      "source": "/:lang(es|en|it)/v2/:rest(.*)",
+      "destination": "/:lang/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(es|en|it)/sobre-mi",
+      "destination": "/:lang/#sobre",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(es|en|it)/sobre-mi/:rest(.*)",
       "destination": "/:lang/#sobre",
       "permanent": true
     }
