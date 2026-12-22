@@ -19,6 +19,9 @@ const { lang, t, tp, quotes, waMessage } = Astro.props;
 const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang), quote: quotes[p.slug] }));
 const live = items.filter(({ p }) => !p.comingSoon);
 const soon = items.filter(({ p }) => p.comingSoon);
+// Destacadas (a todo el ancho): la primera, y también la segunda si el total es par, para que las
+// que van de a dos no dejen una sola en la última fila.
+const featured = live.length % 2 === 0 ? 2 : 1;
 const pxOf = Object.fromEntries(
   await Promise.all(live.filter(({ p }) => screenOf(p.slug)).map(async ({ p }) => [p.slug, await screenFrames(p.slug)] as const)),
 );
@@ -29,8 +32,8 @@ const toSite = pixelArrow(true);
 <!--
   Portfolio en vitrina, sobre la hoja clara (v2.astro › .sheet). Cada sitio publicado es una
   "pantalla" con el logo del cliente suelto (sin caja); al encenderse aparece el sitio real por
-  cuadros y baja solo (scripts/screens.ts). La primera obra es la destacada: ancha, con la ficha al
-  costado, y se enciende sola al llegar al centro; las otras dos van debajo, con el mouse encima (en
+  cuadros y baja solo (scripts/screens.ts). Las destacadas (la primera, o las dos primeras si
+  el total es par) van a lo ancho, con la ficha al costado; las otras van debajo, de a dos, con el mouse encima (en
   táctil, al pasar por el centro). La pantalla se transforma en el mockup del case study al entrar
   (view-morph.ts). Lo que está por salir va en un bloque aparte y cierra la invitación a ser el próximo.
   Antes: tres columnas iguales con solo el logo ("demasiado simple"); mockups en cajas con sombra,
@@ -45,7 +48,7 @@ const toSite = pixelArrow(true);
         const caseHref = `/${lang}/proyectos/${p.slug}/`;
         const shot = screenOf(p.slug);
         return (
-          <li class:list={["work", { "is-featured": i === 0 }]} data-reel data-vt-card data-screen-work data-shape data-featured={i === 0 || undefined} style={`--accent: ${p.accent}; --i: ${i}`}>
+          <li class:list={["work", { "is-featured": i < featured }]} data-reel data-vt-card data-screen-work data-shape data-featured={i < featured || undefined} style={`--accent: ${p.accent}; --i: ${i}`}>
             <svg class="work-shape" aria-hidden="true" preserveAspectRatio="none"><path data-shape-path /></svg>
             {/* El mismo destino que "Caso de estudio": fuera del orden de tabulación y del árbol accesible. */}
             <a href={caseHref} class="screen" tabindex="-1" aria-hidden="true" data-screen data-vt-mock={p.slug}>
@@ -70,7 +73,7 @@ const toSite = pixelArrow(true);
                     src={shot}
                     alt=""
                     widths={[640, 960, 1280]}
-                    sizes={i === 0 ? "(min-width: 1024px) 46rem, 92vw" : "(min-width: 1024px) 38rem, 92vw"}
+                    sizes={i < featured ? "(min-width: 1024px) 46rem, 92vw" : "(min-width: 1024px) 38rem, 92vw"}
                     loading="lazy"
                     class="screen-img"
                     data-screen-img
@@ -143,8 +146,8 @@ const toSite = pixelArrow(true);
 
 <style>
   /* Celular y tablet: una obra debajo de la otra, pantalla arriba y ficha abajo.
-     Escritorio: la destacada a todo el ancho (pantalla 7/12, ficha al costado) y las otras dos
-     lado a lado debajo.
+     Escritorio: las destacadas a todo el ancho (pantalla 7/12, ficha al costado) y las otras
+     de a dos debajo.
      Cada obra es una sola forma (2026-12-15, pedido: "salir de la clásica card que contiene algo y
      tiene un border radius"): la pantalla ocupa su parte de borde a borde, sin marco, y la superficie
      crece donde empieza la ficha, con curvas cóncavas en la unión. El contorno lo dibuja

@@ -2,7 +2,7 @@
  * generate-og.mjs — genera las imágenes Open Graph (1200×630) del sitio.
  *
  * Uso: node scripts/generate-og.mjs   (requiere `sharp`, ya es dependencia)
- * Salida: public/og-triba.jpg, public/og-multiservizi.jpg, public/og-fer-del-pino.jpg
+ * Salida: public/og-triba.jpg, public/og-object-first.jpg, public/og-multiservizi.jpg, public/og-fer-del-pino.jpg
  *
  * La portada (public/og-cover-v2.jpg) NO se genera acá: lleva la foto y las
  * webfonts del sitio, que este rasterizador no maneja. Su fuente es
@@ -100,6 +100,14 @@ const jobs = [
       title: "Triba",
       subtitle: "Revista digital con suscripciones y newsletter",
       accent: "#DE062E",
+    }),
+  },
+  {
+    out: "og-object-first.jpg",
+    svg: caseSvg({
+      title: "Object First",
+      subtitle: "Landing de un webinar y todo lo que pasa detrás",
+      accent: "#D2491A",
     }),
   },
   {

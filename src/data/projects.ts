@@ -2,11 +2,13 @@ import type { ImageMetadata } from "astro";
 import tribaLogo from "@assets/images/logoTriba.svg";
 import logoMulti from "@assets/images/logoMultiservizi.png";
 import logoFer from "@assets/images/logoFer.webp";
+import logoObjectFirst from "@assets/images/logoObjectFirst.svg";
 import mockupsDesktop from "@assets/images/mockupsDesktop.webp";
 import mockupMobile from "@assets/images/mockupMobile.webp";
 import mockupDesktopMulti from "@assets/images/mockupDesktopMulti.webp";
 import mockupDesktopFerDelPino from "@assets/images/mockupDesktopFerDelPino.webp";
 import mockupMobileFer from "@assets/images/mockupDesktopFer.webp";
+import mockupDesktopObjectFirst from "@assets/images/mockupDesktopObjectFirst.webp";
 
 export interface Project {
   title: string;
@@ -42,6 +44,19 @@ export const projects: Project[] = [
     mockup: mockupsDesktop,
     mockupMobile: mockupMobile,
     style: "radial-gradient(circle at 25% 20%, rgba(222,6,46,0.15), transparent 55%), radial-gradient(circle at 75% 60%, rgba(255,90,125,0.10), transparent 50%), linear-gradient(135deg, rgba(255,195,195,0.10), rgba(255,235,230,0.08))",
+  },
+  {
+    title: "Object First",
+    slug: "object-first",
+    year: "2026",
+    publishedAt: "2026-11-26",
+    stack: ["JavaScript", "Node", "Zoom API"],
+    accent: "#FF6131",
+    // La portada (www) redirige acá desde que terminó el webinar.
+    liveUrl: "https://webinar.objectfirst.online/",
+    image: logoObjectFirst,
+    mockup: mockupDesktopObjectFirst,
+    style: "radial-gradient(circle at 25% 20%, rgba(255,97,49,0.22), transparent 55%), radial-gradient(circle at 75% 60%, rgba(255,176,136,0.20), transparent 50%), linear-gradient(135deg, rgba(255,215,195,0.12), rgba(255,240,232,0.08))",
   },
   {
     title: "Multiservizi SRL",

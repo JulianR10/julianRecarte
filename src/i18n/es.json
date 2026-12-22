@@ -148,6 +148,28 @@
         "badges": ["Panel admin", "Panel suscriptores", "Multilenguaje", "Autogestión total", "Suscripción multimoneda"]
       }
     },
+    "object-first": {
+      "title": "Object First",
+      "seoTitle": "Object First: landing para un webinar",
+      "seoDescription": "Caso de estudio de Object First: landing de un webinar en Italia con inscripción automática en Zoom, eBook por email y grabación a demanda.",
+      "description": "Landing en italiano para un webinar de Object First, con todo lo que pasa detrás: inscripción automática en Zoom, base de datos propia, eBook por email y página para ver la grabación.",
+      "subtitle": "Landing de un webinar en Italia, con inscripción automática, eBook por email y grabación a demanda.",
+      "challengeTitle": "El desafío",
+      "challenge": "Object First, empresa internacional de almacenamiento para copias de seguridad, preparaba un webinar para Italia. La landing era la parte visible: detrás había que inscribir a cada persona, hacerle llegar su acceso y seguir en contacto después del evento.",
+      "solutionTitle": "La solución",
+      "solution": "Desarrollé la landing en italiano y conecté el formulario con Zoom y con una base de datos propia. Cada persona recibe su enlace personal por email, y sus datos quedan guardados aunque Zoom falle.",
+      "plusTitle": "Después del webinar",
+      "plus": "Al terminar el evento, la web pasó sola de la inscripción a la grabación. Sumé una página para verla a demanda, otra que envía un eBook por email y un informe diario automático para el equipo.",
+      "adminPanel": {
+        "badges": [
+          "Landing en italiano",
+          "Inscripción en Zoom",
+          "Base de datos propia",
+          "eBook por email",
+          "Informe diario"
+        ]
+      }
+    },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
       "seoTitle": "Fernando Del Pino: web para profe de tenis",

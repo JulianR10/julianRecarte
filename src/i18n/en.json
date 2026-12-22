@@ -148,6 +148,28 @@
         "badges": ["Admin panel", "Subscribers panel", "Multilanguage", "Full self-management", "Multicurrency subscription"]
       }
     },
+    "object-first": {
+      "title": "Object First",
+      "seoTitle": "Object First: webinar landing page",
+      "seoDescription": "Object First case study: a landing page for a webinar in Italy with automatic Zoom registration, an eBook sent by email and an on-demand recording.",
+      "description": "Italian landing page for an Object First webinar, plus everything behind it: automatic Zoom registration, its own database, an eBook sent by email and a page to watch the recording.",
+      "subtitle": "Landing page for a webinar in Italy, with automatic registration, an eBook by email and an on-demand recording.",
+      "challengeTitle": "The challenge",
+      "challenge": "Object First, an international backup storage company, was preparing a webinar for Italy. The landing page was the visible part: behind it, each person had to be registered, receive their access and stay in touch after the event.",
+      "solutionTitle": "The solution",
+      "solution": "I built the landing page in Italian and connected the form to Zoom and to a dedicated database. Each person gets their personal link by email, and their details are saved even if Zoom fails.",
+      "plusTitle": "After the webinar",
+      "plus": "When the event ended, the site switched from registration to the recording on its own. I added a page to watch it on demand, another that sends an eBook by email, and an automatic daily report for the team.",
+      "adminPanel": {
+        "badges": [
+          "Landing page in Italian",
+          "Zoom registration",
+          "Dedicated database",
+          "eBook by email",
+          "Daily report"
+        ]
+      }
+    },
     "fer-del-pino": {
       "title": "Fernando Del Pino",
       "seoTitle": "Fernando Del Pino: tennis coach website",
