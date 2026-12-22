@@ -76,12 +76,12 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
   </div>
 
   <!-- Portfolio y Soluciones están en flujo normal: cada hoja solo monta sus esquinas sobre el final de la anterior. -->
-  <div class="sheet-paper relative z-[2] -mt-8 md:-mt-10">
+  <div class="sheet-paper edge-steps relative z-[2] -mt-8 md:-mt-10">
     <SolucionesStack t={t.soluciones} ask={t.v2.soluciones.ask} interest={t.v2.soluciones.interest} picker={t.v2.soluciones.picker} waMessage={t.layout.whatsappMessage} />
     <div class="h-16 md:h-24" aria-hidden="true"></div>
   </div>
 
-  <div class="sheet relative z-[3] -mt-8 md:-mt-10">
+  <div class="sheet edge-flat relative z-[3] -mt-8 md:-mt-10">
     <Statement t={t.v2.about} about={t.about} />
   </div>
 
@@ -89,6 +89,6 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
     <Faq t={t.v2.faq} />
   </div>
 
-  <Closing word={t.v2.closing.word} facts={t.about.facts} t={t.contact} waMessage={t.layout.whatsappMessage} />
+  <Closing word={t.v2.closing.word} t={t.contact} waMessage={t.layout.whatsappMessage} />
   <Footer slot="footer" lang={lang} t={t.footer} />
 </Layout>

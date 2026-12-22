@@ -5,14 +5,11 @@ import { pixelArrow } from "@data/pixel-arrow";
 
 interface Props {
   word: string;
-  /** `about.facts` del idioma: se muestran los que tienen cifra (idiomas, remoto). */
-  facts: { value: string; stat?: string }[];
-  t: { description: string; whatsapp: string; instagram: string; email: string; emailSubject: string };
+  t: { description: string; facts: string; whatsapp: string; instagram: string; email: string; emailSubject: string };
   waMessage: string;
 }
 
 const { word, t, waMessage } = Astro.props;
-const facts = Astro.props.facts.filter((f) => f.stat).map((f) => f.value);
 const arrow = pixelArrow(true);
 ---
 
@@ -20,9 +17,9 @@ const arrow = pixelArrow(true);
      descifrándose, como la promesa del hero: el sitio termina con el mismo gesto con que empieza.
      La palabra es un link a WhatsApp y se presenta como un botón más: flecha ↗ en píxeles y, al
      hover o con foco, el barrido por cuadros de Button.astro, que la entinta. -->
-<section id="contacto" data-v2-closing class="sheet-paper relative z-[5] -mt-8 md:-mt-10 px-6 pt-20 md:pt-28" aria-labelledby="v2-closing-title">
+<section id="contacto" data-v2-closing class="sheet edge-dither relative z-[5] -mt-8 md:-mt-10 px-6 pt-20 md:pt-28" aria-labelledby="v2-closing-title">
   <div class="max-w-7xl mx-auto">
-    <div data-reveal class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
       <p class="t-lead text-copy/70 dark:text-dark-muted max-w-xl">{t.description}</p>
       <div class="contact-btns flex gap-2 sm:flex-wrap sm:gap-3">
         <Button href={waLink(waMessage)} external>{t.whatsapp}</Button>
@@ -31,9 +28,7 @@ const arrow = pixelArrow(true);
       </div>
     </div>
 
-    <p data-reveal class="mt-14 md:mt-20 pt-5 border-t line-hair flex flex-wrap gap-x-6 gap-y-1 t-index text-copy/70 dark:text-dark-muted">
-      {facts.map((f) => <span>{f}</span>)}
-    </p>
+    <p class="mt-14 md:mt-20 pt-5 border-t line-hair t-meta text-copy/70 dark:text-dark-muted">{t.facts}</p>
 
     <h2 id="v2-closing-title" class="word-line mt-4 md:mt-6">
       <a href={waLink(waMessage)} target="_blank" rel="noopener noreferrer" class="word-link block text-accent-deep">

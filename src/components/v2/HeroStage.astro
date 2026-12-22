@@ -77,7 +77,10 @@ const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
               <span class="block t-body-lg font-medium text-copy dark:text-dark-copy">{name}</span>
               <span class="block t-body text-copy/70 dark:text-dark-muted">{t.eyebrow}</span>
             </p>
-            <p class="hidden md:block t-eyebrow text-accent-ink">{name} · {t.eyebrow}</p>
+            <p class="hidden md:block">
+              <span class="block t-body-lg font-bold text-copy dark:text-dark-copy">{name}</span>
+              <span class="block t-eyebrow text-accent-ink">{t.eyebrow}</span>
+            </p>
           </div>
           <h1 id="v2-promise" class="statement font-medium text-copy dark:text-dark-copy mt-7 md:mt-6">
             <!-- "Hago [palabra]" en su propio renglón: cuando la palabra cambia de ancho solo se mueve

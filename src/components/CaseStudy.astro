@@ -59,7 +59,7 @@ const cols = [
     <!-- Apertura: el nombre ocupa el ancho; la bajada y el link al sitio, al pie, a la derecha. -->
     <header class="opening mt-6 md:mt-10">
       <h1 data-reel data-decode class="headline outfit font-medium text-copy dark:text-dark-copy text-balance">{t.title}</h1>
-      <div class="deck" data-reveal>
+      <div class="deck">
         <p class="t-lead text-copy dark:text-dark-copy text-pretty">{t.subtitle}</p>
       </div>
     </header>
@@ -88,7 +88,7 @@ const cols = [
             <ul class="perks" role="list">
               {t.adminPanel.badges.map((b) => <li>{b}</li>)}
             </ul>
-          ) : <span>{project.year} · {project.stack.join(" · ")}</span>}
+          ) : null}
         </figcaption>
       </figure>
     )}
@@ -98,7 +98,7 @@ const cols = [
     <div class="body">
     <div class="columns">
       {cols.map((c, i) => (
-        <section class:list={["col", `col-${i + 1}`]} data-reveal>
+        <section class:list={["col", `col-${i + 1}`]}>
           <p class="t-body-lg text-copy/80 dark:text-dark-copy text-pretty">
             <strong class="font-semibold text-copy dark:text-dark-copy">{c.title}.</strong> {c.text}
           </p>
@@ -116,7 +116,7 @@ const cols = [
           </picture>
         )}
         {quote && (
-          <figure class="pull" data-reveal>
+          <figure class="pull">
             <blockquote class="outfit pull-text font-medium text-copy dark:text-dark-copy text-pretty">
               <span class="pull-mark text-accent-deep" aria-hidden="true">&ldquo;</span>{quote.quote}&rdquo;
             </blockquote>
@@ -136,7 +136,7 @@ const cols = [
     </div>
 
     <!-- Ver sitio sin cita: solo, antes del próximo proyecto. -->
-    {!quote && visit && <div class="mt-10" data-reveal><Button href={project.liveUrl} external>{t.viewSite}</Button></div>}
+    {!quote && visit && <div class="mt-10"><Button href={project.liveUrl} external>{t.viewSite}</Button></div>}
 
     <!-- Resultados: solo si hay datos reales (caseStudies.<slug>.results en el JSON del idioma). -->
     {t.results && t.results.length > 0 && (
@@ -270,9 +270,6 @@ const cols = [
     gap: 0.375rem;
     margin-block: -0.75rem; /* el área táctil (44px) crece sin mover el epígrafe */
   }
-  /* Cada columna se revela sola (en celular .columns no tiene caja que observar), escalonadas. */
-  .col-2:global(.revealed) { animation-delay: 0.09s; }
-  .col-3:global(.revealed) { animation-delay: 0.18s; }
   /* Lo que incluye, en el epígrafe de la portada (a la derecha, bajo el sitio). */
   .perks {
     display: flex;

@@ -211,7 +211,6 @@ h6 {
   .t-h3 {
     font-size: var(--fs-2xl);
     line-height: var(--lh-heading);
-    letter-spacing: var(--tr-tight);
   }
 
   /* Título chico (paso, autor, pregunta) */
@@ -579,6 +578,68 @@ h6 {
   .sheet-brand ::selection {
     background-color: theme("colors.beige");
     color: theme("colors.accent.burnt");
+  }
+
+  /* Bordes de hoja: no todas las secciones se separan igual. Sin modificador, la hoja de siempre
+     (esquinas curvas y sombra). Los tres usan el vocabulario de la marca y son estáticos: el
+     movimiento queda para el decode y las pantallas. */
+  /* Escalera: las esquinas son escalones de píxeles, como las flechas. */
+  .edge-steps,
+  .dark .edge-steps {
+    border-radius: 0;
+    box-shadow: none;
+    --s: 10px;
+    clip-path: polygon(
+      0 calc(var(--s) * 4), var(--s) calc(var(--s) * 4), var(--s) calc(var(--s) * 3), calc(var(--s) * 2) calc(var(--s) * 3),
+      calc(var(--s) * 2) calc(var(--s) * 2), calc(var(--s) * 3) calc(var(--s) * 2), calc(var(--s) * 3) var(--s), calc(var(--s) * 4) var(--s),
+      calc(var(--s) * 4) 0, calc(100% - var(--s) * 4) 0,
+      calc(100% - var(--s) * 4) var(--s), calc(100% - var(--s) * 3) var(--s), calc(100% - var(--s) * 3) calc(var(--s) * 2), calc(100% - var(--s) * 2) calc(var(--s) * 2),
+      calc(100% - var(--s) * 2) calc(var(--s) * 3), calc(100% - var(--s)) calc(var(--s) * 3), calc(100% - var(--s)) calc(var(--s) * 4), 100% calc(var(--s) * 4),
+      100% 100%, 0 100%
+    );
+  }
+  @media (min-width: 768px) {
+    .edge-steps { --s: 14px; }
+  }
+  /* Corte plano: cambio de superficie en seco, marcado por una línea fina (como el case study). */
+  .edge-flat {
+    border-radius: 0;
+    box-shadow: 0 -1px 0 theme("colors.copy / 12%");
+  }
+  .dark .edge-flat {
+    border-radius: 0;
+    box-shadow: 0 -1px 0 theme("colors.white / 10%");
+  }
+  /* Dither: la hoja llega por cuadros, como entra cada página: su borde se deshace hacia arriba
+     en píxeles de 8px, cada vez menos densos (75 → 50 → 25%). Va sobre una superficie de otro tono. */
+  .edge-dither,
+  .dark .edge-dither {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .edge-dither::before {
+    content: "";
+    position: absolute;
+    inset: -48px 0 auto;
+    height: 48px;
+    pointer-events: none;
+    background-color: var(--sheet-bg);
+    /* Seis filas de 8px: 25, 25, 50, 50, 75 y 75%, de arriba hacia el borde. */
+    --dither:
+      repeating-linear-gradient(90deg, black 0 8px, transparent 0 32px),
+      repeating-linear-gradient(90deg, transparent 0 16px, black 0 24px, transparent 0 32px),
+      repeating-linear-gradient(90deg, black 0 8px, transparent 0 16px),
+      repeating-linear-gradient(90deg, transparent 0 8px, black 0 16px),
+      repeating-linear-gradient(90deg, black 0 24px, transparent 0 32px),
+      repeating-linear-gradient(90deg, black 0 8px, transparent 0 16px, black 0 32px);
+    -webkit-mask-image: var(--dither);
+    mask-image: var(--dither);
+    -webkit-mask-size: 100% 8px;
+    mask-size: 100% 8px;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: 0 0px, 0 8px, 0 16px, 0 24px, 0 32px, 0 40px;
+    mask-position: 0 0px, 0 8px, 0 16px, 0 24px, 0 32px, 0 40px;
   }
 
   /* Tarjeta de mockup (Portfolio y case studies): luz desde arriba a la izquierda y sombras en
