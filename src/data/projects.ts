@@ -2,7 +2,7 @@ import type { ImageMetadata } from "astro";
 import tribaLogo from "@assets/images/logoTriba.svg";
 import logoMulti from "@assets/images/logoMultiservizi.png";
 import logoFer from "@assets/images/logoFer.webp";
-import logoObjectFirst from "@assets/images/logoObjectFirst.svg";
+import logoObjectFirst from "@assets/images/logoObjectFirst.png";
 import mockupsDesktop from "@assets/images/mockupsDesktop.webp";
 import mockupMobile from "@assets/images/mockupMobile.webp";
 import mockupDesktopMulti from "@assets/images/mockupDesktopMulti.webp";
