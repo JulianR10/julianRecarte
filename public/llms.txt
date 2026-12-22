@@ -1,13 +1,13 @@
 # Julián Recarte — Desarrollador Web FullStack
 
-> Julián Recarte es desarrollador web FullStack. Diseña y construye sitios y aplicaciones web a medida con Astro, Tailwind CSS, GSAP y Supabase. Trabaja en español, inglés e italiano, de forma 100% remota para clientes de todo el mundo.
+> Julián Recarte es desarrollador web FullStack para negocios y emprendedores. Diseña y construye sitios y aplicaciones web a medida con Astro, Tailwind CSS, GSAP y Supabase. Trabaja en español, inglés e italiano, de forma 100% remota para clientes de todo el mundo.
 >
-> Julián Recarte is a FullStack web developer building custom websites and web apps with Astro, Tailwind CSS, GSAP and Supabase. He works in Spanish, English and Italian, fully remote for clients worldwide.
+> Julián Recarte is a FullStack web developer for businesses and entrepreneurs, building custom websites and web apps with Astro, Tailwind CSS, GSAP and Supabase. He works in Spanish, English and Italian, fully remote for clients worldwide.
 
 ## Datos
 
 - Nombre: Julián Recarte
-- Rol: Desarrollador web FullStack (Frontend + Backend)
+- Rol: Desarrollador web FullStack (Frontend + Backend) para negocios y emprendedores
 - Idiomas: Español (es), Inglés (en), Italiano (it)
 - Modalidad: 100% remoto, sin fronteras
 - Stack: Astro, Tailwind CSS, GSAP, Supabase, Node.js, TypeScript, React

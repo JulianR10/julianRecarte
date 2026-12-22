@@ -69,7 +69,7 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
   <link slot="head" rel="preload" as="image" imagesrcset={heroPreload.srcSet.attribute} imagesizes={V2_HERO_SIZES} fetchpriority="high" />
   <Nav slot="nav" lang={lang} t={t.nav} home={homePath(lang)} />
 
-  <HeroStage t={t.v2} promise={t.v2.promise} name={t.hero.greetingName} cta={t.hero.cta} waMessage={t.layout.whatsappMessage} />
+  <HeroStage t={t.v2} promise={t.v2.promise} name={t.hero.greetingName} cta={t.v2.heroCta} waMessage={t.layout.whatsappMessage} />
 
   <div class="sheet relative z-[1] -mt-[100lvh]">
     <Portfolio lang={lang} t={t.v2.projects} tp={t.projects} quotes={quotes} waMessage={t.layout.whatsappMessage} />

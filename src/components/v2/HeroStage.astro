@@ -8,7 +8,7 @@ import { pixelSteps } from "@data/pixel-steps";
 import Words from "@components/v2/Words.astro";
 
 interface Props {
-  t: { eyebrow: string; invite: { eyebrow: string; title: string; highlight: string; cta: string } };
+  t: { eyebrow: string };
   promise: { prefix: string; words: string[]; tails: string[] };
   name: string;
   cta: string;
@@ -25,21 +25,16 @@ const { words, tails } = promise;
 
 // El retrato aparece por cuadros: de 8 a 64 pixeles de ancho y después la foto real (debajo).
 const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
-
-// Segunda pantalla: la invitación sola, ocupando la pantalla (los logos de los proyectos estaban
-// alrededor; "al aire, sin contexto" y se repetían enseguida en el Portfolio).
-const invite = t.invite;
 ---
 
 <!--
   Escena 1 (beats en v2-stages.ts › hero). El primer cuadro ya dice todo: quién firma, la promesa
   (el h1) y el botón, con el retrato al costado. Apenas se scrollea (.first-out, por tiempo) la
-  promesa se "descifra" en la invitación (decode.ts: las letras titilan en signos y se van, y las
-  de la frase nueva aparecen igual) mientras el retrato se aleja desenfocándose. Después la hoja
-  siguiente sube por encima (margen negativo en v2.astro). Al volver arriba, todo vuelve por el
+  promesa se descifra y se va (decode.ts) y el retrato se aleja desenfocándose, mientras la hoja del
+  Portfolio ya sube por encima (margen negativo en v2.astro). Al volver arriba, todo vuelve por el
   mismo camino. El descifrado y el enfoque son la firma que repite cada sección.
 -->
-<section data-v2-hero class="relative h-[284svh]" aria-labelledby="v2-promise">
+<section data-v2-hero class="relative h-[200svh]" aria-labelledby="v2-promise">
   <!-- 100lvh: con la barra de URL escondida (celular) el escenario sigue cubriendo toda la pantalla. -->
   <div class="sticky top-0 h-lvh overflow-hidden">
     <div data-h-scene class="absolute inset-0">
@@ -67,10 +62,11 @@ const invite = t.invite;
 
       <div class="copy relative h-full max-w-7xl mx-auto px-6 flex flex-col">
         <div class="copy-col">
-          <!-- Celular: la firma de una persona, como un contacto: retrato chico en círculo (el grande no
-               se muestra; mismo srcset y sizes, se baja una sola vez), nombre y rol. Desde tablet, la
+          <!-- Celular: la firma de una persona, como un contacto: retrato chico en círculo, centrado, y
+               debajo nombre y rol (2026-12-22; antes el retrato a la izquierda del texto). El retrato
+               grande no se muestra; mismo srcset y sizes, se baja una sola vez. Desde tablet, la
                línea de siempre. -->
-          <div class="fade-up flex items-center gap-3.5">
+          <div class="fade-up flex flex-col md:flex-row items-center gap-3 md:gap-3.5">
             <div class="avatar md:hidden" aria-hidden="true">
               <Image src={heroImg} alt="" widths={V2_HERO_WIDTHS} sizes={V2_HERO_SIZES} loading="eager" fetchpriority="high" />
               {pixels.map((src, i) => (
@@ -113,18 +109,6 @@ const invite = t.invite;
       </div>
       </div>
 
-      <!-- Segunda pantalla: la invitación. Entra por tiempo al cruzar su punto (.invite-on en la sección),
-           así nunca queda a medio camino: la frase se descifra letra por letra ([data-h-inv-text]) y
-           la firma y el botón llegan enfocándose. -->
-      <div data-h-invite class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center pointer-events-none">
-        <p data-h-inv-eyebrow class="invite-eyebrow t-eyebrow text-accent-ink">{invite.eyebrow}</p>
-        <p data-h-inv-text class="invite-text font-medium text-copy dark:text-dark-copy max-w-5xl mt-5 md:mt-7 text-balance">
-          {invite.title} <span class="block text-accent-deep">{invite.highlight}</span>
-        </p>
-        <div data-h-inv-cta class="invite-cta mt-9 md:mt-12 flex flex-col items-center gap-4">
-          <Button href={waLink(waMessage)} external>{invite.cta}</Button>
-        </div>
-      </div>
     </div>
 
     <!-- Sombra que cae sobre la escena mientras la hoja siguiente la tapa. -->
@@ -165,10 +149,6 @@ const invite = t.invite;
     /* Todo centrado: la firma, la promesa (con "Hago" en su renglón) y el botón. */
     .copy-col {
       text-align: center;
-    }
-    .copy-col > .fade-up:first-child {
-      justify-content: center;
-      text-align: start;
     }
     .lead > :first-child {
       margin-inline: auto;
@@ -433,7 +413,7 @@ const invite = t.invite;
     animation: blur-away 0.35s ease-out forwards;
   }
   /* Las letras descifradas quedan transparentes: sin esto se seleccionan (y se encuentran con
-     Ctrl+F) encima de la invitación. Se oculta cuando termina de irse; al volver, al instante. */
+     Ctrl+F) encima de la hoja que sube. Se oculta cuando termina de irse; al volver, al instante. */
   .first-out #v2-promise {
     visibility: hidden;
     transition: visibility 0s linear 0.5s;
@@ -446,57 +426,6 @@ const invite = t.invite;
       visibility: hidden;
     }
   }
-  .invite-on .glow {
-    left: 50%;
-  }
-
-  /* Invitación. La frase se oculta con retraso al volver, así se ve irse descifrándose. */
-  /* La frase es toda la pantalla: más grande que la promesa (que comparte el cuadro con la foto). */
-  .invite-text {
-    font-family: "Outfit", system-ui, sans-serif;
-    font-size: min(clamp(2.25rem, 1.3rem + 4.6vw, 6rem), 9.5svh);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-    visibility: hidden;
-    transition: visibility 0s linear 0.5s;
-    pointer-events: auto; /* el contenedor es pointer-events-none: sin esto la frase no se selecciona */
-  }
-  .invite-on .invite-text {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  .invite-eyebrow,
-  .invite-cta {
-    opacity: 0;
-    visibility: hidden;
-    filter: blur(10px);
-    translate: 0 10px;
-    transition:
-      opacity 0.3s ease-out,
-      filter 0.3s ease-out,
-      translate 0.3s ease-out,
-      visibility 0s linear 0.3s;
-  }
-  .invite-cta {
-    pointer-events: auto;
-  }
-  .invite-on .invite-eyebrow,
-  .invite-on .invite-cta {
-    --at: 0.3s;
-    opacity: 1;
-    visibility: visible;
-    filter: none;
-    translate: none;
-    transition:
-      opacity 0.8s var(--ease-brand) var(--at),
-      filter 0.8s var(--ease-brand) var(--at),
-      translate 1s var(--ease-brand) var(--at),
-      visibility 0s linear var(--at);
-  }
-  .invite-on .invite-cta {
-    --at: 1.05s;
-  }
-
   /* Entrada al cargar, de arriba hacia abajo. */
   .fade-up {
     animation: fade-in-up 0.8s var(--ease-brand) 0.05s backwards;
@@ -508,12 +437,6 @@ const invite = t.invite;
     .rot,
     h1.statement :global(.tw > span) {
       animation: none;
-    }
-    /* globals.css acorta las duraciones, no los retrasos: sin esto el botón tardaría 1s en aparecer. */
-    .invite-text,
-    .invite-eyebrow,
-    .invite-cta {
-      transition-delay: 0s !important;
     }
   }
 </style>

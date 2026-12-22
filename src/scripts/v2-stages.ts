@@ -99,23 +99,24 @@ function fitText(els: HTMLElement[], max?: () => number, onFit?: (size: number) 
 }
 
 /* ---------------------------------------------------------------- hero */
-// Pin de 184svh (sección de 284svh). El primer cuadro ya está completo (promesa y botón).
+// Pin de 100svh (sección de 200svh): la hoja del Portfolio empieza a subir con el primer scroll
+// (coverStart = 0). El primer cuadro ya está completo (promesa y botón).
 // La palabra naranja no depende del scroll: rota sola cada ROT_MS con un chispazo.
 // Todo lo que cambia de cuadro va por tiempo, con clases (el CSS en HeroStage.astro): así nunca
 // queda a medias si el scroll frena, y al volver arriba se rearma por el mismo camino.
-// 0.04       la promesa se descifra y se va, y la invitación se descifra en su lugar (decode.ts);
-//            .first-out: el retrato se aleja desenfocándose, la firma y el botón se apagan;
-//            .invite-on: "Tu turno" y el botón llegan enfocándose
-// 0.457–1    la hoja siguiente sube (coverStart): la escena se aleja y se oscurece
-const FIRST_OUT = 0.04;
-// Tiempos del descifrado (ms). Ida: la promesa se va rápido y la invitación entra encima, sin
-// pantalla vacía. Vuelta: más corta. Todo cabe en ~1s.
+// 0–1        la hoja siguiente sube: la escena se aleja y se oscurece
+// 0.35       con la hoja a un tercio, la promesa se descifra y se va (decode.ts);
+//            .first-out: el retrato se aleja desenfocándose, la firma y el botón se apagan.
+//            Antes (con la invitación) era 0.04: sin nada que la reemplace, irse tan temprano
+//            dejaba media pantalla vacía mientras subía la hoja.
+const FIRST_OUT = 0.35;
+// Tiempos del descifrado (ms). Ida rápida; vuelta un poco después, ya con la hoja bajando.
 const PROMISE_OUT: Run = { spread: 320, hold: 140 };
-const INVITE_IN: Run = { delay: 240, spread: 560, hold: 260 };
-const INVITE_OUT: Run = { spread: 220, hold: 110 };
 const PROMISE_IN: Run = { delay: 160, spread: 420, hold: 220 };
 // Cada par (palabra + final) queda 5s: ahora cambia la frase entera y tiene que dar tiempo a leerla.
+// En celular, 7s: la promesa ocupa cinco renglones y se lee más despacio.
 const ROT_MS = 5000;
+const ROT_MS_MOBILE = 7000;
 // El final viejo se descifra y se va (~0.3s) y el nuevo entra junto con la palabra.
 const TAIL_OUT: Run = { spread: 180, hold: 110 };
 const TAIL_IN: Run = { spread: 380, hold: 200 };
@@ -156,7 +157,7 @@ function rotator(root: HTMLElement, tail: HTMLElement, paused: () => boolean, vi
       root.classList.add("is-zap");
     }, SWAP_MS);
   };
-  const timer = window.setInterval(tick, ROT_MS);
+  const timer = window.setInterval(tick, window.matchMedia("(max-width: 767px)").matches ? ROT_MS_MOBILE : ROT_MS);
   return {
     stop: () => {
       window.clearInterval(timer);
@@ -182,8 +183,6 @@ function hero(section: HTMLElement): () => void {
 
   // Descifrado: la invitación empieza oculta, letra por letra. La promesa se parte recién al irse
   // (la palabra y el final que rotan reescriben su texto; charify solo parte lo nuevo).
-  const inviteChars = charify(q(section, "[data-h-inv-text]"));
-  inviteChars.forEach((c) => c.classList.add("dc-h"));
   let isOut = false;
   let stopDecode: (() => void)[] = [];
   const flip = (out: boolean) => {
@@ -193,8 +192,8 @@ function hero(section: HTMLElement): () => void {
     const promiseChars = charify(promise);
     const run = (r: Run) => ({ ...r, instant: still });
     stopDecode = out
-      ? [decode(promiseChars, "out", run(PROMISE_OUT)), decode(inviteChars, "in", run(INVITE_IN))]
-      : [decode(inviteChars, "out", run(INVITE_OUT)), decode(promiseChars, "in", run(PROMISE_IN))];
+      ? [decode(promiseChars, "out", run(PROMISE_OUT))]
+      : [decode(promiseChars, "in", run(PROMISE_IN))];
   };
 
   // El escenario sticky mide 100lvh (el alto con la barra de URL escondida): así no queda una franja
@@ -210,7 +209,6 @@ function hero(section: HTMLElement): () => void {
     const out = p >= FIRST_OUT;
     if (out !== isOut) flip(out);
     section.classList.toggle("first-out", out);
-    section.classList.toggle("invite-on", out);
 
     if (cssRecede) return;
     const recede = range(p, coverStart(sectionH, stageH), 1);

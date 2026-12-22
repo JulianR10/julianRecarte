@@ -264,7 +264,8 @@
         "that organize your work."
       ]
     },
-    "eyebrow": "Web developer",
+    "eyebrow": "Web developer for businesses and entrepreneurs",
+    "heroCta": "Message me on WhatsApp",
     "faq": {
       "title": "Frequently asked",
       "highlight": "questions",
@@ -274,12 +275,6 @@
         { "q": "Do you work remotely?", "a": "Yes, 100% remote. I work with clients from different countries, in Spanish, English and Italian." },
         { "q": "How do we start?", "a": "Message me on WhatsApp or by email with your idea. We chat to understand what you need, I send you a proposal with a quote, and we get going." }
       ]
-    },
-    "invite": {
-      "eyebrow": "Your turn",
-      "title": "Your business, inside and out.",
-      "highlight": "We sort it out on the web.",
-      "cta": "Let's start your project"
     },
     "scroll": "Scroll",
     "projects": {

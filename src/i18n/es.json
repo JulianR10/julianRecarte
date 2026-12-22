@@ -264,7 +264,8 @@
         "que ordenan tu negocio por dentro."
       ]
     },
-    "eyebrow": "Desarrollador web",
+    "eyebrow": "Desarrollador web para negocios y emprendedores",
+    "heroCta": "Escribime por WhatsApp",
     "faq": {
       "title": "Lo que",
       "highlight": "preguntan",
@@ -274,12 +275,6 @@
         { "q": "¿Trabajás de forma remota?", "a": "Sí, 100% remoto. Trabajo con clientes de distintos países, en español, inglés e italiano." },
         { "q": "¿Cómo empezamos?", "a": "Escribime por WhatsApp o por mail contándome tu idea. Charlamos para entender qué necesitás, te paso una propuesta con presupuesto y arrancamos." }
       ]
-    },
-    "invite": {
-      "eyebrow": "Tu turno",
-      "title": "Tu negocio, por fuera y por dentro.",
-      "highlight": "Lo resolvemos en la web.",
-      "cta": "Empecemos tu proyecto"
     },
     "scroll": "Bajá",
     "projects": {

@@ -5,8 +5,7 @@ import { projects, type Quote } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
 import { waLink } from "@data/contact";
 import { pixelArrow } from "@data/pixel-arrow";
-import { pixelSteps } from "@data/pixel-steps";
-import type { ImageMetadata } from "astro";
+import { screenOf, screenFrames } from "@data/screens";
 
 interface Props {
   lang: string;
@@ -20,13 +19,8 @@ const { lang, t, tp, quotes, waMessage } = Astro.props;
 const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang), quote: quotes[p.slug] }));
 const live = items.filter(({ p }) => !p.comingSoon);
 const soon = items.filter(({ p }) => p.comingSoon);
-// Captura de página completa de cada sitio (1280 de ancho), por slug. Se sacan con Playwright
-// (docs/v2.md › Portfolio): al cambiar un sitio, volver a sacarla.
-const screenFiles = import.meta.glob<{ default: ImageMetadata }>("../../assets/images/screens/*.webp", { eager: true });
-const screenOf = (slug: string) => screenFiles[`../../assets/images/screens/${slug}.webp`]?.default;
-// Los cuadros del encendido: la captura en 8, 16, 32 y 64 pixeles de ancho (se ve solo el tope).
 const pxOf = Object.fromEntries(
-  await Promise.all(live.filter(({ p }) => screenOf(p.slug)).map(async ({ p }) => [p.slug, await pixelSteps(`src/assets/images/screens/${p.slug}.webp`, [8, 16, 32, 64])] as const)),
+  await Promise.all(live.filter(({ p }) => screenOf(p.slug)).map(async ({ p }) => [p.slug, await screenFrames(p.slug)] as const)),
 );
 const toCase = pixelArrow(false);
 const toSite = pixelArrow(true);
@@ -302,69 +296,11 @@ const toSite = pixelArrow(true);
     --shape-shadow: drop-shadow(0 18px 22px theme("colors.black / 35%"));
   }
 
-  /* La pantalla (screens.ts): capas apiladas y una sola a la vista (.is-shown). Apagada es solo el
-     logo, suelto, sin caja ("que donde está el logo no sea otro div más con fondo y sombra"); al
-     encenderse, el sitio ocupa el mismo lugar con sus esquinas redondeadas. */
-  .screen {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-    border-radius: theme("borderRadius.lg");
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .screen-layer {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    visibility: hidden;
-  }
-  .screen-layer.is-shown {
-    visibility: visible;
-  }
-  .screen-logo {
-    display: grid;
-    place-items: center;
-    padding: 1.5rem 22%;
-  }
-  .logo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transition: scale 0.7s var(--ease-brand);
-  }
-  /* Los cuadros: la captura diminuta estirada, mostrando solo su tope, como pixel art. */
-  .screen-px {
-    object-fit: cover;
-    object-position: top;
-    image-rendering: pixelated;
-  }
-  .screen-img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  /* El recorrido: baja todo el sitio, arranca y frena suave. Al apagarse vuelve arriba sin transición. */
-  .screen.is-scrolling .screen-img {
-    transform: translate3d(0, calc(-1 * var(--dist)), 0);
-    transition: transform var(--dur) cubic-bezier(0.45, 0, 0.55, 1) 0.5s;
-  }
+  /* La pantalla (.screen, sus capas y el recorrido) vive en globals.css: la comparte CaseStudy.astro. */
   /* El logo vuelve con un glitch corto: dos tirones y un corte, por cuadros. */
   .work .screen-logo.is-glitch .logo-img { /* .work: le gana a la entrada (focus-in) */
     animation: screen-glitch 0.32s steps(1, end);
   }
-  @keyframes screen-glitch {
-    0% { transform: translate3d(-6px, 0, 0); clip-path: inset(0 0 55% 0); }
-    25% { transform: translate3d(5px, 0, 0); clip-path: inset(40% 0 0 0); }
-    50% { transform: translate3d(-2px, 0, 0); clip-path: inset(20% 0 30% 0); }
-    75% { transform: none; clip-path: none; opacity: 0.6; }
-  }
-  /* Logos con letras oscuras: en oscuro se invierten (el giro de tono conserva su color). */
-  :global(.dark) .invert-dark {
-    filter: invert(1) hue-rotate(180deg);
-  }
-
   .next {
     background-color: var(--panel-bg);
     border: 1px solid var(--panel-line);

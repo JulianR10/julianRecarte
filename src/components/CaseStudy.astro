@@ -3,160 +3,339 @@ import { Image, getImage } from "astro:assets";
 import type { Project, Quote } from "@data/projects";
 import type { ProjectCopy } from "@data/project-content";
 import Button from "@components/Button.astro";
-import Dither from "@components/v2/Dither.astro";
-import AdminPanel from "./AdminPanel.astro";
 import { pixelArrow } from "@data/pixel-arrow";
+import { screenOf, screenFrames } from "@data/screens";
 
 interface Props {
   lang: string;
   home: string;
   project: Project;
   quote?: Quote;
-  next?: { title: string; slug: string; image?: ImageMetadata };
+  next?: { title: string; slug: string; image?: ImageMetadata; invertDark?: boolean };
   t: ProjectCopy & { backLabel: string; viewSite?: string; next: string };
 }
 
 const { lang, home, project, quote, next, t } = Astro.props;
 const arrow = pixelArrow(false);
+const ext = pixelArrow(true);
 
-// Mockup con dirección de arte: la composición de escritorio desde 1024px y la vertical
-// (si existe) debajo. Un solo <picture>: cada dispositivo baja una sola imagen.
+// La pantalla: la misma pieza del Portfolio (logo → cuadros → el sitio real que baja solo).
+const shot = screenOf(project.slug);
+const frames = shot ? await screenFrames(project.slug) : [];
+const visit = Boolean(project.liveUrl && t.viewSite);
+const domain = project.liveUrl?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+
+// Mockup de dispositivos con dirección de arte: la composición de escritorio desde 1024px y la
+// vertical (si existe) debajo. Un solo <picture>: cada dispositivo baja una sola imagen.
 const desk = project.mockup;
 const mob = project.mockupMobile ?? project.mockup;
-const deskImg = desk && (await getImage({ src: desk, widths: [900, 1300, 1800] }));
-const DESK_SIZES = "(min-width: 1280px) 72rem, 90vw";
+const deskImg = desk && (await getImage({ src: desk, widths: [700, 1000, 1400] }));
 
-const steps = [
-  { title: t.challengeTitle, body: t.challenge },
-  { title: t.solutionTitle, body: t.solution },
-  ...(t.plus && t.plusTitle ? [{ title: t.plusTitle, body: t.plus, admin: t.adminPanel }] : []),
+// Las columnas de texto: cada una abre con su título en línea (como una revista), no encima.
+const cols = [
+  { title: t.challengeTitle, text: t.challenge },
+  { title: t.solutionTitle, text: t.solution },
+  ...(t.plus && t.plusTitle ? [{ title: t.plusTitle, text: t.plus }] : []),
 ];
 ---
 
 <!--
-  Case study con el lenguaje de la home v2 (las hojas viven en globals.css):
-  portada en el fondo de la página → el mockup sobre la hoja naranja con dither → la historia
-  en pasos numerados (papel) → la cita del cliente y el próximo proyecto (hoja clara). El cierre
-  (HABLEMOS) lo pone la página. Cada hoja monta sus esquinas sobre la anterior.
+  Case study como una nota de revista (rediseño del 2026-12-21).
+  Apertura: título enorme y bajada; el sitio real a todo el ancho como foto de portada (destino de
+  la transición desde el Portfolio, data-vt-mock) con su epígrafe. Cuerpo: el texto en columnas
+  cortas, cada una con su título en línea. Después, la foto de los dispositivos y la cita del
+  cliente como cita destacada. Cierra "Siguiente proyecto" en grande y HABLEMOS (la página).
+  Movimiento (un solo hilo con la home): el título se descifra, las imágenes entran enfocándose,
+  las columnas suben de a una y la pantalla se enciende por cuadros. Nada atado al scroll.
 -->
-<div style={`--project-accent: ${project.accent}`}>
-  <header class="case-hero relative px-6 pt-[calc(var(--navbar-h,5rem)+2.5rem)] md:pt-[calc(var(--navbar-h,5rem)+4rem)] pb-20 md:pb-28">
-    <div aria-hidden="true" class="blueprint blueprint-corner absolute inset-0 pointer-events-none"></div>
-    <div class="relative max-w-7xl mx-auto">
-      <a href={`${home}#proyectos`} data-vt-back class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
-        <svg class="plink-arrow back-arrow -scale-x-100" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
-        <span class="plink-label">{t.backLabel}</span>
-      </a>
+<article data-v2-screens class="relative px-6 pt-[calc(var(--navbar-h,5rem)+1.5rem)] md:pt-[calc(var(--navbar-h,5rem)+2.5rem)] pb-28 md:pb-40">
+  <div aria-hidden="true" class="blueprint blueprint-corner absolute inset-0 pointer-events-none"></div>
+  <div class="relative max-w-7xl mx-auto">
+    <a href={`${home}#proyectos`} data-vt-back class="plink t-link-quiet font-medium text-copy/80 dark:text-dark-copy">
+      <svg class="plink-arrow back-arrow -scale-x-100" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
+      <span class="plink-label">{t.backLabel}</span>
+    </a>
 
-      <div class="mt-10 md:mt-14 flex items-center gap-4">
-        {project.image && (
-          <span class="client-logo flex-none">
-            <Image src={project.image} alt="" widths={[96, 192]} sizes="5.5rem" loading="eager" class="client-logo-img" />
+    <!-- Apertura: el nombre ocupa el ancho; la bajada y el link al sitio, al pie, a la derecha. -->
+    <header class="opening mt-6 md:mt-10">
+      <h1 data-reel data-decode class="headline outfit font-medium text-copy dark:text-dark-copy text-balance">{t.title}</h1>
+      <div class="deck" data-reveal>
+        <p class="t-lead text-copy dark:text-dark-copy text-pretty">{t.subtitle}</p>
+      </div>
+    </header>
+
+    {shot && (
+      <figure class="cover mt-10 md:mt-14" data-screen-work>
+        <a href={project.liveUrl ?? undefined} target={project.liveUrl ? "_blank" : undefined} rel="noopener noreferrer" tabindex="-1" aria-hidden="true" class="screen case-screen" data-screen data-vt-mock={project.slug} data-vt-main>
+          <span class="screen-layer screen-logo is-shown" data-screen-logo>
+            {project.image && (
+              <Image src={project.image} alt="" widths={[240, 480]} sizes="(min-width: 1024px) 18rem, 50vw" loading="eager" class:list={["logo-img", { "invert-dark": project.logoInvertDark }]} />
+            )}
           </span>
-        )}
-        <p class="t-meta text-copy/70 dark:text-dark-muted">{project.year} · {project.stack.join(" · ")}</p>
-      </div>
+          {frames.map((src) => <img src={src} alt="" class="screen-layer screen-px" data-screen-px />)}
+          <span class="screen-layer screen-site" data-screen-site>
+            <Image src={shot} alt="" widths={[640, 960, 1280]} sizes="(min-width: 1280px) 80rem, 94vw" loading="eager" class="screen-img" data-screen-img />
+          </span>
+        </a>
+        <figcaption class="caption t-meta text-copy/70 dark:text-dark-muted">
+          {project.liveUrl ? (
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="plink caption-link font-medium text-copy dark:text-dark-copy">
+              <span class="plink-label">{domain}</span>
+              <svg class="plink-arrow" viewBox={ext.box} width={ext.w * 0.75} height={ext.h * 0.75} shape-rendering="crispEdges" aria-hidden="true"><path d={ext.d} /></svg>
+            </a>
+          ) : <span />}
+          {t.adminPanel?.badges?.length ? (
+            <ul class="perks" role="list">
+              {t.adminPanel.badges.map((b) => <li>{b}</li>)}
+            </ul>
+          ) : <span>{project.year} · {project.stack.join(" · ")}</span>}
+        </figcaption>
+      </figure>
+    )}
 
-      <h1 class="t-display font-medium text-copy dark:text-dark-copy text-balance mt-6">{t.title}</h1>
-      <p class="t-lead text-copy/70 dark:text-dark-muted text-pretty max-w-3xl mt-5 md:mt-6">{t.subtitle}</p>
-
-      {project.liveUrl && t.viewSite && (
-        <div class="mt-8 md:mt-10">
-          <Button href={project.liveUrl} external>{t.viewSite}</Button>
-        </div>
-      )}
-    </div>
-  </header>
-
-  {deskImg && mob && (
-    <div class="sheet-brand relative z-[1]">
-      <Dither />
-      <div class="relative max-w-6xl mx-auto px-6 pt-16 md:pt-24 pb-24 md:pb-32">
-        <div class="mock card-lift mx-auto" data-tilt data-vt-mock={project.slug} data-vt-main>
-          <picture>
-            <source media="(min-width: 1024px)" srcset={deskImg.srcSet.attribute} sizes={DESK_SIZES} width={desk!.width} height={desk!.height} />
-            <Image src={mob} alt={`${t.title} — mockups`} widths={[400, 700, 1000]} sizes="(min-width: 640px) 90vw, 100vw" loading="eager" class="w-full h-auto" />
-          </picture>
-        </div>
-      </div>
-    </div>
-  )}
-
-  <section class="sheet-paper relative z-[2] -mt-8 md:-mt-10 px-6 pt-20 md:pt-32 pb-24 md:pb-36">
-    <ol class="max-w-7xl mx-auto" role="list">
-      {steps.map((s, i) => (
-        <li class="step grid gap-4 md:grid-cols-12 md:gap-x-10 border-t line-hair pt-8 md:pt-10 pb-14 md:pb-20">
-          <p class="t-index text-accent-ink md:col-span-1" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
-          <h2 class="t-h3 font-medium text-copy dark:text-dark-copy md:col-span-4 text-balance">{s.title}</h2>
-          <div class="md:col-span-7">
-            <p class="t-body-lg text-copy/70 dark:text-dark-muted text-pretty">{s.body}</p>
-            {s.admin && <div class="mt-8"><AdminPanel t={s.admin} /></div>}
-          </div>
-        </li>
+    <!-- Cuerpo: columnas cortas, como una revista; después, la foto y la cita. En celular, la foto
+         corta el texto (entre la solución y la gestión) y la cita queda pegada a "Ver sitio". -->
+    <div class="body">
+    <div class="columns">
+      {cols.map((c, i) => (
+        <section class:list={["col", `col-${i + 1}`]} data-reveal>
+          <p class="t-body-lg text-copy/80 dark:text-dark-copy text-pretty">
+            <strong class="font-semibold text-copy dark:text-dark-copy">{c.title}.</strong> {c.text}
+          </p>
+        </section>
       ))}
-    </ol>
+    </div>
+
+    <!-- La foto y la cita: el cliente lo dice con sus palabras, en grande. -->
+    {(deskImg || quote) && (
+      <div class:list={["spread", { "spread-solo": !(deskImg && mob) || !quote }]}>
+        {deskImg && mob && (
+          <picture class="spread-img focus-in block" data-reel>
+            <source media="(min-width: 1024px)" srcset={deskImg.srcSet.attribute} sizes="(min-width: 1280px) 44rem, 56vw" width={desk!.width} height={desk!.height} />
+            <Image src={mob} alt={`${t.title} — mockups`} widths={[400, 700, 1000]} sizes="94vw" class="w-full h-auto" />
+          </picture>
+        )}
+        {quote && (
+          <figure class="pull" data-reveal>
+            <blockquote class="outfit pull-text font-medium text-copy dark:text-dark-copy text-pretty">
+              <span class="pull-mark text-accent-deep" aria-hidden="true">&ldquo;</span>{quote.quote}&rdquo;
+            </blockquote>
+            <figcaption class="mt-8 flex items-center gap-3">
+              {project.image && <Image src={project.image} alt="" widths={[48, 96]} sizes="2.5rem" class:list={["pull-logo", { "invert-dark": project.logoInvertDark }]} />}
+              <span class="t-meta">
+                <span class="block font-medium text-copy dark:text-dark-copy">{quote.name}</span>
+                <span class="block text-copy/70 dark:text-dark-muted">{quote.role}</span>
+              </span>
+            </figcaption>
+            <!-- Ver sitio: bajo quien lo dijo, antes del próximo proyecto. -->
+            {visit && <div class="mt-10"><Button href={project.liveUrl} external>{t.viewSite}</Button></div>}
+          </figure>
+        )}
+      </div>
+    )}
+    </div>
+
+    <!-- Ver sitio sin cita: solo, antes del próximo proyecto. -->
+    {!quote && visit && <div class="mt-10" data-reveal><Button href={project.liveUrl} external>{t.viewSite}</Button></div>}
+
     <!-- Resultados: solo si hay datos reales (caseStudies.<slug>.results en el JSON del idioma). -->
     {t.results && t.results.length > 0 && (
-      <dl class="max-w-7xl mx-auto grid gap-10 md:grid-cols-3 border-t line-hair pt-10 md:pt-14">
+      <dl class="mt-20 grid gap-10 md:grid-cols-3 border-t line-hair pt-10">
         {t.results.map((r) => (
           <div class="flex flex-col-reverse gap-2">
             <dt class="t-body text-copy/70 dark:text-dark-muted text-pretty">{r.label}</dt>
-            <dd class="outfit t-display font-medium text-accent-deep tabular-nums">{r.value}</dd>
+            <dd data-reel data-decode="num" class="outfit t-display font-medium text-accent-deep tabular-nums">{r.value}</dd>
           </div>
         ))}
       </dl>
     )}
-  </section>
 
-  {(quote || next) && (
-    <section class="sheet relative z-[3] -mt-8 md:-mt-10 px-6 pt-20 md:pt-32 pb-28 md:pb-40">
-      <div class="max-w-7xl mx-auto">
-        {quote && (
-          <figure class="max-w-5xl">
-            <blockquote class="quote outfit t-h2 font-medium text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
-            <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-6">{quote.name} · {quote.role}</figcaption>
-          </figure>
+    <!-- Siguiente nota: el título del próximo proyecto, en grande. -->
+    {next && (
+      <nav class="next mt-24 md:mt-32" aria-label={t.next}>
+        <!-- De fondo, el logo del próximo proyecto: grande, borroso, a la derecha y más alto que
+             la franja (lo que sobra arriba y abajo queda recortado). -->
+        {next.image && (
+          <span class="next-bg" aria-hidden="true">
+            <Image src={next.image} alt="" widths={[400, 800]} sizes="32rem" class:list={["next-logo", { "invert-dark": next.invertDark }]} />
+          </span>
         )}
-
-        {next && (
-          <div class:list={["border-t line-hair pt-8 md:pt-10", { "mt-20 md:mt-28": quote }]}>
-            <h2 class="t-eyebrow text-accent-ink">{t.next}</h2>
-            <a href={`/${lang}/proyectos/${next.slug}/`} class="plink next-link mt-4 text-copy dark:text-dark-copy">
-              {next.image && (
-                <span class="client-logo flex-none">
-                  <Image src={next.image} alt="" widths={[96, 192]} sizes="5.5rem" class="client-logo-img" />
-                </span>
-              )}
-              <span class="plink-label outfit t-h1 font-medium">{next.title}</span>
-              <svg class="plink-arrow next-arrow" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
-            </a>
-          </div>
-        )}
-      </div>
-    </section>
-  )}
-</div>
+        <p class="relative t-meta text-copy/70 dark:text-dark-muted">{t.next}</p>
+        <a href={`/${lang}/proyectos/${next.slug}/`} class="relative plink next-link text-copy dark:text-dark-copy mt-2">
+          <span class="plink-label outfit t-display font-medium">{next.title}</span>
+          <svg class="plink-arrow next-arrow" viewBox={arrow.box} width={arrow.w} height={arrow.h} shape-rendering="crispEdges" aria-hidden="true"><path d={arrow.d} /></svg>
+        </a>
+      </nav>
+    )}
+  </div>
+</article>
 
 <style>
+  .outfit {
+    font-family: "Outfit", system-ui, sans-serif; /* como los títulos (no todos son h*) */
+  }
 
-  /* El mockup es casi cuadrado: el alto manda (entra en la pantalla) y la tarjeta toma su ancho. */
-  .mock {
-    width: fit-content;
+  /* Apertura. El nombre, más grande que cualquier título de la home: es la tapa. */
+  .headline {
+    font-size: clamp(3rem, 1.2rem + 8vw, 9.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  .opening {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .opening {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      column-gap: 4rem;
+      align-items: end;
+    }
+    .deck {
+      padding-bottom: 0.75rem;
+    }
+  }
+
+  /* La foto de portada: el sitio real a todo el ancho, más apaisado que en el Portfolio. */
+  .case-screen {
+    background-color: color-mix(in srgb, var(--bg-hex) 40%, white);
+    box-shadow:
+      0 0 0 1px theme("colors.copy / 10%"),
+      0 40px 80px -40px theme("colors.copy / 45%");
+  }
+  :global(.dark) .case-screen {
+    background-color: theme("colors.dark.card");
+    box-shadow:
+      0 0 0 1px theme("colors.white / 8%"),
+      0 40px 80px -40px theme("colors.black / 70%");
+  }
+  .case-screen .screen-logo {
+    padding: 2rem 32%;
+  }
+  @media (min-width: 1024px) {
+    .case-screen {
+      aspect-ratio: 2 / 1;
+    }
+    .case-screen .screen-logo {
+      padding: 3rem 36%;
+    }
+  }
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    margin-top: 0.875rem;
+  }
+
+  /* Cuerpo: tres columnas cortas en escritorio, una debajo de otra en celular. */
+  @media (min-width: 768px) {
+    .columns {
+      display: grid;
+      padding-top: 2rem;
+      border-top: 1px solid theme("colors.copy / 12%");
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+      margin-top: 5rem;
+    }
+    :global(.dark) .columns {
+      border-top-color: theme("colors.white / 10%");
+    }
+  }
+  /* Celular: columnas y foto/cita se aplanan en una sola fila para intercalar la foto en el texto. */
+  @media (max-width: 767.98px) {
+    .body {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid theme("colors.copy / 12%");
+    }
+    :global(.dark) .body {
+      border-top-color: theme("colors.white / 10%");
+    }
+    .columns,
+    .spread {
+      display: contents;
+    }
+    .col-1 { order: 1; }
+    .col-2 { order: 2; }
+    .spread-img { order: 3; margin-block: 0.5rem; }
+    .col-3 { order: 4; }
+    .pull { order: 5; margin-top: 1.5rem; }
+  }
+  .caption-link {
+    gap: 0.375rem;
+    margin-block: -0.75rem; /* el área táctil (44px) crece sin mover el epígrafe */
+  }
+  /* Cada columna se revela sola (en celular .columns no tiene caja que observar), escalonadas. */
+  .col-2:global(.revealed) { animation-delay: 0.09s; }
+  .col-3:global(.revealed) { animation-delay: 0.18s; }
+  /* Lo que incluye, en el epígrafe de la portada (a la derecha, bajo el sitio). */
+  .perks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem 0;
+  }
+  @media (max-width: 767.98px) {
+    .perks {
+      justify-content: flex-start;
+    }
+  }
+  .perks li:not(:last-child)::after {
+    content: "/";
+    margin-inline: 0.5rem;
+    color: var(--clr-accent-deep);
+  }
+
+  /* La foto y la cita, desfasadas: la imagen a la izquierda, la cita a media altura a la derecha. */
+  @media (min-width: 768px) {
+    .spread {
+      display: grid;
+      gap: 3rem;
+      margin-top: 5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .spread {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      align-items: center;
+      margin-top: 7rem;
+    }
+    .spread-solo {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 56rem;
+    }
+  }
+  .spread-img {
     border-radius: theme("borderRadius.lg");
     overflow: hidden;
-    padding: clamp(0.75rem, 3vw, 2rem); /* los mockups traen su propio margen transparente */
   }
-  .mock :global(img) {
-    max-height: min(78svh, 56rem);
-    width: auto;
-    max-width: 100%;
+  .pull-text {
+    font-size: clamp(1.625rem, 1rem + 1.8vw, 2.625rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    text-indent: -0.42em; /* comilla colgada */
   }
-  .outfit {
-    font-family: "Outfit", system-ui, sans-serif; /* como los títulos (no son h*) */
+  .pull-mark {
+    display: inline-block;
+    width: 0.42em;
+    text-indent: 0;
   }
-
-  .quote {
-    text-indent: -0.4em; /* comilla colgada */
+  .pull-logo {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+    border-radius: theme("borderRadius.md");
+    background-color: theme("colors.white");
+    padding: 0.25rem;
+  }
+  :global(.dark) .pull-logo.invert-dark {
+    background-color: transparent;
   }
 
   /* Links con flecha en píxeles (mismo comportamiento que los del Portfolio). */
@@ -175,18 +354,74 @@ const steps = [
     text-underline-offset: 0.2em;
     transition: text-decoration-color 0.3s ease;
   }
+  .next {
+    position: relative;
+    overflow: clip;
+    padding-block: 2rem 3rem;
+  }
+  @media (min-width: 768px) {
+    .next {
+      padding-block: 3.5rem 4.5rem;
+    }
+  }
+  /* La capa del logo ocupa la franja y se desvanece en los bordes: el recorte no se nota. */
+  .next-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent, black 35%, black 65%, transparent),
+      linear-gradient(to left, transparent, black 12%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent, black 35%, black 65%, transparent),
+      linear-gradient(to left, transparent, black 12%);
+    mask-composite: intersect;
+  }
+  .next-logo {
+    position: absolute;
+    top: 50%;
+    right: -4%;
+    height: 170%;
+    width: auto;
+    max-width: 70%;
+    object-fit: contain;
+    translate: 0 -50%;
+    opacity: 0.22;
+    filter: blur(10px);
+    pointer-events: none;
+    transition:
+      filter 0.7s var(--ease-brand),
+      opacity 0.7s var(--ease-brand);
+  }
+  :global(.dark) .next-logo {
+    opacity: 0.18;
+  }
+  :global(.dark) .next-logo.invert-dark {
+    filter: invert(1) hue-rotate(180deg) blur(10px);
+  }
+  /* Al apuntar al próximo proyecto, su logo se enfoca un poco (el hilo de profundidad de la home). */
+  @media (hover: hover) {
+    .next:has(.next-link:hover) .next-logo {
+      opacity: 0.32;
+      filter: blur(5px);
+    }
+    :global(.dark) .next:has(.next-link:hover) .next-logo.invert-dark {
+      filter: invert(1) hue-rotate(180deg) blur(5px);
+    }
+  }
   .next-link {
-    gap: 1rem;
-    flex-wrap: wrap;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .next-link .plink-label {
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
   }
   .next-arrow {
     width: auto;
-    height: 1.125rem;
-  }
-  @media (min-width: 768px) {
-    .next-arrow {
-      height: 1.5rem;
-    }
+    height: clamp(1.5rem, 1rem + 2vw, 3rem);
   }
   @media (hover: hover) {
     .plink:hover .plink-label {
@@ -195,8 +430,6 @@ const steps = [
     .plink:hover .plink-arrow {
       animation: cs-nudge 0.5s steps(1, end) infinite;
     }
-  }
-  @media (hover: hover) {
     .plink:hover .back-arrow {
       animation-name: cs-nudge-back;
     }

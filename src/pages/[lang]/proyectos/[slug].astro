@@ -49,7 +49,7 @@ const quote = quoteFor(project, t.testimonials.items as Quote[]);
 const live = projects.filter((p) => !p.comingSoon);
 const nextProject = live[(live.indexOf(project) + 1) % live.length];
 const next = nextProject !== project
-  ? { title: getProjectCopy(nextProject.slug, lang).title, slug: nextProject.slug, image: nextProject.image }
+  ? { title: getProjectCopy(nextProject.slug, lang).title, slug: nextProject.slug, image: nextProject.image, invertDark: nextProject.logoInvertDark }
   : undefined;
 
 
@@ -61,6 +61,8 @@ const alternates = langs.map((l) => ({
 
 const pageTitle = `${cs.seoTitle || cs.title || project.title} | Julián Recarte`;
 const pageDescription = cs.seoDescription || cs.subtitle || "";
+// El titular del artículo (JSON-LD): el título SEO sin la marca, en el idioma de la página.
+const headline = cs.seoTitle || cs.title || project.title;
 
 const SITE = "https://julianrecarte.dev";
 const projectOg: Record<string, string> = {
@@ -92,7 +94,7 @@ const schema = [
   personBio={t.layout.bio}
   schema={schema}
   article={{
-    headline: `${cs.title || project.title} — case study`,
+    headline,
     description: pageDescription,
     url: canonical,
     // La OG (~35 KB, 1200×630) y no el mockup original (hasta 820 KB).

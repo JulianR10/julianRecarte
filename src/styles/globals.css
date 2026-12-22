@@ -776,3 +776,70 @@ h6 {
   from { transform: translate3d(0, -80vh, 0); }
   to { transform: translate3d(0, 110vh, 0); }
 }
+
+/* ============================================
+    Pantalla que se enciende (scripts/screens.ts): Portfolio v2 y case studies
+    ============================================ */
+/* La pantalla (screens.ts): capas apiladas y una sola a la vista (.is-shown). Apagada es solo el
+   logo, suelto, sin caja ("que donde está el logo no sea otro div más con fondo y sombra"); al
+   encenderse, el sitio ocupa el mismo lugar con sus esquinas redondeadas. */
+.screen {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: theme("borderRadius.lg");
+  overflow: hidden;
+  isolation: isolate;
+}
+.screen-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.screen-layer.is-shown {
+  visibility: visible;
+}
+.screen-logo {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem 22%;
+}
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: scale 0.7s var(--ease-brand);
+}
+/* Los cuadros: la captura diminuta estirada, mostrando solo su tope, como pixel art. */
+.screen-px {
+  object-fit: cover;
+  object-position: top;
+  image-rendering: pixelated;
+}
+.screen-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* El recorrido: baja todo el sitio, arranca y frena suave. Al apagarse vuelve arriba sin transición. */
+.screen.is-scrolling .screen-img {
+  transform: translate3d(0, calc(-1 * var(--dist)), 0);
+  transition: transform var(--dur) cubic-bezier(0.45, 0, 0.55, 1) 0.5s;
+}
+/* El logo vuelve con un glitch corto: dos tirones y un corte, por cuadros. */
+.screen-logo.is-glitch .logo-img {
+  animation: screen-glitch 0.32s steps(1, end);
+}
+@keyframes screen-glitch {
+  0% { transform: translate3d(-6px, 0, 0); clip-path: inset(0 0 55% 0); }
+  25% { transform: translate3d(5px, 0, 0); clip-path: inset(40% 0 0 0); }
+  50% { transform: translate3d(-2px, 0, 0); clip-path: inset(20% 0 30% 0); }
+  75% { transform: none; clip-path: none; opacity: 0.6; }
+}
+/* Logos con letras oscuras: en oscuro se invierten (el giro de tono conserva su color). */
+.dark .invert-dark {
+  filter: invert(1) hue-rotate(180deg);
+}
+

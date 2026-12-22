@@ -264,7 +264,8 @@
         "che organizzano il tuo lavoro."
       ]
     },
-    "eyebrow": "Sviluppatore web",
+    "eyebrow": "Sviluppatore web per aziende e imprenditori",
+    "heroCta": "Scrivimi su WhatsApp",
     "faq": {
       "title": "Le domande",
       "highlight": "più frequenti",
@@ -274,12 +275,6 @@
         { "q": "Lavori da remoto?", "a": "Sì, 100% da remoto. Lavoro con clienti di vari paesi, in spagnolo, inglese e italiano." },
         { "q": "Come iniziamo?", "a": "Scrivimi su WhatsApp o via email raccontandomi la tua idea. Facciamo due chiacchiere per capire di cosa hai bisogno, ti mando una proposta con preventivo e partiamo." }
       ]
-    },
-    "invite": {
-      "eyebrow": "Tocca a te",
-      "title": "La tua attività, fuori e dentro.",
-      "highlight": "Ce ne occupiamo sul web.",
-      "cta": "Iniziamo il tuo progetto"
     },
     "scroll": "Scorri",
     "projects": {
