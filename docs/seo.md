@@ -41,7 +41,7 @@ HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissio
 ## Analytics y consentimiento
 
 - **Speed Insights:** `<SpeedInsights />` en `Layout`; sin cookies, no requiere consentimiento.
-- **GA4 (`G-R1ZPHT8LX2`):** solo se carga si la persona acepta el aviso (`ConsentBanner.astro` + `@scripts/consent`). Antes de aceptar no se baja `gtag.js` ni se crea ninguna cookie de Google. La elección queda en `localStorage` (`consent-analytics`: `granted` | `denied`); el botón «Cookies» del pie la reabre. Al rechazar o revocar se borran las cookies `_ga*`.
+- **GA4 (`G-R1ZPHT8LX2`):** solo se carga si la persona acepta el aviso (`ConsentBanner.astro` + `@scripts/consent`). Antes de aceptar no se baja `gtag.js` ni se crea ninguna cookie de Google. La elección queda en `localStorage` (`consent-analytics`: `granted` | `denied`); el botón «Cookies» del pie la reabre. El aviso tiene un solo botón (Aceptar) y una X que equivale a rechazar: la X no se puede quitar (sin ella el consentimiento no es válido en la UE). Al rechazar o revocar se borran las cookies `_ga*`.
 - **Pageviews:** `consent.ts` emite `page_view` en cada `astro:page-load` posterior a la carga inicial (la inicial ya la cuenta `gtag('config')`).
 - **Privacidad:** `/[lang]/privacidad/` (texto en i18n, clave `privacy`). Si cambia qué datos se recogen, actualizar el texto y la fecha.
 - **Mensajes de contacto:** el texto de WhatsApp (`layout.whatsappMessage`) y el asunto del email (`contact.emailSubject`) viven una sola vez en i18n. Los íconos del footer usan `wa.me` sin mensaje.

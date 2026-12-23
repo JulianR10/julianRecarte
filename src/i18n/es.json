@@ -257,9 +257,9 @@
   },
   "layout": {
     "consent": {
-      "text": "Uso Google Analytics para saber cuántas personas visitan la web y qué secciones ven. Solo se activa si aceptás; podés cambiarlo cuando quieras.",
+      "text": "Uso Google Analytics para saber cuántas personas visitan la web y qué secciones ven. Solo se activa si aceptás; si cerrás con la X, queda desactivado. Podés cambiarlo cuando quieras.",
       "accept": "Aceptar",
-      "reject": "Rechazar",
+      "reject": "Cerrar sin aceptar",
       "more": "Ver la política de privacidad",
       "label": "Aviso de cookies"
     },

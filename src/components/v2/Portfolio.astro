@@ -121,12 +121,12 @@ const toSite = pixelArrow(true);
       </ul>
     )}
 
-    <div class="mt-14 md:mt-20 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
+    <div class="mt-14 md:mt-20 flex flex-col items-center text-center gap-6">
       <p class="t-lead max-w-2xl text-balance">
         <span class="font-medium text-copy dark:text-dark-copy">{t.nextTitle}</span>{" "}
         <span class="text-copy/70 dark:text-dark-muted">{t.nextBody}</span>
       </p>
-      <Button href={waLink(waMessage)} variant="primary" external class="self-start md:self-auto">{t.nextCta}</Button>
+      <Button href={waLink(waMessage)} variant="primary" external>{t.nextCta}</Button>
     </div>
   </div>
 </section>
