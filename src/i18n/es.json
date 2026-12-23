@@ -159,7 +159,7 @@
       "solutionTitle": "La solución",
       "solution": "Desarrollé la landing en italiano y conecté el formulario con Zoom y con una base de datos propia. Cada persona recibe su enlace personal por email, y sus datos quedan guardados aunque Zoom falle.",
       "plusTitle": "Después del webinar",
-      "plus": "Al terminar el evento, la web pasó sola de la inscripción a la grabación. Sumé una página para verla a demanda, otra que envía un eBook por email y un informe diario automático para el equipo.",
+      "plus": "Al terminar el evento, la web pasó sola de la inscripción a la grabación. Sumé una página para verla a demanda, otra que envía un eBook por email y un informe diario automático. También hice la presentación, la edición del video y el informe final.",
       "adminPanel": {
         "badges": [
           "Landing en italiano",

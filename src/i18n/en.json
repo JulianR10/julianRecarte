@@ -159,7 +159,7 @@
       "solutionTitle": "The solution",
       "solution": "I built the landing page in Italian and connected the form to Zoom and to a dedicated database. Each person gets their personal link by email, and their details are saved even if Zoom fails.",
       "plusTitle": "After the webinar",
-      "plus": "When the event ended, the site switched from registration to the recording on its own. I added a page to watch it on demand, another that sends an eBook by email, and an automatic daily report for the team.",
+      "plus": "When the event ended, the site switched from registration to the recording on its own. I added a page to watch it on demand, another that sends an eBook by email, and an automatic daily report. I also made the presentation, edited the video and prepared the final report.",
       "adminPanel": {
         "badges": [
           "Landing page in Italian",
