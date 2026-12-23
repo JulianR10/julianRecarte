@@ -44,7 +44,7 @@ const cs = {
   ...getProjectCopy(project.slug, lang),
 };
 
-// La cita del cliente (la misma de su tarjeta en el Portfolio) y el proyecto que sigue, en ronda.
+// La cita del cliente (solo acá: en el Portfolio de la home no va) y el proyecto que sigue, en ronda.
 const quote = quoteFor(project, t.testimonials.items as Quote[]);
 const live = projects.filter((p) => !p.comingSoon);
 const nextProject = live[(live.indexOf(project) + 1) % live.length];

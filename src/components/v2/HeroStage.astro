@@ -34,7 +34,9 @@ const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
   Portfolio ya sube por encima (margen negativo en v2.astro). Al volver arriba, todo vuelve por el
   mismo camino. El descifrado y el enfoque son la firma que repite cada sección.
 -->
-<section data-v2-hero class="relative h-[200svh]" aria-labelledby="v2-promise">
+<!-- 200lvh y no svh: la hoja sube 100lvh, así que arranca justo donde termina el escenario. Con svh, en
+     celular (barra de URL a la vista) arrancaba más arriba que el borde de la pantalla y tapaba el botón. -->
+<section data-v2-hero class="relative h-[200lvh]" aria-labelledby="v2-promise">
   <!-- 100lvh: con la barra de URL escondida (celular) el escenario sigue cubriendo toda la pantalla. -->
   <div class="sticky top-0 h-lvh overflow-hidden">
     <div data-h-scene class="absolute inset-0">
@@ -302,6 +304,19 @@ const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
   @media (max-width: 767px) {
     .statement {
       font-size: min(clamp(2.5rem, 0.9rem + 8.8vw, 3.75rem), 7.8svh);
+    }
+  }
+  /* Celular bajo (menos de 700px visibles): menos aire entre las piezas, para que el botón entre
+     entero en el primer cuadro. En svh y no con max-height: no salta cuando se esconde la barra. */
+  @media (max-width: 767px) {
+    .avatar {
+      width: clamp(3.75rem, 11svh, 4.5rem);
+    }
+    h1.statement {
+      margin-top: clamp(1.25rem, 10svh - 2.625rem, 1.75rem);
+    }
+    .cta {
+      margin-top: clamp(1.5rem, 20svh - 6.25rem, 2.5rem);
     }
   }
   .lead {

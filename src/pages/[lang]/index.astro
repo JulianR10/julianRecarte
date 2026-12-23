@@ -25,7 +25,7 @@ import it from "@i18n/it.json";
 import { safeT } from "@i18n/safe-t";
 import { V2_HERO_WIDTHS, V2_HERO_SIZES } from "@data/v2-hero";
 import { homePath } from "@data/home";
-import { projects, quoteFor, type Quote } from "@data/projects";
+import { projects } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
 import { websiteSchema, professionalServiceSchema, projectsItemList, faqSchema } from "@data/schema";
 
@@ -44,14 +44,6 @@ const publicProjects = projects
     const copy = getProjectCopy(p.slug, lang);
     return { title: copy.title, slug: p.slug, description: copy.description };
   });
-
-// Un testimonio por proyecto, en su tarjeta del portfolio (por autor: el nombre no cambia con el idioma).
-const quotes = Object.fromEntries(
-  projects.flatMap((p) => {
-    const q = quoteFor(p, t.testimonials.items as Quote[]);
-    return q ? [[p.slug, q]] : [];
-  }),
-) as Record<string, Quote>;
 
 const schema = [
   websiteSchema(lang),
@@ -72,7 +64,7 @@ const heroPreload = await getImage({ src: heroImg, widths: V2_HERO_WIDTHS });
   <HeroStage t={t.v2} promise={t.v2.promise} name={t.hero.greetingName} cta={t.v2.heroCta} waMessage={t.layout.whatsappMessage} />
 
   <div class="sheet relative z-[1] -mt-[100lvh]">
-    <Portfolio lang={lang} t={t.v2.projects} tp={t.projects} quotes={quotes} waMessage={t.layout.whatsappMessage} />
+    <Portfolio lang={lang} t={t.v2.projects} tp={t.projects} waMessage={t.layout.whatsappMessage} />
   </div>
 
   <!-- Portfolio y Soluciones están en flujo normal: cada hoja solo monta sus esquinas sobre el final de la anterior. -->

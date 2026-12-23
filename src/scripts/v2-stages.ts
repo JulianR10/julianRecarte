@@ -99,7 +99,7 @@ function fitText(els: HTMLElement[], max?: () => number, onFit?: (size: number) 
 }
 
 /* ---------------------------------------------------------------- hero */
-// Pin de 100svh (sección de 200svh): la hoja del Portfolio empieza a subir con el primer scroll
+// Pin de 100lvh (sección de 200lvh): la hoja del Portfolio empieza a subir con el primer scroll
 // (coverStart = 0). El primer cuadro ya está completo (promesa y botón).
 // La palabra naranja no depende del scroll: rota sola cada ROT_MS con un chispazo.
 // Todo lo que cambia de cuadro va por tiempo, con clases (el CSS en HeroStage.astro): así nunca

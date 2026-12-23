@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Button from "@components/Button.astro";
-import { projects, type Quote } from "@data/projects";
+import { projects } from "@data/projects";
 import { getProjectCopy } from "@data/project-content";
 import { waLink } from "@data/contact";
 import { pixelArrow } from "@data/pixel-arrow";
@@ -11,12 +11,11 @@ interface Props {
   lang: string;
   t: { title: string; highlight: string; nextTitle: string; nextBody: string; nextCta: string };
   tp: { comingSoon: string; caseStudy: string; viewSite: string };
-  quotes: Record<string, Quote>;
   waMessage: string;
 }
 
-const { lang, t, tp, quotes, waMessage } = Astro.props;
-const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang), quote: quotes[p.slug] }));
+const { lang, t, tp, waMessage } = Astro.props;
+const items = projects.map((p) => ({ p, copy: getProjectCopy(p.slug, lang) }));
 const live = items.filter(({ p }) => !p.comingSoon);
 const soon = items.filter(({ p }) => p.comingSoon);
 // Destacadas (a todo el ancho): la primera, y también la segunda si el total es par, para que las
@@ -44,7 +43,7 @@ const toSite = pixelArrow(true);
     <h2 id="v2-projects-title" data-reel data-decode class="t-display font-medium text-copy dark:text-dark-copy text-balance max-w-4xl">{t.title} <span class="text-accent-deep">{t.highlight}</span></h2>
 
     <ul class="shelf mt-12 md:mt-20" role="list">
-      {live.map(({ p, copy, quote }, i) => {
+      {live.map(({ p, copy }, i) => {
         const caseHref = `/${lang}/proyectos/${p.slug}/`;
         const shot = screenOf(p.slug);
         return (
@@ -85,12 +84,6 @@ const toSite = pixelArrow(true);
               <h3 class="work-title t-h3 font-medium text-copy dark:text-dark-copy">{copy.title}</h3>
               <p class="work-what t-body text-copy/70 dark:text-dark-muted text-pretty">{copy.subtitle}</p>
               <p class="work-meta t-meta text-copy/70 dark:text-dark-muted">{p.year}</p>
-              {quote && (
-                <figure class="work-quote border-t line-hair">
-                  <blockquote class="t-body-lg text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
-                  <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-3">{quote.name}, {quote.role}</figcaption>
-                </figure>
-              )}
               <p class="work-links">
                 <a href={caseHref} class="plink plink-case t-link-quiet font-medium text-copy dark:text-dark-copy">
                   <span class="plink-label">{tp.caseStudy}</span>
@@ -111,7 +104,7 @@ const toSite = pixelArrow(true);
 
     {soon.length > 0 && (
       <ul class="mt-14 md:mt-28 grid gap-4" role="list">
-        {soon.map(({ p, copy, quote }) => (
+        {soon.map(({ p, copy }) => (
           <li class="next rounded-lg p-6 md:p-10 grid gap-6 md:grid-cols-12 md:gap-x-10">
             <div class="md:col-span-5">
               <p class="t-badge text-accent-ink">{tp.comingSoon}</p>
@@ -123,12 +116,6 @@ const toSite = pixelArrow(true);
               </div>
               <p class="t-body text-copy/70 dark:text-dark-muted text-pretty mt-4 max-w-md">{copy.subtitle}</p>
             </div>
-            {quote && (
-              <figure class="md:col-span-7 lg:col-span-6 lg:col-start-7">
-                <blockquote class="t-body text-copy dark:text-dark-copy text-pretty">&ldquo;{quote.quote}&rdquo;</blockquote>
-                <figcaption class="t-meta text-copy/70 dark:text-dark-muted mt-2">{quote.name}, {quote.role}</figcaption>
-              </figure>
-            )}
           </li>
         ))}
       </ul>
@@ -214,18 +201,10 @@ const toSite = pixelArrow(true);
   .work-meta {
     margin-top: 0.75rem;
   }
-  .work-quote {
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-  }
   /* Los links al pie: entre las dos obras de abajo quedan a la misma altura. */
   .work-links {
     margin-top: auto;
     padding-top: 1.5rem;
-  }
-  /* La cita, separada de la ficha por una línea: son dos voces distintas (lo que hice / lo que dice el cliente). */
-  .work-quote blockquote {
-    text-indent: -0.4em; /* comilla colgada: el texto queda alineado con el título */
   }
 
   @media (min-width: 768px) {
