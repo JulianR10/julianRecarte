@@ -19,8 +19,9 @@ const { t, promise, name, cta, waMessage } = Astro.props;
 
 // La promesa: "Hago [sitios web] que hacen que te encuentren…". La palabra naranja rota sola por lo
 // que vendo, con un chispazo eléctrico, y su final cambia con ella (cada cosa sirve para algo
-// distinto): words[i] va con tails[i] (v2-stages.ts › hero). El primer par es el que leen Google y
-// el lector de pantalla (sr-only); lo visible que rota va aria-hidden.
+// distinto): words[i] va con tails[i] (v2-stages.ts › hero). El lector de pantalla lee el primer par
+// (aria-label del h1). En el HTML la frase está una sola vez: los buscadores con IA leen el texto
+// crudo, sin CSS, así que las copias del chispazo van vacías y los finales de reserva, en CSS.
 const { words, tails } = promise;
 
 // El retrato aparece por cuadros: de 8 a 64 pixeles de ancho y después la foto real (debajo).
@@ -84,26 +85,24 @@ const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
               <span class="block t-eyebrow text-accent-ink">{t.eyebrow}</span>
             </p>
           </div>
-          <h1 id="v2-promise" class="statement font-medium text-copy dark:text-dark-copy mt-7 md:mt-6">
+          <h1 id="v2-promise" aria-label={`${promise.prefix} ${words[0]} ${tails[0]}`} class="statement font-medium text-copy dark:text-dark-copy mt-7 md:mt-6">
             <!-- "Hago [palabra]" en su propio renglón: cuando la palabra cambia de ancho solo se mueve
                  esa línea; el resto de la frase corta siempre igual. -->
             <span class="lead block">
-              <span class="tw"><span style="--i: 0">{promise.prefix}</span></span>{" "}
+              <span class="tw" aria-hidden="true"><span style="--i: 0">{promise.prefix}</span></span>{" "}
               <span class="rot text-accent-deep" style="--i: 1">
-                <span class="sr-only">{words[0]}</span>
                 <span data-h-rot data-words={JSON.stringify(words)} data-tails={JSON.stringify(tails)} aria-hidden="true" class="rot-word">
                   <span data-rot-text>{words[0]}</span>
-                  <span data-rot-zap class="zap zap-glow-brand">{words[0]}</span>
-                  <span data-rot-zap class="zap zap-glow-orange">{words[0]}</span>
+                  <span data-rot-zap class="zap zap-glow-brand"></span>
+                  <span data-rot-zap class="zap zap-glow-orange"></span>
                 </span>
               </span>
             </span>{" "}
             <span class="block">
-              <span class="sr-only">{tails[0]}</span>
               <!-- Todos los finales apilados e invisibles reservan el alto del más largo: el botón no salta. -->
               <span class="tail" aria-hidden="true">
                 <span data-rot-tail><Words text={tails[0]} start={2} /></span>
-                {tails.map((tail) => <span data-rot-ghost>{tail}</span>)}
+                {tails.map((tail) => <span data-rot-ghost={tail} />)}
               </span>
             </span>
           </h1>
@@ -338,6 +337,9 @@ const pixels = await pixelSteps("src/assets/images/yo.webp", [8, 16, 32, 64]);
   }
   [data-rot-ghost] {
     visibility: hidden;
+  }
+  [data-rot-ghost]::before {
+    content: attr(data-rot-ghost);
   }
   /* La palabra que rota: naranja, sin fondo. Cada cambio es un chispazo (.is-zap): dos copias
      brillantes (globals.css › .zap-glow-*) parpadean desplazadas por cuadros y la palabra nueva

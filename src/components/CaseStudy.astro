@@ -99,9 +99,10 @@ const cols = [
     <div class="columns">
       {cols.map((c, i) => (
         <section class:list={["col", `col-${i + 1}`]}>
-          <p class="t-body-lg text-copy/80 dark:text-dark-copy text-pretty">
-            <strong class="font-semibold text-copy dark:text-dark-copy">{c.title}.</strong> {c.text}
-          </p>
+          <div class="t-body-lg text-copy/80 dark:text-dark-copy text-pretty">
+            <h2 class="col-title font-semibold text-copy dark:text-dark-copy">{c.title}.</h2>{" "}
+            <p class="inline">{c.text}</p>
+          </div>
         </section>
       ))}
     </div>
@@ -265,6 +266,14 @@ const cols = [
     .spread-img { order: 3; margin-block: 0.5rem; }
     .col-3 { order: 4; }
     .pull { order: 5; margin-top: 1.5rem; }
+  }
+  /* Es un h2 (estructura para buscadores y lectores de pantalla), pero en línea y con la letra del texto. */
+  .col-title {
+    display: inline;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
   }
   .caption-link {
     gap: 0.375rem;

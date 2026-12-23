@@ -63,6 +63,7 @@ export function professionalServiceSchema({
     email: "julianrecarteweb@gmail.com",
     sameAs: [
       "https://github.com/JulianR10",
+      "https://instagram.com/julianrecarte.dev",
       "https://www.linkedin.com/in/julianrecarte/",
     ],
     makesOffer: services.map((s) => ({
@@ -84,7 +85,7 @@ export function projectsItemList(
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Proyectos",
+    name: { es: "Proyectos", en: "Projects", it: "Progetti" }[lang] ?? "Proyectos",
     itemListElement: projects.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,

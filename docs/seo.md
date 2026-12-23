@@ -6,13 +6,17 @@
 
 - **`public/llms.txt`:** resumen citable para LLMs (quién, servicios, contacto, URLs). Enlazado desde `robots.txt`.
 - **`public/robots.txt`:** `Allow` explícito para los crawlers de IA (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, etc.) + sitemap.
-- **Imágenes OG** (1200×630): `og-cover-v2`, `og-triba`, `og-multiservizi`, `og-fer-del-pino`. Los casos de estudio se generan con `npm run og` (local, no corre en el build); la portada se diseña aparte en `scripts/og-cover.html` (foto + webfonts) y se versiona en el nombre (`-v2`) para invalidar el caché de X/WhatsApp.
+- **Imágenes OG** (1200×630): `og-cover-v2`, `og-triba`, `og-object-first`, `og-multiservizi`, `og-fer-del-pino`. Los casos de estudio se generan con `npm run og` (local, no corre en el build); la portada se diseña aparte en `scripts/og-cover.html` (foto + webfonts) y se versiona en el nombre (`-v2`) para invalidar el caché de X/WhatsApp.
 - **Sitemap:** excluye `/`, que es solo un redirect (308 en `vercel.json`, `noindex`), para evitar el conflicto de hreflang. `x-default` apunta al idioma por defecto.
 
 ## JSON-LD (`src/data/schema.ts`)
 
 - `Layout` siempre emite `Person` (`@id` = `/#person`, con `sameAs` sin `wa.me`). Cada página suma nodos con la prop `schema`.
 - Case studies: `Article` con `datePublished` desde `projects.ts` y `dateModified` = fecha de build.
+
+## Texto crudo (GEO)
+
+Los buscadores con IA suelen leer el HTML sin CSS ni JS. Por eso (2026-12-23) el `h1` de la home tiene la frase una sola vez (antes, con las copias del efecto, se leía "sitios websitios websitios web…"): el lector de pantalla usa su `aria-label`. En los case studies, "El desafío", "La solución" y el tercer título son `h2` en línea.
 
 ## Meta description
 
